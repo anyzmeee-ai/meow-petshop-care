@@ -1,0 +1,672 @@
+@extends('layouts.admin')
+
+@section('title', 'Transaksi Pesanan Produk')
+@section('page_title', 'Operasional Toko: Transaksi Produk')
+@section('page_subtitle', 'Pantau pesanan produk masuk, verifikasi status pembayaran, kurir antar, dan riwayat pesanan pelanggan.')
+
+@section('content')
+<div class="space-y-6">
+
+    <!-- Flash Status Notification -->
+    @if(session('status'))
+    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between shadow-xs">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold">{{ session('status') }}</p>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-stone-400 hover:text-stone-600 p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+    @endif
+
+    <!-- Alert: Pembayaran Menunggu Verifikasi -->
+    @if($pendingVerificationCount > 0)
+    <div class="p-4 rounded-3xl bg-amber-50 border border-amber-200/90 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-700 shrink-0 font-black">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h4 class="font-extrabold text-xs sm:text-sm text-amber-950">
+                    Ada {{ $pendingVerificationCount }} Pembayaran Menunggu Verifikasi Admin!
+                </h4>
+                <p class="text-[11px] sm:text-xs text-amber-800">Pelanggan telah mengirim bukti transfer / QRIS toko dan menunggu konfirmasi pembayaran.</p>
+            </div>
+        </div>
+        <a href="{{ route('admin.orders.index', ['payment_status' => 'pending_verification']) }}" 
+           class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-colors shrink-0 shadow-xs">
+            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+            <span>Verifikasi Sekarang</span>
+        </a>
+    </div>
+    @endif
+
+    <!-- 4 Quick Stat Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
+            <div>
+                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Total Transaksi</span>
+                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalOrdersCount }}</span>
+                <span class="text-[11px] text-stone-500 font-medium">Semua riwayat pembelian</span>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
+            <div>
+                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Menunggu Bayar</span>
+                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $pendingOrdersCount }}</span>
+                <span class="text-[11px] text-stone-500 font-medium">Perlu konfirmasi admin</span>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
+            <div>
+                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Proses / Dikirim</span>
+                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $processingOrdersCount }}</span>
+                <span class="text-[11px] text-stone-500 font-medium">Packing & kurir antar</span>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="truck" class="w-5 h-5"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
+            <div>
+                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Omzet Selesai</span>
+                <span class="text-2xl font-black text-[#131b2e] mt-1 block">Rp {{ number_format($totalSalesAmount, 0, ',', '.') }}</span>
+                <span class="text-[11px] text-stone-500 font-medium">{{ $completedOrdersCount }} pesanan telah tuntas</span>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="banknote" class="w-5 h-5"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Table Container -->
+    <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
+        
+        <!-- Quick Payment Status Pills / Tabs -->
+        <div class="px-5 sm:px-6 py-3 border-b border-stone-100 flex items-center gap-2 overflow-x-auto text-xs font-semibold bg-stone-50/40">
+            <span class="text-stone-400 text-[11px] uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+                <i data-lucide="filter" class="w-3 h-3"></i> Filter Pembayaran:
+            </span>
+            <a href="{{ route('admin.orders.index', array_merge(request()->except('payment_status', 'page'))) }}" 
+               class="px-3 py-1.5 rounded-xl transition-colors shrink-0 {{ !request('payment_status') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+                Semua Pembayaran
+            </a>
+            <a href="{{ route('admin.orders.index', array_merge(request()->except('payment_status', 'page'), ['payment_status' => 'pending_verification'])) }}" 
+               class="px-3 py-1.5 rounded-xl transition-colors shrink-0 flex items-center gap-1.5 {{ request('payment_status') === 'pending_verification' ? 'bg-amber-500 text-white font-bold shadow-xs' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200' }}">
+                <span class="w-2 h-2 rounded-full bg-amber-400 {{ $pendingVerificationCount > 0 ? 'animate-ping' : '' }}"></span>
+                Menunggu Verifikasi
+                @if($pendingVerificationCount > 0)
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-black {{ request('payment_status') === 'pending_verification' ? 'bg-white text-amber-700' : 'bg-amber-500 text-white' }}">{{ $pendingVerificationCount }}</span>
+                @endif
+            </a>
+            <a href="{{ route('admin.orders.index', array_merge(request()->except('payment_status', 'page'), ['payment_status' => 'paid'])) }}" 
+               class="px-3 py-1.5 rounded-xl transition-colors shrink-0 {{ request('payment_status') === 'paid' ? 'bg-emerald-600 text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+                Lunas / Terverifikasi
+            </a>
+            <a href="{{ route('admin.orders.index', array_merge(request()->except('payment_status', 'page'), ['payment_status' => 'unpaid'])) }}" 
+               class="px-3 py-1.5 rounded-xl transition-colors shrink-0 {{ request('payment_status') === 'unpaid' ? 'bg-stone-700 text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+                Belum Bayar
+            </a>
+            <a href="{{ route('admin.orders.index', array_merge(request()->except('payment_status', 'page'), ['payment_status' => 'rejected'])) }}" 
+               class="px-3 py-1.5 rounded-xl transition-colors shrink-0 {{ request('payment_status') === 'rejected' ? 'bg-rose-600 text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+                Ditolak
+            </a>
+        </div>
+
+        <!-- Filter and Search Header -->
+        <div class="p-5 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            
+            <form method="GET" action="{{ route('admin.orders.index') }}" class="flex flex-wrap items-center gap-2.5 flex-1">
+                @if(request('payment_status'))
+                <input type="hidden" name="payment_status" value="{{ request('payment_status') }}">
+                @endif
+
+                <!-- Search -->
+                <div class="relative w-full sm:w-64">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Kode Order, nama, no HP..."
+                           class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+                </div>
+
+                <!-- Status Filter -->
+                <select name="status" onchange="this.form.submit()"
+                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                    <option value="">Semua Status Pesanan</option>
+                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Bayar</option>
+                    <option value="processing" {{ request('status') === 'processing' ? 'selected' : '' }}>Sedang Diproses</option>
+                    <option value="shipping" {{ request('status') === 'shipping' ? 'selected' : '' }}>Dalam Pengiriman</option>
+                    <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai / Lunas</option>
+                    <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
+                </select>
+
+                <!-- Delivery Method Filter -->
+                <select name="delivery_method" onchange="this.form.submit()"
+                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                    <option value="">Semua Pengiriman</option>
+                    <option value="pickup" {{ request('delivery_method') === 'pickup' ? 'selected' : '' }}>Ambil di Toko</option>
+                    <option value="delivery" {{ request('delivery_method') === 'delivery' ? 'selected' : '' }}>Kurir Antar (Delivery)</option>
+                </select>
+
+                @if(request('search') || request('status') || request('delivery_method') || request('payment_status'))
+                <a href="{{ route('admin.orders.index') }}" class="px-3 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 flex items-center gap-1">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                </a>
+                @endif
+            </form>
+
+            <div class="text-xs text-stone-400 font-medium self-end lg:self-center">
+                Menampilkan <strong class="text-stone-700">{{ $orders->total() }}</strong> total transaksi
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-stone-50/70 border-b border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+                        <th class="py-3.5 px-6">ID Pesanan & Waktu</th>
+                        <th class="py-3.5 px-4">Nama Pelanggan</th>
+                        <th class="py-3.5 px-4">Metode Kirim</th>
+                        <th class="py-3.5 px-4">Rincian Item</th>
+                        <th class="py-3.5 px-4">Total Belanja</th>
+                        <th class="py-3.5 px-4">Status & Pembayaran</th>
+                        <th class="py-3.5 px-6 text-right">Rincian & Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100 text-xs text-stone-600">
+                    @forelse($orders as $order)
+                    <tr class="hover:bg-stone-50/50 transition-colors">
+                        
+                        <!-- Order Code & Date -->
+                        <td class="py-4 px-6">
+                            <span class="font-extrabold text-[#131b2e] block text-sm">#{{ $order->order_code }}</span>
+                            <span class="text-[11px] text-stone-400 flex items-center gap-1 mt-0.5">
+                                <i data-lucide="calendar" class="w-3 h-3"></i>
+                                {{ $order->created_at->translatedFormat('d M Y, H:i') }}
+                            </span>
+                        </td>
+
+                        <!-- Customer Details -->
+                        <td class="py-4 px-4">
+                            <h4 class="font-bold text-[#131b2e]">{{ $order->customer_name }}</h4>
+                            @php
+                                $cleanPhone = preg_replace('/[^0-9]/', '', $order->customer_phone);
+                                if (str_starts_with($cleanPhone, '0')) {
+                                    $cleanPhone = '62' . substr($cleanPhone, 1);
+                                }
+                            @endphp
+                            <a href="https://wa.me/{{ $cleanPhone }}?text=Halo%20kak%20{{ urlencode($order->customer_name) }},%20kami%20dari%20MEOW%20Pet%20Shop%20n%20Care%20terkait%20pesanan%20%23{{ $order->order_code }}"
+                               target="_blank"
+                               class="inline-flex items-center gap-1 text-[11px] text-emerald-600 font-semibold hover:underline mt-0.5">
+                                <i data-lucide="message-circle" class="w-3 h-3"></i>
+                                {{ $order->customer_phone }}
+                            </a>
+                        </td>
+
+                        <!-- Delivery Method -->
+                        <td class="py-4 px-4">
+                            @if($order->delivery_method === 'delivery')
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                    <i data-lucide="truck" class="w-3 h-3"></i> Kurir Antar
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                    <i data-lucide="store" class="w-3 h-3"></i> Ambil Sendiri
+                                </span>
+                            @endif
+                        </td>
+
+                        <!-- Order Items Preview -->
+                        <td class="py-4 px-4 whitespace-nowrap">
+                            <div class="font-medium text-stone-800 text-xs">
+                                {{ $order->items->count() }} produk
+                                <span class="text-stone-400">({{ $order->items->sum('quantity') }} pcs)</span>
+                            </div>
+                        </td>
+
+                        <!-- Total Amount -->
+                        <td class="py-4 px-4 whitespace-nowrap">
+                            <span class="font-black text-[#131b2e] block text-sm">
+                                Rp {{ number_format($order->final_amount ?: $order->total_amount, 0, ',', '.') }}
+                            </span>
+                        </td>
+
+                        <!-- Status & Payment Badges -->
+                        <td class="py-4 px-4">
+                            <div class="space-y-1">
+                                <!-- Order Process Status -->
+                                @if($order->status === 'completed')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        Selesai / Lunas
+                                    </span>
+                                @elseif($order->status === 'processing')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                        Sedang Diproses
+                                    </span>
+                                @elseif($order->status === 'shipping')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                        Dalam Pengiriman
+                                    </span>
+                                @elseif($order->status === 'pending')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                        {{ $order->payment_method === 'cod' ? 'Pesanan Masuk (COD)' : 'Menunggu Bayar' }}
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                        Dibatalkan
+                                    </span>
+                                @endif
+
+                                <!-- Payment Method & Status Badges -->
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[11px] text-stone-500 font-medium block">
+                                        {{ $order->payment_method_label }}
+                                    </span>
+
+                                    @if($order->payment_status === 'pending_verification')
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                                            Menunggu Verifikasi
+                                        </span>
+                                    @elseif($order->payment_status === 'paid')
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                            <i data-lucide="check" class="w-2.5 h-2.5"></i> Lunas
+                                        </span>
+                                    @elseif($order->payment_status === 'rejected')
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                                            <i data-lucide="x" class="w-2.5 h-2.5"></i> Ditolak
+                                        </span>
+                                    @endif
+
+                                    @if($order->payment_proof)
+                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200" title="Ada foto bukti transfer">
+                                            <i data-lucide="image" class="w-3 h-3"></i> Bukti
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Action Button -->
+                        <td class="py-4 px-6 text-right">
+                            <button type="button"
+                                    onclick="openOrderDetailModal({{ json_encode($order) }})"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-700 hover:text-[#f97316] font-bold text-xs transition-colors">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                Detail & Status
+                            </button>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="7" class="py-12 text-center text-stone-400">
+                            <i data-lucide="inbox" class="w-12 h-12 mx-auto stroke-1 mb-2"></i>
+                            <p class="font-medium">Tidak ada transaksi pesanan yang sesuai dengan filter.</p>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if($orders->hasPages())
+        <div class="p-4 border-t border-stone-100">
+            {{ $orders->links() }}
+        </div>
+        @endif
+
+    </div>
+
+</div>
+
+<!-- MODAL: Detail Transaksi & Update Status -->
+<div id="orderDetailModal" class="fixed inset-0 z-50 hidden bg-[#131b2e]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-stone-200 overflow-hidden my-8">
+        
+        <!-- Modal Header -->
+        <div class="p-6 border-b border-stone-100 flex items-center justify-between bg-stone-50/50">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-stone-400 uppercase tracking-wider">Rincian Transaksi</span>
+                    <span id="modal_order_code_badge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-orange-100 text-[#f97316]">
+                        #ORD-XXXXXX
+                    </span>
+                </div>
+                <h3 class="font-black text-lg text-[#131b2e] mt-1" id="modal_customer_name">-</h3>
+            </div>
+            <button type="button" onclick="closeOrderDetailModal()" class="text-stone-400 hover:text-stone-600 p-1">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="p-6 space-y-6">
+            
+            <!-- Customer & Delivery Info Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-stone-50 border border-stone-100 text-xs">
+                <div>
+                    <span class="text-stone-400 font-bold uppercase tracking-wider text-[10px] block">Kontak Pelanggan</span>
+                    <span class="font-bold text-[#131b2e] block text-sm mt-0.5" id="modal_customer_phone">-</span>
+                    <a id="modal_wa_link" href="#" target="_blank"
+                       class="inline-flex items-center gap-1 text-[11px] text-emerald-600 font-bold hover:underline mt-1">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Hubungi via WhatsApp
+                    </a>
+                </div>
+                <div>
+                    <span class="text-stone-400 font-bold uppercase tracking-wider text-[10px] block">Metode Pengiriman</span>
+                    <span class="font-bold text-[#131b2e] block text-sm mt-0.5" id="modal_delivery_method">-</span>
+                    <p class="text-stone-500 text-[11px] mt-1 font-medium" id="modal_shipping_address">-</p>
+                    <p class="text-stone-400 italic text-[10px] mt-0.5" id="modal_shipping_notes"></p>
+                </div>
+            </div>
+
+            <!-- Payment Details & Verification Box -->
+            <div class="p-4 rounded-2xl bg-amber-50/40 border border-amber-200/80 text-xs space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <span class="font-bold text-stone-700 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                        <i data-lucide="credit-card" class="w-4 h-4 text-[#f97316]"></i> Informasi & Bukti Pembayaran
+                    </span>
+                    <span id="modal_payment_status_badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold">
+                        -
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-amber-100 text-stone-700">
+                    <div>
+                        <span class="text-stone-400 block text-[10px] uppercase font-semibold">Metode Bayar</span>
+                        <span class="font-bold text-[#131b2e] block text-xs mt-0.5" id="modal_payment_method">-</span>
+                    </div>
+                    <div>
+                        <span class="text-stone-400 block text-[10px] uppercase font-semibold">Subtotal</span>
+                        <span class="font-medium text-stone-700 block text-xs mt-0.5" id="modal_subtotal_amount">-</span>
+                    </div>
+                    <div>
+                        <span class="text-stone-400 block text-[10px] uppercase font-semibold">Kode Unik</span>
+                        <span class="font-mono font-bold text-orange-600 block text-xs mt-0.5" id="modal_unique_code">-</span>
+                    </div>
+                    <div>
+                        <span class="text-stone-400 block text-[10px] uppercase font-semibold">Total Transfer</span>
+                        <span class="font-black text-emerald-700 block text-xs mt-0.5" id="modal_final_amount">-</span>
+                    </div>
+                </div>
+
+                <!-- Proof of Payment Preview -->
+                <div class="pt-3 border-t border-amber-100">
+                    <span class="text-stone-600 font-bold block text-[11px] mb-2 flex items-center gap-1.5">
+                        <i data-lucide="image" class="w-3.5 h-3.5 text-stone-500"></i> Struk / Bukti Pembayaran Pelanggan:
+                    </span>
+                    <div id="modal_proof_available" class="hidden flex items-start gap-4">
+                        <a id="modal_proof_lightbox_link" href="#" target="_blank" class="block relative group overflow-hidden rounded-2xl border-2 border-amber-300 w-28 h-28 bg-stone-100 shrink-0 shadow-xs">
+                            <img id="modal_payment_proof_img" src="" alt="Bukti Pembayaran" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
+                                <i data-lucide="maximize-2" class="w-5 h-5"></i>
+                            </div>
+                        </a>
+                        <div class="space-y-1.5 pt-1">
+                            <p class="font-bold text-stone-800 text-xs">Foto bukti berhasil diunggah.</p>
+                            <p class="text-[11px] text-stone-500">Klik gambar thumbnail di samping untuk memperbesar atau buka tautan di bawah.</p>
+                            <a id="modal_proof_open_btn" href="#" target="_blank" 
+                               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-blue-700 hover:text-blue-800 font-bold text-xs shadow-2xs hover:bg-stone-50 transition-colors">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka Gambar Ukuran Penuh
+                            </a>
+                        </div>
+                    </div>
+                    <div id="modal_proof_unavailable" class="hidden text-xs text-stone-400 italic bg-amber-50/50 p-3 rounded-xl border border-dashed border-amber-200">
+                        Belum ada bukti pembayaran yang diunggah oleh pelanggan untuk pesanan ini.
+                    </div>
+                </div>
+
+                <!-- Rejection Notes (if any) -->
+                <div id="modal_rejection_notes_box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+                    <span class="font-bold block text-[11px] flex items-center gap-1">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-600"></i> Alasan Penolakan Pembayaran Terakhir:
+                    </span>
+                    <p id="modal_rejection_notes_text" class="mt-1 text-xs text-rose-700 font-medium"></p>
+                </div>
+            </div>
+
+            <!-- Quick Action Verification Buttons -->
+            <div id="modal_payment_action_card" class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
+                <span class="font-bold text-stone-700 uppercase tracking-wider text-[11px] block">
+                    Panel Verifikasi Pembayaran Admin
+                </span>
+
+                <div id="modal_paid_notice" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                    <span>Pembayaran pesanan ini sudah diverifikasi dan Lunas.</span>
+                </div>
+
+                <div id="modal_action_buttons_container" class="flex flex-wrap items-center gap-2.5">
+                    <!-- Approve Payment Form -->
+                    <form id="verifyPaymentForm" method="POST">
+                        @csrf
+                        <button type="submit"
+                                onclick="return confirm('Apakah Anda yakin ingin menyetujui pembayaran pesanan ini? Status pembayaran akan ditandai LUNAS.')"
+                                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Setujui Pembayaran (Lunas)</span>
+                        </button>
+                    </form>
+
+                    <!-- Toggle Reject Form Button -->
+                    <button type="button"
+                            onclick="toggleRejectForm()"
+                            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition-colors cursor-pointer">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        <span>Tolak Pembayaran...</span>
+                    </button>
+                </div>
+
+                <!-- Hidden Reject Payment Form -->
+                <form id="rejectPaymentForm" method="POST" class="hidden pt-3 border-t border-stone-200 space-y-2.5">
+                    @csrf
+                    <label class="block text-xs font-bold text-rose-900">
+                        Alasan Penolakan Pembayaran (akan dikirimkan ke pelanggan):
+                    </label>
+                    <textarea name="payment_notes" required rows="2" placeholder="Contoh: Nominal transfer kurang, struk buram/tidak terbaca, dll..."
+                              class="w-full p-2.5 rounded-xl border border-rose-200 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+                    <div class="flex items-center gap-2">
+                        <button type="submit"
+                                onclick="return confirm('Yakin ingin menolak pembayaran ini?')"
+                                class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition-colors cursor-pointer">
+                            Kirim Penolakan
+                        </button>
+                        <button type="button" onclick="toggleRejectForm()" class="px-3 py-2 text-xs font-semibold text-stone-500 hover:text-stone-700 cursor-pointer">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Items Table Breakdown -->
+            <div>
+                <h4 class="text-xs font-bold text-stone-700 uppercase tracking-wider mb-2.5">Daftar Produk yang Dipesan</h4>
+                <div class="rounded-2xl border border-stone-200 overflow-hidden">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="bg-stone-50 border-b border-stone-200 text-[10px] font-bold text-stone-400 uppercase">
+                            <tr>
+                                <th class="py-2.5 px-4">Produk</th>
+                                <th class="py-2.5 px-3 text-right">Harga</th>
+                                <th class="py-2.5 px-3 text-center">Qty</th>
+                                <th class="py-2.5 px-4 text-right">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal_order_items_body" class="divide-y divide-stone-100 text-stone-600">
+                            <!-- Injected by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Total Price Summary -->
+            <div class="p-4 rounded-2xl bg-orange-50/50 border border-orange-100/80 flex items-center justify-between text-xs">
+                <div class="space-y-0.5">
+                    <span class="text-stone-500 font-medium block">Biaya Ongkir: <strong id="modal_shipping_cost">Rp 0</strong></span>
+                    <span class="text-[10px] text-stone-400">Termasuk pajak & layanan toko MEOW</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Total Tagihan</span>
+                    <span class="text-lg font-black text-[#131b2e]" id="modal_total_amount">Rp 0</span>
+                </div>
+            </div>
+
+            <!-- Update Order Status Form -->
+            <form id="updateOrderStatusForm" method="POST" class="pt-4 border-t border-stone-100">
+                @csrf
+                @method('PATCH')
+                
+                <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
+                    Ubah Status Transaksi
+                </label>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <select name="status" id="modal_select_status" required
+                            class="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 text-xs font-semibold text-[#131b2e] focus:ring-2 focus:ring-[#f97316] focus:outline-none">
+                        <option value="pending">Menunggu Pembayaran (Pending)</option>
+                        <option value="processing">Sedang Diproses & Disiapkan (Processing)</option>
+                        <option value="shipping">Dalam Pengiriman Kurir (Shipping)</option>
+                        <option value="completed">Selesai / Lunas (Completed)</option>
+                        <option value="cancelled">Batalkan Pesanan (Cancelled)</option>
+                    </select>
+
+                    <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold shadow-md shadow-[#f97316]/20 transition-all flex items-center justify-center gap-2 shrink-0">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function formatRupiah(num) {
+        return 'Rp ' + (num || 0).toLocaleString('id-ID');
+    }
+
+    function toggleRejectForm() {
+        const form = document.getElementById('rejectPaymentForm');
+        form.classList.toggle('hidden');
+    }
+
+    function openOrderDetailModal(order) {
+        document.getElementById('updateOrderStatusForm').action = '/admin/orders/' + order.id + '/status';
+        document.getElementById('verifyPaymentForm').action = '/admin/orders/' + order.id + '/verify-payment';
+        document.getElementById('rejectPaymentForm').action = '/admin/orders/' + order.id + '/reject-payment';
+        document.getElementById('rejectPaymentForm').classList.add('hidden');
+
+        document.getElementById('modal_order_code_badge').innerText = '#' + order.order_code;
+        document.getElementById('modal_customer_name').innerText = order.customer_name;
+        document.getElementById('modal_customer_phone').innerText = order.customer_phone;
+
+        let cleanPhone = (order.customer_phone || '').replace(/[^0-9]/g, '');
+        if (cleanPhone.startsWith('0')) {
+            cleanPhone = '62' + cleanPhone.substring(1);
+        }
+        document.getElementById('modal_wa_link').href = 'https://wa.me/' + cleanPhone + '?text=Halo%20kak%20' + encodeURIComponent(order.customer_name) + ',%20pesanan%20%23' + order.order_code + '%20sedang%20kami%20proses.';
+
+        let methodText = order.delivery_method === 'delivery' ? 'Kurir Antar Toko (Delivery)' : 'Ambil Sendiri di Toko (Pickup)';
+        document.getElementById('modal_delivery_method').innerText = methodText;
+        document.getElementById('modal_shipping_address').innerText = order.shipping_address ? ('Alamat: ' + order.shipping_address) : 'Pelanggan akan mengambil langsung ke toko MEOW';
+        document.getElementById('modal_shipping_notes').innerText = order.shipping_notes ? ('Catatan: "' + order.shipping_notes + '"') : '';
+
+        // Payment Info Binding
+        document.getElementById('modal_payment_method').innerText = order.payment_method_label || order.payment_method || '-';
+        let subtotal = (order.total_amount || 0) - (order.shipping_cost || 0);
+        document.getElementById('modal_subtotal_amount').innerText = formatRupiah(subtotal);
+        document.getElementById('modal_unique_code').innerText = order.unique_code ? ('+' + order.unique_code) : '-';
+        document.getElementById('modal_final_amount').innerText = formatRupiah(order.final_amount || order.total_amount);
+
+        // Payment Status Badge
+        const statusBadge = document.getElementById('modal_payment_status_badge');
+        if (order.payment_status === 'pending_verification') {
+            statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300';
+            statusBadge.innerHTML = 'Menunggu Verifikasi';
+        } else if (order.payment_status === 'paid') {
+            statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+            statusBadge.innerHTML = '<i data-lucide="check" class="inline w-3 h-3 mr-0.5"></i> Lunas / Terverifikasi';
+        } else if (order.payment_status === 'rejected') {
+            statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300';
+            statusBadge.innerHTML = '<i data-lucide="x" class="inline w-3 h-3 mr-0.5"></i> Pembayaran Ditolak';
+        } else if (order.payment_method === 'cod') {
+            statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300';
+            statusBadge.innerHTML = 'Bayar di Tempat (COD)';
+        } else {
+            statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-700 border border-stone-200';
+            statusBadge.innerHTML = 'Menunggu Pembayaran';
+        }
+
+        // Proof of Payment
+        if (order.payment_proof_url) {
+            document.getElementById('modal_proof_available').classList.remove('hidden');
+            document.getElementById('modal_proof_unavailable').classList.add('hidden');
+            document.getElementById('modal_payment_proof_img').src = order.payment_proof_url;
+            document.getElementById('modal_proof_lightbox_link').href = order.payment_proof_url;
+            document.getElementById('modal_proof_open_btn').href = order.payment_proof_url;
+        } else {
+            document.getElementById('modal_proof_available').classList.add('hidden');
+            document.getElementById('modal_proof_unavailable').classList.remove('hidden');
+        }
+
+        // Rejection Notes
+        if (order.payment_notes) {
+            document.getElementById('modal_rejection_notes_box').classList.remove('hidden');
+            document.getElementById('modal_rejection_notes_text').innerText = order.payment_notes;
+        } else {
+            document.getElementById('modal_rejection_notes_box').classList.add('hidden');
+        }
+
+        // Action Buttons / Paid Notice
+        if (order.payment_status === 'paid') {
+            document.getElementById('modal_paid_notice').classList.remove('hidden');
+            document.getElementById('modal_action_buttons_container').classList.add('hidden');
+        } else {
+            document.getElementById('modal_paid_notice').classList.add('hidden');
+            document.getElementById('modal_action_buttons_container').classList.remove('hidden');
+        }
+
+        // Render Items
+        let tbody = document.getElementById('modal_order_items_body');
+        tbody.innerHTML = '';
+        if (order.items && order.items.length > 0) {
+            order.items.forEach(function(item) {
+                let pName = item.product ? item.product.name : 'Produk Petshop';
+                let tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-[#131b2e]">${pName}</td>
+                    <td class="py-3 px-3 text-right font-medium">${formatRupiah(item.unit_price)}</td>
+                    <td class="py-3 px-3 text-center font-bold text-stone-700">${item.quantity}</td>
+                    <td class="py-3 px-4 text-right font-black text-[#131b2e]">${formatRupiah(item.subtotal)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } else {
+            tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-stone-400">Tidak ada rincian item</td></tr>';
+        }
+
+        document.getElementById('modal_shipping_cost').innerText = formatRupiah(order.shipping_cost);
+        document.getElementById('modal_total_amount').innerText = formatRupiah(order.final_amount || order.total_amount);
+
+        document.getElementById('modal_select_status').value = order.status;
+
+        document.getElementById('orderDetailModal').classList.remove('hidden');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closeOrderDetailModal() {
+        document.getElementById('orderDetailModal').classList.add('hidden');
+    }
+</script>
+@endsection

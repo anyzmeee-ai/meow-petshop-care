@@ -1,0 +1,287 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    --color-pet-primary: #9d4300;
+    --color-pet-orange: #f97316;
+    --color-pet-orange-hover: #ea580c;
+    --color-pet-light: #fff7ed;
+    --color-pet-surface: #faf8ff;
+    --color-pet-dark: #131b2e;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+:target {
+    scroll-margin-top: 5.5rem;
+}
+
+/* Header Auto-Hide / Reveal Smooth Transitions */
+#main-header {
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    will-change: transform, opacity;
+}
+
+#main-header.header-hidden {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+#main-header.header-visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Top Running Marquee Animation (Right to Left) */
+@keyframes marquee-rtl {
+    0% {
+        transform: translateX(0%);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee-rtl 30s linear infinite;
+}
+
+.animate-marquee:hover {
+    animation-play-state: paused;
+}
+
+/* Search Modal Pop Animation originating from search icon */
+@keyframes searchPopIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.35) translateY(-30px);
+        transform-origin: top right;
+    }
+    65% {
+        opacity: 1;
+        transform: scale(1.025) translateY(2px);
+        transform-origin: top right;
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        transform-origin: top right;
+    }
+}
+
+@keyframes searchPopOut {
+    0% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        transform-origin: top right;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.4) translateY(-25px);
+        transform-origin: top right;
+    }
+}
+
+.search-pop-in {
+    animation: searchPopIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.search-pop-out {
+    animation: searchPopOut 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@media (max-width: 768px) {
+    .search-pop-in, .search-pop-out {
+        transform-origin: top center;
+    }
+}
+
+/* Account Dropdown Popup Animation */
+@keyframes accountPopIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.85) translateY(-8px);
+        transform-origin: top right;
+    }
+    65% {
+        opacity: 1;
+        transform: scale(1.02) translateY(1px);
+        transform-origin: top right;
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        transform-origin: top right;
+    }
+}
+
+@keyframes accountPopOut {
+    0% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        transform-origin: top right;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.88) translateY(-6px);
+        transform-origin: top right;
+    }
+}
+
+.account-pop-in {
+    animation: accountPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.account-pop-out {
+    animation: accountPopOut 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+    will-change: transform, opacity;
+}
+
+/* Slide-over Drawers (Wishlist & Cart) Animations */
+@keyframes drawerSlideIn {
+    0% {
+        transform: translate3d(100%, 0, 0);
+    }
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes drawerSlideOut {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(100%, 0, 0);
+    }
+}
+
+@keyframes drawerFadeIn {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes drawerFadeOut {
+    0% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.drawer-slide-in {
+    animation: drawerSlideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    will-change: transform;
+}
+
+.drawer-slide-out {
+    animation: drawerSlideOut 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+    will-change: transform;
+}
+
+.drawer-fade-in {
+    animation: drawerFadeIn 0.35s ease-out forwards !important;
+    will-change: opacity;
+}
+
+.drawer-fade-out {
+    animation: drawerFadeOut 0.25s ease-in forwards !important;
+    will-change: opacity;
+}
+
+/* ==========================================================================
+   Minimalist Animation & Scroll Reveal System
+   ========================================================================== */
+
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), 
+                transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.reveal-on-scroll.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Staggered transition delays for grid cards */
+.reveal-delay-1 { transition-delay: 75ms; }
+.reveal-delay-2 { transition-delay: 150ms; }
+.reveal-delay-3 { transition-delay: 225ms; }
+.reveal-delay-4 { transition-delay: 300ms; }
+
+/* Smooth hover lift for cards */
+.hover-lift {
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
+                box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.3s ease;
+    will-change: transform, box-shadow;
+}
+
+.hover-lift:hover {
+    transform: translateY(-5px);
+}
+
+/* Subtle floating animation */
+@keyframes float-gentle {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.animate-float-gentle {
+    animation: float-gentle 4s ease-in-out infinite;
+    will-change: transform;
+}
+
+/* Accessible preference for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .reveal-on-scroll {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+    .hover-lift:hover {
+        transform: none !important;
+    }
+    .animate-float-gentle {
+        animation: none !important;
+    }
+}
+
+/* 4 Jaminan Layanan & Belanja Circles */
+.guarantee-circle {
+    border: 1.5px solid #292524;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .guarantee-circle,
+.guarantee-circle:hover {
+    border-color: #f97316 !important;
+    color: #f97316 !important;
+}
+

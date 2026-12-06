@@ -1,0 +1,112 @@
+<h2>Alur Checkout & Pilihan Metode Pembayaran</h2>
+<p class="subtitle">Bagaimana cara pelanggan menyelesaikan transaksi pesanan barang di website?</p>
+
+<div class="options" style="margin-bottom: 2rem;">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Opsi A: Halaman Formulir Checkout Lengkap (Web Checkout + Transfer Manual / QRIS) — Direkomendasikan</h3>
+      <p>Pelanggan mengisi alamat pengiriman & memilih metode pembayaran (Transfer Bank / QRIS / COD). Setelah klik <em>"Konfirmasi Pesanan"</em>, pesanan langsung tersimpan ke database admin, stok terpotong, dan pelanggan diarahkan ke halaman detail pesanan lengkap dengan nomor rekening toko serta tombol konfirmasi cepat ke WhatsApp admin.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Opsi B: Popup Modal Checkout Ringkas</h3>
+      <p>Formulir checkout muncul dalam bentuk modal langsung di atas keranjang belanja tanpa berpindah halaman, lalu setelah dikonfirmasi langsung berpindah ke halaman riwayat pesanan.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">Pratinjau Alur Halaman Checkout (Opsi A)</div>
+  <div class="mockup">
+    <div class="mockup-header" style="background: #1c1917; color: white; display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem;">
+      <span>Checkout Pesanan — MEOW Pet Shop</span>
+      <span style="font-size: 0.75rem; background: #ea580c; color: white; padding: 2px 8px; border-radius: 6px;">Langkah Terakhir</span>
+    </div>
+    <div class="mockup-body" style="padding: 1.5rem; background: #fafaf9; display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem;">
+      <!-- Kolom Kiri: Form Pengiriman & Pembayaran -->
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div style="background: white; border: 1px solid #e7e5e4; border-radius: 10px; padding: 1.25rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem; color: #1c1917;">1. Data Penerima & Pengiriman</h4>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+            <div>
+              <div style="font-size: 0.75rem; font-weight: 600; color: #57534e; margin-bottom: 4px;">Nama Penerima</div>
+              <div style="background: #f5f5f4; border: 1px solid #d6d3d1; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem;">Budi Santoso</div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; font-weight: 600; color: #57534e; margin-bottom: 4px;">Nomor Telepon / WhatsApp</div>
+              <div style="background: #f5f5f4; border: 1px solid #d6d3d1; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem;">0812-3456-7890</div>
+            </div>
+          </div>
+          <div style="margin-bottom: 0.75rem;">
+            <div style="font-size: 0.75rem; font-weight: 600; color: #57534e; margin-bottom: 4px;">Metode Pengambilan</div>
+            <div style="display: flex; gap: 8px;">
+              <span style="background: #fff7ed; border: 2px solid #ea580c; color: #ea580c; font-weight: 700; font-size: 0.75rem; padding: 6px 12px; border-radius: 6px;">🚚 Kurir Antar Toko (Delivery)</span>
+              <span style="background: white; border: 1px solid #d6d3d1; color: #78716c; font-size: 0.75rem; padding: 6px 12px; border-radius: 6px;">🏪 Ambil Sendiri (Pickup)</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 600; color: #57534e; margin-bottom: 4px;">Alamat Lengkap Pengiriman</div>
+            <div style="background: #f5f5f4; border: 1px solid #d6d3d1; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem;">Jl. Melati No. 45, Kecamatan Lowokwaru, Malang</div>
+          </div>
+        </div>
+
+        <div style="background: white; border: 1px solid #e7e5e4; border-radius: 10px; padding: 1.25rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem; color: #1c1917;">2. Metode Pembayaran</h4>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div style="background: #fff7ed; border: 1px solid #fed7aa; padding: 8px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+              <span style="font-weight: 600; color: #c2410c;">🏦 Transfer Bank Manual (BCA / Mandiri / BRI)</span>
+              <span style="color: #ea580c; font-weight: bold;">● Dipilih</span>
+            </div>
+            <div style="background: white; border: 1px solid #e7e5e4; padding: 8px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+              <span style="color: #44403c;">📱 QRIS (Semua E-Wallet & M-Banking)</span>
+              <span style="color: #a8a29e;">○</span>
+            </div>
+            <div style="background: white; border: 1px solid #e7e5e4; padding: 8px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+              <span style="color: #44403c;">💵 Bayar di Tempat (COD / Saat Ambil)</span>
+              <span style="color: #a8a29e;">○</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Ringkasan Pesanan & Tombol Buat Pesanan -->
+      <div style="background: white; border: 1px solid #e7e5e4; border-radius: 10px; padding: 1.25rem; height: fit-content;">
+        <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem; color: #1c1917;">Ringkasan Belanja</h4>
+        <div style="border-bottom: 1px solid #f5f5f4; padding-bottom: 0.75rem; margin-bottom: 0.75rem; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+            <span>Royal Canin Kitten 2kg × 1</span>
+            <span style="font-weight: 600;">Rp 285.000</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+            <span>Pasir Kucing Gumpal 10L × 1</span>
+            <span style="font-weight: 600;">Rp 65.000</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; font-size: 0.8rem; color: #57534e;">
+          <div style="display: flex; justify-content: space-between;">
+            <span>Subtotal Produk</span>
+            <span>Rp 350.000</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>Ongkos Kirim Kurir Toko</span>
+            <span>Rp 15.000</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 700; color: #ea580c; border-top: 1px solid #e7e5e4; padding-top: 8px;">
+            <span>Total Pembayaran</span>
+            <span>Rp 365.000</span>
+          </div>
+        </div>
+        <button style="width: 100%; background: #ea580c; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; box-shadow: 0 2px 6px rgba(234,88,12,0.3);">
+          Konfirmasi & Buat Pesanan
+        </button>
+        <p style="font-size: 0.7rem; color: #78716c; text-align: center; margin-top: 8px;">
+          Pesanan akan otomatis tercatat di Admin dan muncul di status pesanan Anda.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

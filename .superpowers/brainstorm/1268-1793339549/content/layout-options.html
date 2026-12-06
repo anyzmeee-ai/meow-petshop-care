@@ -1,0 +1,128 @@
+<h2>Struktur Halaman Riwayat & Status Pelanggan</h2>
+<p class="subtitle">Bagaimana preferensi Anda dalam menyusun halaman riwayat pesanan barang dan jadwal booking?</p>
+
+<div class="options" style="margin-bottom: 2rem;">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Opsi A: Customer Portal Terpadu (Satu Dashboard dengan Tab Navigasi) — Direkomendasikan</h3>
+      <p>Satu halaman beranda akun pelanggan (misal: <code>/my-account</code> atau <code>/my-orders</code>) yang memiliki tab peralihan cepat antara <strong>📦 Pesanan Barang</strong> dan <strong>📅 Jadwal Booking</strong>. Link di menu profil langsung otomatis membuka tab yang sesuai.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Opsi B: Dua Halaman Terpisah Secara Penuh</h3>
+      <p>Halaman <code>/orders</code> hanya fokus menampilkan riwayat belanja katalog, dan halaman <code>/bookings/schedule</code> khusus menampilkan kalender & kartu janji temu layanan perawatan pet shop.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">Pratinjau Mockup Tampilan Pelanggan</div>
+  <div class="split">
+    <!-- Mockup Opsi A -->
+    <div class="mockup">
+      <div class="mockup-header" style="background: #ea580c; color: white; display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem;">
+        <span>Dashboard Akun Pelanggan (Tab Terpadu)</span>
+        <span style="font-size: 0.75rem; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px;">MEOW Pet Shop</span>
+      </div>
+      <div class="mockup-body" style="padding: 1.25rem; background: #fafaf9;">
+        <!-- Tabs -->
+        <div style="display: flex; gap: 8px; border-bottom: 2px solid #e7e5e4; padding-bottom: 8px; margin-bottom: 1rem;">
+          <div style="background: #fff7ed; color: #ea580c; font-weight: 700; font-size: 0.85rem; padding: 6px 14px; border-radius: 8px; border: 1px solid #fed7aa; display: flex; align-items: center; gap: 6px;">
+            <span>📦</span> Pesanan Produk (2)
+          </div>
+          <div style="color: #78716c; font-size: 0.85rem; padding: 6px 14px; border-radius: 8px; display: flex; align-items: center; gap: 6px;">
+            <span>📅</span> Jadwal Layanan (1)
+          </div>
+        </div>
+
+        <!-- Filter chips -->
+        <div style="display: flex; gap: 6px; margin-bottom: 1rem; overflow-x: auto;">
+          <span style="background: #1c1917; color: white; font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;">Semua</span>
+          <span style="background: white; border: 1px solid #d6d3d1; color: #44403c; font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;">Menunggu Pembayaran</span>
+          <span style="background: white; border: 1px solid #d6d3d1; color: #44403c; font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;">Diproses</span>
+          <span style="background: white; border: 1px solid #d6d3d1; color: #44403c; font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;">Selesai</span>
+        </div>
+
+        <!-- Order Card Example -->
+        <div style="background: white; border: 1px solid #e7e5e4; border-radius: 12px; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 1px dashed #f5f5f4; padding-bottom: 0.5rem;">
+            <div>
+              <span style="font-weight: 700; font-size: 0.85rem; color: #1c1917;">#ORD-98231</span>
+              <span style="font-size: 0.75rem; color: #78716c; margin-left: 6px;">• 30 Okt 2026</span>
+            </div>
+            <span style="background: #dbeafe; color: #1e40af; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;">Dalam Pengiriman 🚚</span>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 0.75rem;">
+            <div style="width: 48px; height: 48px; background: #fed7aa; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">🐱</div>
+            <div style="flex: 1;">
+              <div style="font-weight: 600; font-size: 0.85rem; color: #1c1917;">Royal Canin Kitten 2kg</div>
+              <div style="font-size: 0.75rem; color: #78716c;">1 Barang × Rp 285.000</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 0.7rem; color: #78716c;">Total Belanja</div>
+              <div style="font-weight: 700; font-size: 0.9rem; color: #ea580c;">Rp 300.000</div>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #f5f5f4; padding-top: 0.75rem;">
+            <button style="background: white; border: 1px solid #d6d3d1; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">Lacak Status</button>
+            <button style="background: #16a34a; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">Hubungi Admin WA</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mockup Booking Layanan -->
+    <div class="mockup">
+      <div class="mockup-header" style="background: #0284c7; color: white; display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem;">
+        <span>Pratinjau Jadwal Booking & Layanan</span>
+        <span style="font-size: 0.75rem; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px;">Grooming & Care</span>
+      </div>
+      <div class="mockup-body" style="padding: 1.25rem; background: #fafaf9;">
+        <!-- Booking Card Example -->
+        <div style="background: white; border: 1px solid #e7e5e4; border-radius: 12px; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 1px dashed #f5f5f4; padding-bottom: 0.5rem;">
+            <div>
+              <span style="font-weight: 700; font-size: 0.85rem; color: #1c1917;">#BK-M7X29A</span>
+              <span style="font-size: 0.75rem; color: #78716c; margin-left: 6px;">• Grooming Kucing</span>
+            </div>
+            <span style="background: #fef3c7; color: #92400e; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;">Sedang Dilayani ✂️</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 0.75rem; background: #f8fafc; padding: 8px; border-radius: 8px;">
+            <div>
+              <div style="font-size: 0.7rem; color: #64748b;">Nama Anabul & Berat</div>
+              <div style="font-weight: 600; font-size: 0.8rem; color: #0f172a;">Milo (3.8 kg)</div>
+            </div>
+            <div>
+              <div style="font-size: 0.7rem; color: #64748b;">Tanggal & Sesi</div>
+              <div style="font-weight: 600; font-size: 0.8rem; color: #0f172a;">Besok • Sesi Pagi (09:00)</div>
+            </div>
+            <div>
+              <div style="font-size: 0.7rem; color: #64748b;">Metode Layanan</div>
+              <div style="font-weight: 600; font-size: 0.8rem; color: #0f172a;">Antar-Jemput (Pickup)</div>
+            </div>
+            <div>
+              <div style="font-size: 0.7rem; color: #64748b;">Biaya Layanan</div>
+              <div style="font-weight: 700; font-size: 0.8rem; color: #ea580c;">Rp 85.000</div>
+            </div>
+          </div>
+          <!-- Progress bar status -->
+          <div style="margin-top: 8px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: #64748b; margin-bottom: 4px;">
+              <span style="color: #16a34a; font-weight: 700;">✓ Dijemput</span>
+              <span style="color: #ea580c; font-weight: 700;">● Sedang Dilayani</span>
+              <span>Diantar Pulang</span>
+              <span>Selesai</span>
+            </div>
+            <div style="height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden;">
+              <div style="width: 50%; height: 100%; background: #ea580c; border-radius: 999px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
