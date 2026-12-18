@@ -67,6 +67,7 @@ class BookingPaymentTest extends TestCase
             'session_time' => 'pagi',
             'service_method' => 'walk_in',
             'payment_method' => 'pay_on_site',
+            'terms_accepted' => true,
         ];
 
         $response = $this->actingAs($user)->post(route('booking.post'), $payload);
@@ -98,6 +99,7 @@ class BookingPaymentTest extends TestCase
             'session_time' => 'siang',
             'service_method' => 'walk_in',
             'payment_method' => 'transfer',
+            'terms_accepted' => true,
         ];
 
         $response = $this->actingAs($user)->post(route('booking.post'), $payload);
@@ -128,6 +130,7 @@ class BookingPaymentTest extends TestCase
             'session_time' => 'pagi',
             'service_method' => 'walk_in',
             'payment_method' => 'qris',
+            'terms_accepted' => true,
         ];
 
         $response = $this->actingAs($user)->postJson(route('booking.post'), $payload);

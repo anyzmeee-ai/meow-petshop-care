@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-stone-100">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="min-h-full bg-stone-100">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,72 +16,205 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|inter:400,500,600,700" rel="stylesheet" />
 
+    <!-- Prevent Dark Mode & Sidebar State FOUC before first paint -->
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('admin_theme') === 'dark') {
+                    document.documentElement.classList.add('dark', 'admin-dark-theme');
+                }
+                if (window.innerWidth >= 1024 && localStorage.getItem('admin_sidebar_collapsed') === 'true') {
+                    document.documentElement.classList.add('admin-sidebar-collapsed');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
     <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('styles')
 
     <style>
+        html.admin-dark-theme,
+        html.admin-dark-theme body,
         body.admin-dark-theme {
             background-color: #0d1322 !important;
             color: #f1f5f9 !important;
         }
+        html.admin-dark-theme header,
         body.admin-dark-theme header {
             background-color: #131b2e !important;
             border-color: #1e293b !important;
         }
+        html.admin-dark-theme header h1,
         body.admin-dark-theme header h1 {
             color: #f8fafc !important;
         }
+        html.admin-dark-theme header p,
         body.admin-dark-theme header p {
             color: #94a3b8 !important;
         }
-        body.admin-dark-theme footer {
+        html.admin-dark-theme .admin-footer-bar,
+        body.admin-dark-theme .admin-footer-bar {
             background-color: #131b2e !important;
             border-color: #1e293b !important;
             color: #94a3b8 !important;
         }
+        html.admin-dark-theme .bg-\[\#FCFAF6\],
+        html.admin-dark-theme .bg-white,
         body.admin-dark-theme .bg-\[\#FCFAF6\],
         body.admin-dark-theme .bg-white {
             background-color: #162035 !important;
             border-color: #243254 !important;
             color: #f8fafc !important;
         }
+        html.admin-dark-theme .text-\[\#2D2E31\],
+        html.admin-dark-theme .text-\[\#131b2e\],
+        html.admin-dark-theme .text-slate-800,
+        html.admin-dark-theme .text-stone-800,
+        html.admin-dark-theme .text-stone-900,
         body.admin-dark-theme .text-\[\#2D2E31\],
-        body.admin-dark-theme .text-\[\#131b2e\] {
+        body.admin-dark-theme .text-\[\#131b2e\],
+        body.admin-dark-theme .text-slate-800,
+        body.admin-dark-theme .text-stone-800,
+        body.admin-dark-theme .text-stone-900 {
             color: #f8fafc !important;
         }
+        html.admin-dark-theme .text-stone-700,
+        body.admin-dark-theme .text-stone-700 {
+            color: #cbd5e1 !important;
+        }
+        html.admin-dark-theme .text-\[\#6A6C70\],
+        html.admin-dark-theme .text-\[\#8C8E92\],
+        html.admin-dark-theme .text-stone-400,
+        html.admin-dark-theme .text-stone-500,
+        html.admin-dark-theme .text-stone-600,
         body.admin-dark-theme .text-\[\#6A6C70\],
+        body.admin-dark-theme .text-\[\#8C8E92\],
+        body.admin-dark-theme .text-stone-400,
         body.admin-dark-theme .text-stone-500,
         body.admin-dark-theme .text-stone-600 {
             color: #94a3b8 !important;
         }
-        body.admin-dark-theme thead {
+        html.admin-dark-theme thead,
+        html.admin-dark-theme .bg-stone-50\/40,
+        html.admin-dark-theme .bg-stone-50\/50,
+        html.admin-dark-theme .bg-stone-50\/70,
+        body.admin-dark-theme thead,
+        body.admin-dark-theme .bg-stone-50\/40,
+        body.admin-dark-theme .bg-stone-50\/50,
+        body.admin-dark-theme .bg-stone-50\/70 {
             background-color: #111827 !important;
             border-color: #243254 !important;
         }
-        body.admin-dark-theme tr:hover {
+        html.admin-dark-theme tbody tr:hover,
+        html.admin-dark-theme .hover\:bg-\[\#F2EFE9\]:hover,
+        html.admin-dark-theme .hover\:bg-\[\#E5E4DE\]:hover,
+        body.admin-dark-theme tbody tr:hover,
+        body.admin-dark-theme .hover\:bg-\[\#F2EFE9\]:hover,
+        body.admin-dark-theme .hover\:bg-\[\#E5E4DE\]:hover {
             background-color: #1c2742 !important;
         }
+        html.admin-dark-theme .bg-\[\#F7F6F2\],
+        html.admin-dark-theme .bg-stone-50,
         body.admin-dark-theme .bg-\[\#F7F6F2\],
         body.admin-dark-theme .bg-stone-50 {
             background-color: #111827 !important;
             border-color: #243254 !important;
         }
+        html.admin-dark-theme .bg-\[\#EFEFEA\],
+        html.admin-dark-theme .bg-stone-100,
         body.admin-dark-theme .bg-\[\#EFEFEA\],
         body.admin-dark-theme .bg-stone-100 {
             background-color: #1e293b !important;
             border-color: #334155 !important;
             color: #e2e8f0 !important;
         }
-        body.admin-dark-theme .divide-\[\#EAE8E1\],
-        body.admin-dark-theme .divide-stone-100 {
+        html.admin-dark-theme .divide-\[\#EAE8E1\] > :not(:last-child),
+        html.admin-dark-theme .divide-\[\#E8E6DF\] > :not(:last-child),
+        html.admin-dark-theme .divide-stone-100 > :not(:last-child),
+        body.admin-dark-theme .divide-\[\#EAE8E1\] > :not(:last-child),
+        body.admin-dark-theme .divide-\[\#E8E6DF\] > :not(:last-child),
+        body.admin-dark-theme .divide-stone-100 > :not(:last-child) {
             border-color: #243254 !important;
         }
+        html.admin-dark-theme .border-\[\#E2E0D8\],
+        html.admin-dark-theme .border-\[\#EAE8E1\],
+        html.admin-dark-theme .border-\[\#E8E6DF\],
+        html.admin-dark-theme .border-stone-100,
+        html.admin-dark-theme .border-stone-200,
+        html.admin-dark-theme .border-stone-200\/90,
+        html.admin-dark-theme .border-stone-200\/80,
+        html.admin-dark-theme .border-stone-200\/60,
         body.admin-dark-theme .border-\[\#E2E0D8\],
         body.admin-dark-theme .border-\[\#EAE8E1\],
-        body.admin-dark-theme .border-stone-100 {
+        body.admin-dark-theme .border-\[\#E8E6DF\],
+        body.admin-dark-theme .border-stone-100,
+        body.admin-dark-theme .border-stone-200,
+        body.admin-dark-theme .border-stone-200\/90,
+        body.admin-dark-theme .border-stone-200\/80,
+        body.admin-dark-theme .border-stone-200\/60 {
             border-color: #243254 !important;
+        }
+        html.admin-dark-theme input:not([type="checkbox"]):not([type="radio"]),
+        html.admin-dark-theme select,
+        html.admin-dark-theme textarea,
+        body.admin-dark-theme input:not([type="checkbox"]):not([type="radio"]),
+        body.admin-dark-theme select,
+        body.admin-dark-theme textarea {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+            color-scheme: dark;
+        }
+        html.admin-dark-theme input::placeholder,
+        html.admin-dark-theme textarea::placeholder,
+        body.admin-dark-theme input::placeholder,
+        body.admin-dark-theme textarea::placeholder {
+            color: #64748b !important;
+        }
+        html.admin-dark-theme .bg-amber-50\/40,
+        html.admin-dark-theme .bg-amber-50\/30,
+        html.admin-dark-theme .bg-orange-50\/50,
+        html.admin-dark-theme .bg-orange-50\/40,
+        body.admin-dark-theme .bg-amber-50\/40,
+        body.admin-dark-theme .bg-amber-50\/30,
+        body.admin-dark-theme .bg-orange-50\/50,
+        body.admin-dark-theme .bg-orange-50\/40 {
+            background-color: rgba(249, 115, 22, 0.1) !important;
+            border-color: rgba(249, 115, 22, 0.28) !important;
+        }
+        html.admin-dark-theme .ring-\[\#EFEFEA\],
+        body.admin-dark-theme .ring-\[\#EFEFEA\] {
+            --tw-ring-color: #131b2e !important;
+        }
+
+        /* Sidebar Independent Scrollbar & Desktop Collapse */
+        .admin-sidebar-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+        }
+        .admin-sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .admin-sidebar-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .admin-sidebar-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(148, 163, 184, 0.3);
+            border-radius: 9999px;
+        }
+        .admin-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(249, 115, 22, 0.65);
+        }
+
+        @media (min-width: 1024px) {
+            html.admin-sidebar-collapsed #admin-sidebar {
+                margin-left: -18rem;
+                transform: translateX(-100%);
+                pointer-events: none;
+            }
         }
 
         /* Print Stylesheet for Clean Report & PDF Generation */
@@ -111,19 +244,22 @@
             }
 
             .h-full,
+            .min-h-screen,
             .overflow-hidden,
+            .overflow-x-clip,
             .overflow-y-auto,
             .min-h-0 {
                 height: auto !important;
+                min-height: 0 !important;
                 overflow: visible !important;
                 max-height: none !important;
             }
 
-            div.h-full.flex.overflow-hidden,
-            div.flex-1.flex.flex-col.min-w-0.h-full.overflow-hidden,
-            div.flex-1.overflow-y-auto.flex.flex-col.min-h-0 {
+            .admin-layout-shell,
+            .admin-main-column {
                 display: block !important;
                 height: auto !important;
+                min-height: 0 !important;
                 overflow: visible !important;
             }
 
@@ -164,9 +300,9 @@
         }
     </style>
 </head>
-<body class="h-full overflow-hidden font-sans antialiased text-[#2D2E31] selection:bg-[#D95D28] selection:text-white bg-[#F7F6F2]">
+<body class="min-h-screen font-sans antialiased text-[#2D2E31] selection:bg-[#D95D28] selection:text-white bg-[#F7F6F2]">
 
-    <div class="h-full flex overflow-hidden">
+    <div class="admin-layout-shell min-h-screen flex overflow-x-clip">
         
         <!-- Mobile Sidebar Backdrop Overlay -->
         <div id="sidebar-backdrop" 
@@ -176,19 +312,25 @@
 
         <!-- Sidebar Navigation (Collapsible on Desktop & Mobile) -->
         <aside id="admin-sidebar" 
-               class="fixed inset-y-0 left-0 z-50 w-72 h-full bg-[#131b2e] text-white flex flex-col transition-all duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto lg:shrink-0 shadow-2xl lg:shadow-none border-r border-stone-800 print:hidden">
+               class="fixed inset-y-0 left-0 z-50 w-72 h-dvh lg:h-screen bg-[#131b2e] text-white flex flex-col overflow-hidden transition-[margin,transform] duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:inset-auto lg:sticky lg:top-0 lg:shrink-0 shadow-2xl lg:shadow-none border-r border-stone-800 print:hidden">
             
             <!-- Brand Logo & Header with Brand Orange Background -->
-            <div class="h-20 flex items-center justify-center px-4 sm:px-5 bg-gradient-to-r from-[#ea580c] via-[#f97316] to-[#ea580c] border-b border-orange-600/40 shadow-xs shrink-0">
+            <div class="relative h-20 flex items-center justify-center px-4 sm:px-5 bg-gradient-to-r from-[#ea580c] via-[#f97316] to-[#ea580c] border-b border-orange-600/40 shadow-xs shrink-0">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center group" title="MEOW Pet Shop n Care Purwokerto">
                     <img src="{{ asset('images/logo-horizontal.png') }}" 
                          alt="MEOW Pet Shop n Care Purwokerto" 
-                         class="h-11 sm:h-12 w-auto max-w-[215px] object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-xs">
+                         class="h-11 sm:h-12 w-auto max-w-[205px] object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-xs">
                 </a>
+                <button type="button"
+                        onclick="toggleSidebar()"
+                        class="lg:hidden absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-xl text-white/90 hover:text-white hover:bg-black/15 transition-colors cursor-pointer"
+                        aria-label="Tutup Sidebar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
             </div>
 
             <!-- Navigation Links -->
-            <div class="flex-1 overflow-y-auto px-4 py-6 space-y-6 text-sm scrollbar-thin scrollbar-thumb-stone-800">
+            <div class="admin-sidebar-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-6 space-y-6 text-sm">
                 
                 <!-- Group 1: Ringkasan Utama -->
                 <div class="space-y-1">
@@ -269,12 +411,12 @@
                 <div class="space-y-1 pt-2 border-t border-stone-800/70">
                     <p class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2">GENERAL</p>
 
-                    <!-- 1. Setting (Pengaturan Akun: Profil, Biodata, Password) -->
+                    <!-- 1. Pengaturan (Pengaturan Akun: Profil, Biodata, Password) -->
                     <a href="{{ route('admin.settings.index') }}" 
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('admin.settings*') ? 'bg-[#f97316] text-white font-bold shadow-md shadow-orange-500/20' : 'text-stone-300 hover:bg-stone-800/60 hover:text-white' }}"
                        title="Pengaturan Akun, Foto Profil, Biodata & Kata Sandi">
                         <i data-lucide="settings" class="w-5 h-5"></i>
-                        <span>Setting</span>
+                        <span>Pengaturan</span>
                     </a>
 
                     <!-- 2. Ganti Mode Gelap/Terang -->
@@ -319,7 +461,7 @@
         </aside>
 
         <!-- Main Content Area -->
-        <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden transition-all duration-300">
+        <div class="admin-main-column flex-1 min-w-0 min-h-screen flex flex-col transition-all duration-300">
             
             <!-- Topbar Header -->
             <header class="h-20 shrink-0 bg-[#EFEFEA] border-b border-[#E2E0D8] sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 lg:px-8 shadow-xs print:hidden">
@@ -327,9 +469,12 @@
                 <!-- Left: Single Hamburger Toggle & Page Title / Breadcrumbs -->
                 <div class="flex items-center gap-3 sm:gap-4">
                     <button type="button" 
+                            id="admin-sidebar-toggle"
                             onclick="toggleSidebar()" 
                             class="p-2.5 rounded-xl text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#E5E4DE] transition-colors focus:outline-none cursor-pointer"
                             aria-label="Buka/Tutup Navigasi"
+                            aria-controls="admin-sidebar"
+                            aria-expanded="true"
                             title="Buka / Sembunyikan Sidebar">
                         <i data-lucide="menu" class="w-6 h-6"></i>
                     </button>
@@ -347,43 +492,87 @@
                 <!-- Right: Notifications & Profile -->
                 <div class="flex items-center gap-2 sm:gap-3">
                     
-                    <!-- Notification Dropdown Mockup -->
+                    <!-- Dynamic Notification Bell Dropdown -->
+                    @php
+                        $notifCount = (int) ($adminNotificationCount ?? 0);
+                        $notifList = $adminNotifications ?? collect();
+                    @endphp
                     <div class="relative">
                         <button type="button" 
+                                id="admin-notification-btn"
                                 onclick="toggleNotificationMenu()"
+                                aria-label="Notifikasi Operasional"
                                 class="relative p-2.5 rounded-xl text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#E5E4DE] transition-colors cursor-pointer">
                             <i data-lucide="bell" class="w-5 h-5"></i>
-                            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#D95D28] ring-2 ring-[#EFEFEA] animate-pulse"></span>
+                            @if($notifCount > 0)
+                                <span id="admin-notification-badge"
+                                      class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none flex items-center justify-center ring-2 ring-[#EFEFEA]">
+                                    {{ $notifCount > 99 ? '99+' : $notifCount }}
+                                </span>
+                            @endif
                         </button>
 
                         <div id="notification-menu" 
                              class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#FCFAF6] rounded-2xl shadow-xl border border-[#E2E0D8] py-3 z-50">
-                            <div class="px-4 py-2 border-b border-[#E8E6DF] flex items-center justify-between">
-                                <span class="font-bold text-xs text-[#2D2E31]">Notifikasi Terbaru</span>
-                                <span class="text-[10px] text-[#D95D28] font-bold bg-orange-50 px-2 py-0.5 rounded-full">2 Baru</span>
+                            <div class="px-4 py-2 border-b border-[#E8E6DF] flex items-center justify-between gap-2">
+                                <span class="font-bold text-xs text-[#2D2E31]">Notifikasi Operasional</span>
+                                @if($notifCount > 0)
+                                    <span class="text-[10px] text-[#D95D28] font-bold bg-orange-50 px-2 py-0.5 rounded-full whitespace-nowrap">
+                                        {{ $notifCount }} Perlu Tindak Lanjut
+                                    </span>
+                                @else
+                                    <span class="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">
+                                        Terkendali
+                                    </span>
+                                @endif
                             </div>
-                            <div class="divide-y divide-[#E8E6DF] max-h-72 overflow-y-auto">
-                                <a href="{{ route('admin.bookings.index') }}" class="flex items-start gap-3 p-3.5 hover:bg-[#F2EFE9] transition-colors">
-                                    <div class="w-8 h-8 rounded-full bg-[#EFEFEA] text-[#2D2E31] flex items-center justify-center shrink-0 mt-0.5">
-                                        <i data-lucide="calendar" class="w-4 h-4"></i>
+
+                            @if($notifCount > 0)
+                                <div class="px-4 py-2 border-b border-[#E8E6DF] flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                                    @if(($adminAttentionOrdersCount ?? 0) > 0)
+                                        <a href="{{ route('admin.orders.index') }}" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors">
+                                            Transaksi Produk ({{ $adminAttentionOrdersCount }})
+                                        </a>
+                                    @endif
+                                    @if(($adminPendingBookingsCount ?? 0) > 0)
+                                        <a href="{{ route('admin.bookings.index', ['status' => 'pending']) }}" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition-colors">
+                                            Transaksi Layanan ({{ $adminPendingBookingsCount }})
+                                        </a>
+                                    @endif
+                                    @if(($adminLowStockCount ?? 0) > 0)
+                                        <a href="{{ route('admin.products.index') }}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition-colors">
+                                            Katalog Produk ({{ $adminLowStockCount }})
+                                        </a>
+                                    @endif
+                                </div>
+
+                                <div class="divide-y divide-[#E8E6DF] max-h-72 overflow-y-auto">
+                                    @foreach($notifList as $notif)
+                                        <a href="{{ $notif['url'] }}" class="flex items-start gap-3 p-3.5 hover:bg-[#F2EFE9] transition-colors">
+                                            <div class="w-8 h-8 rounded-full {{ $notif['icon_class'] }} flex items-center justify-center shrink-0 mt-0.5">
+                                                <i data-lucide="{{ $notif['icon'] }}" class="w-4 h-4"></i>
+                                            </div>
+                                            <div class="text-xs min-w-0 flex-1">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <p class="font-bold text-[#2D2E31] truncate">{{ $notif['title'] }}</p>
+                                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-[#EFEFEA] text-[#2D2E31] shrink-0">{{ $notif['count'] }}</span>
+                                                </div>
+                                                <p class="text-[#6A6C70] text-[11px] mt-0.5">{{ $notif['subtitle'] }}</p>
+                                                <p class="text-[10px] font-bold text-[#D95D28] mt-1">{{ $notif['target_label'] }}</p>
+                                            </div>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="px-5 py-7 text-center space-y-2">
+                                    <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
                                     </div>
-                                    <div class="text-xs">
-                                        <p class="font-bold text-[#2D2E31]">Booking Grooming Baru #BK-1042</p>
-                                        <p class="text-[#6A6C70] text-[11px]">Rina Melati • Kucing Persia</p>
-                                        <p class="text-[10px] text-[#8C8E92] mt-1">10 menit yang lalu</p>
-                                    </div>
-                                </a>
-                                <a href="{{ route('admin.products.index') }}" class="flex items-start gap-3 p-3.5 hover:bg-[#F2EFE9] transition-colors">
-                                    <div class="w-8 h-8 rounded-full bg-[#EFEFEA] text-[#2D2E31] flex items-center justify-center shrink-0 mt-0.5">
-                                        <i data-lucide="package" class="w-4 h-4"></i>
-                                    </div>
-                                    <div class="text-xs">
-                                        <p class="font-bold text-[#2D2E31]">Stok Produk Menipis!</p>
-                                        <p class="text-[#6A6C70] text-[11px]">Royal Canin Mother & Babycat sisa 2 pcs.</p>
-                                        <p class="text-[10px] text-[#8C8E92] mt-1">1 jam yang lalu</p>
-                                    </div>
-                                </a>
-                            </div>
+                                    <p class="text-xs font-medium text-[#6A6C70]">
+                                        Semua operasional terkendali, tidak ada notifikasi baru.
+                                    </p>
+                                </div>
+                            @endif
                         </div>
                     </div>
 
@@ -415,35 +604,32 @@
 
             </header>
 
-            <!-- Scrollable Content & Footer Container -->
-            <div class="flex-1 overflow-y-auto flex flex-col min-h-0">
+            <!-- Main Body -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8">
                 
-                <!-- Main Body -->
-                <main class="flex-1 p-4 sm:p-6 lg:p-8">
-                    
-                    <!-- Flash Status Notification if any -->
-                    @if (session('status'))
-                        <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between text-xs sm:text-sm font-semibold shadow-xs">
-                            <div class="flex items-center gap-2.5">
-                                <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600 shrink-0"></i>
-                                <span>{{ session('status') }}</span>
-                            </div>
-                            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700">
-                                <i data-lucide="x" class="w-4 h-4"></i>
-                            </button>
+                <!-- Flash Status Notification if any -->
+                @if (session('status'))
+                    <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between text-xs sm:text-sm font-semibold shadow-xs">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+                            <span>{{ session('status') }}</span>
                         </div>
-                    @endif
+                        <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                @endif
 
-                    @yield('content')
+                @yield('content')
 
-                </main>
+            </main>
 
-                <!-- Admin Footer -->
-                <footer class="bg-[#EFEFEA] border-t border-[#E2E0D8] px-6 py-4 text-center sm:text-left text-xs text-[#6A6C70] shrink-0 print:hidden">
+            <!-- Admin Footer -->
+            <footer class="mt-auto pt-8 shrink-0 print:hidden">
+                <div class="admin-footer-bar bg-[#EFEFEA] border-t border-[#E2E0D8] px-6 py-4 text-center sm:text-left text-xs text-[#6A6C70]">
                     <p>© {{ date('Y') }} <strong>MEOW Pet Shop n Care Purwokerto</strong>. Hak cipta dilindungi.</p>
-                </footer>
-
-            </div>
+                </div>
+            </footer>
 
         </div>
 
@@ -451,6 +637,19 @@
 
     <!-- Scripts -->
     <script>
+        function syncSidebarAria() {
+            const btn = document.getElementById('admin-sidebar-toggle');
+            const sidebar = document.getElementById('admin-sidebar');
+            if (!btn || !sidebar) return;
+
+            const isDesktop = window.innerWidth >= 1024;
+            const expanded = isDesktop
+                ? !document.documentElement.classList.contains('admin-sidebar-collapsed')
+                : !sidebar.classList.contains('-translate-x-full');
+
+            btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        }
+
         function toggleSidebar() {
             const sidebar = document.getElementById('admin-sidebar');
             const backdrop = document.getElementById('sidebar-backdrop');
@@ -459,31 +658,51 @@
             if (isMobile) {
                 if (sidebar.classList.contains('-translate-x-full')) {
                     sidebar.classList.remove('-translate-x-full');
-                    backdrop.classList.remove('hidden');
+                    if (backdrop) backdrop.classList.remove('hidden');
                 } else {
                     sidebar.classList.add('-translate-x-full');
-                    backdrop.classList.add('hidden');
+                    if (backdrop) backdrop.classList.add('hidden');
                 }
             } else {
-                // Desktop toggle collapse/expand
-                if (sidebar.classList.contains('lg:-ml-72')) {
-                    sidebar.classList.remove('lg:-ml-72');
-                    localStorage.setItem('admin_sidebar_collapsed', 'false');
-                } else {
-                    sidebar.classList.add('lg:-ml-72');
-                    localStorage.setItem('admin_sidebar_collapsed', 'true');
-                }
+                const isCollapsed = document.documentElement.classList.toggle('admin-sidebar-collapsed');
+                localStorage.setItem('admin_sidebar_collapsed', isCollapsed ? 'true' : 'false');
             }
+            syncSidebarAria();
         }
 
-        // Apply saved desktop sidebar state on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            if (window.innerWidth >= 1024 && localStorage.getItem('admin_sidebar_collapsed') === 'true') {
+        window.addEventListener('resize', function () {
+            const sidebar = document.getElementById('admin-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (window.innerWidth >= 1024) {
+                if (sidebar) sidebar.classList.add('-translate-x-full');
+                if (backdrop) backdrop.classList.add('hidden');
+                if (localStorage.getItem('admin_sidebar_collapsed') === 'true') {
+                    document.documentElement.classList.add('admin-sidebar-collapsed');
+                }
+            } else {
+                document.documentElement.classList.remove('admin-sidebar-collapsed');
+            }
+            syncSidebarAria();
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && window.innerWidth < 1024) {
                 const sidebar = document.getElementById('admin-sidebar');
-                if (sidebar) {
-                    sidebar.classList.add('lg:-ml-72');
+                const backdrop = document.getElementById('sidebar-backdrop');
+                if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
+                    sidebar.classList.add('-translate-x-full');
+                    if (backdrop) backdrop.classList.add('hidden');
+                    syncSidebarAria();
                 }
             }
+        });
+
+        // Apply saved desktop sidebar state & theme on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.innerWidth >= 1024 && localStorage.getItem('admin_sidebar_collapsed') === 'true') {
+                document.documentElement.classList.add('admin-sidebar-collapsed');
+            }
+            syncSidebarAria();
             initTheme();
         });
 
@@ -515,6 +734,7 @@
         }
 
         function applyTheme(theme) {
+            const root = document.documentElement;
             const body = document.body;
             const themeIcon = document.getElementById('theme-icon');
             const themeLabel = document.getElementById('theme-label');
@@ -522,6 +742,7 @@
             const themeSwitch = document.getElementById('theme-switch');
 
             if (theme === 'dark') {
+                root.classList.add('dark', 'admin-dark-theme');
                 body.classList.add('admin-dark-theme');
                 if (themeLabel) themeLabel.textContent = 'Mode Terang';
                 if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
@@ -534,6 +755,7 @@
                     themeSwitch.classList.remove('bg-stone-700');
                 }
             } else {
+                root.classList.remove('dark', 'admin-dark-theme');
                 body.classList.remove('admin-dark-theme');
                 if (themeLabel) themeLabel.textContent = 'Mode Gelap';
                 if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');

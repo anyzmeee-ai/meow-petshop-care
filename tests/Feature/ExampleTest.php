@@ -51,6 +51,7 @@ class ExampleTest extends TestCase
             'booking_date' => now()->addDays(2)->toDateString(),
             'booking_slot' => 'Pagi 09:00 WIB',
             'service_type' => 'grooming',
+            'terms_accepted' => true,
         ]);
 
         $response->assertRedirect();

@@ -18,9 +18,16 @@ class Product extends Model
         'description',
         'price',
         'stock',
+        'pet_type',
         'image',
         'is_featured',
+        'is_vet_recommended',
         'is_active',
+    ];
+
+    protected $attributes = [
+        'pet_type' => 'all',
+        'is_vet_recommended' => false,
     ];
 
     protected $appends = [
@@ -36,6 +43,7 @@ class Product extends Model
     {
         return [
             'is_featured' => 'boolean',
+            'is_vet_recommended' => 'boolean',
             'is_active' => 'boolean',
             'price' => 'integer',
             'stock' => 'integer',
@@ -88,10 +96,15 @@ class Product extends Model
         return 'Rp '.number_format($this->price, 0, ',', '.');
     }
 
+    public static function fallbackImageUrl(): string
+    {
+        return asset('images/product-placeholder.svg');
+    }
+
     public function getImageUrlAttribute(): string
     {
         if (! $this->image) {
-            return asset('images/rc-babycat.jpg');
+            return self::fallbackImageUrl();
         }
 
         if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {

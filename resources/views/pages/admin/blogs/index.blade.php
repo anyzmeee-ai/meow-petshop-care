@@ -215,8 +215,8 @@
                         <!-- Col 5: Tanggal -->
                         <td class="px-5 py-4 whitespace-nowrap text-stone-500 text-[11px]">
                             @if($post->published_at)
-                                <span>{{ $post->published_at->format('d M Y') }}</span>
-                                <span class="block text-[10px] text-stone-400">{{ $post->published_at->format('H:i') }} WIB</span>
+                                <span>{{ $post->published_at->timezone(config('app.timezone', 'Asia/Jakarta'))->locale('id')->translatedFormat('d M Y') }}</span>
+                                <span class="block text-[10px] text-stone-400">{{ $post->published_at->timezone(config('app.timezone', 'Asia/Jakarta'))->translatedFormat('H:i') }} WIB</span>
                             @else
                                 <span class="text-stone-400 italic">Belum terbit</span>
                             @endif

@@ -1,6 +1,10 @@
 @extends('layouts.public')
 
-@section('title', 'Checkout Pesanan - MEOW Pet Shop n Care')
+@section('title', 'Checkout Pesanan - ' . config('store.name'))
+
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+@endpush
 
 @section('content')
 <div class="min-h-screen bg-[#fafaf9] pt-6 sm:pt-8 pb-16">
@@ -18,6 +22,15 @@
             <h1 class="text-2xl sm:text-3xl font-extrabold text-[#1c1917] tracking-tight">Formulir Checkout</h1>
             <p class="text-sm text-stone-500 mt-1">Lengkapi alamat pengiriman dan pilih metode pembayaran untuk memproses pesanan Anda.</p>
         </div>
+
+        @if(session('error'))
+        <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
+            <div class="flex items-center gap-2 font-bold">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 shrink-0"></i>
+                <span>{{ session('error') }}</span>
+            </div>
+        </div>
+        @endif
 
         @if($errors->any())
         <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
@@ -59,49 +72,70 @@
                         <div>
                             <label for="customer_name" class="block text-xs font-bold text-stone-700 mb-1.5">Nama Lengkap Penerima <span class="text-rose-500">*</span></label>
                             <input type="text" id="customer_name" name="customer_name" required
-                                   value="{{ old('customer_name', $user->name) }}"
+                                   value="{{ old('customer_name', auth()->user()->name ?? '') }}"
+                                   placeholder="Contoh: Risa Ananda"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">
                         </div>
 
                         <div>
                             <label for="customer_phone" class="block text-xs font-bold text-stone-700 mb-1.5">No. WhatsApp / Telepon <span class="text-rose-500">*</span></label>
                             <input type="text" id="customer_phone" name="customer_phone" required
-                                   value="{{ old('customer_phone', $user->phone ?? '') }}"
+                                   value="{{ old('customer_phone', auth()->user()->phone ?? '') }}"
                                    placeholder="Contoh: 081234567890"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">
                         </div>
                     </div>
 
                     <!-- Metode Pengiriman -->
+                    @php
+                        $selectedDelivery = old('delivery_method', 'delivery');
+                        $isDelivery = $selectedDelivery === 'delivery';
+                        $isPickup = $selectedDelivery === 'pickup';
+                    @endphp
                     <div class="mb-5">
                         <label class="block text-xs font-bold text-stone-700 mb-2">Metode Pengiriman <span class="text-rose-500">*</span></label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <label class="relative flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all delivery-option border-[#ea580c] bg-orange-50/40">
-                                <input type="radio" name="delivery_method" value="delivery" class="text-[#ea580c] focus:ring-[#ea580c]" {{ old('delivery_method', 'delivery') === 'delivery' ? 'checked' : '' }} onchange="toggleDeliveryMethod(this.value)">
-                                <div class="flex-1">
-                                    <div class="flex items-center justify-between">
+                            <label class="relative flex items-start gap-3 p-4 rounded-2xl cursor-pointer transition delivery-option {{ $isDelivery ? 'border-2 border-orange-500 bg-orange-50/40 ring-1 ring-orange-500/20' : 'border border-slate-200 bg-white hover:border-orange-300' }}">
+                                <input type="radio" name="delivery_method" value="delivery" class="sr-only" {{ $isDelivery ? 'checked' : '' }} onchange="toggleDeliveryMethod(this.value)">
+                                <span class="selection-indicator absolute top-3 right-3 w-5 h-5 rounded-full flex items-center justify-center transition {{ $isDelivery ? 'bg-orange-500 border border-orange-500 text-white' : 'border border-slate-300 bg-white' }}">
+                                    <span class="selection-check {{ $isDelivery ? '' : 'hidden' }}">
+                                        <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
+                                    </span>
+                                </span>
+                                <div class="flex-1 pr-7">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
                                         <span class="text-sm font-bold text-[#1c1917]">Kurir Antar Toko</span>
                                         <span class="text-xs font-bold text-[#ea580c]">+Rp 15.000</span>
                                     </div>
-                                    <p class="text-xs text-stone-500 mt-0.5">Dikirim langsung kurir MEOW Pet Shop</p>
+                                    <p class="text-xs text-stone-500 mt-0.5">Dikirim langsung kurir {{ config('store.name') }}</p>
                                 </div>
                             </label>
 
-                            <label class="relative flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all delivery-option border-stone-200 hover:border-stone-300 bg-white">
-                                <input type="radio" name="delivery_method" value="pickup" class="text-[#ea580c] focus:ring-[#ea580c]" {{ old('delivery_method') === 'pickup' ? 'checked' : '' }} onchange="toggleDeliveryMethod(this.value)">
-                                <div class="flex-1">
-                                    <div class="flex items-center justify-between">
+                            <label class="relative flex items-start gap-3 p-4 rounded-2xl cursor-pointer transition delivery-option {{ $isPickup ? 'border-2 border-orange-500 bg-orange-50/40 ring-1 ring-orange-500/20' : 'border border-slate-200 bg-white hover:border-orange-300' }}">
+                                <input type="radio" name="delivery_method" value="pickup" class="sr-only" {{ $isPickup ? 'checked' : '' }} onchange="toggleDeliveryMethod(this.value)">
+                                <span class="selection-indicator absolute top-3 right-3 w-5 h-5 rounded-full flex items-center justify-center transition {{ $isPickup ? 'bg-orange-500 border border-orange-500 text-white' : 'border border-slate-300 bg-white' }}">
+                                    <span class="selection-check {{ $isPickup ? '' : 'hidden' }}">
+                                        <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
+                                    </span>
+                                </span>
+                                <div class="flex-1 pr-7">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
                                         <span class="text-sm font-bold text-[#1c1917]">Ambil di Toko</span>
                                         <span class="text-xs font-bold text-emerald-600">Gratis (Rp 0)</span>
                                     </div>
-                                    <p class="text-xs text-stone-500 mt-0.5">Ambil langsung di toko MEOW Purwokerto</p>
+                                    <p class="text-xs text-stone-500 mt-0.5">Ambil langsung di toko {{ config('store.name') }}</p>
                                 </div>
                             </label>
                         </div>
+
+                        <p id="delivery-coverage-note" class="text-xs text-slate-500 flex items-start gap-1.5 mt-2 {{ $isPickup ? 'hidden' : '' }}">
+                            <i data-lucide="info" class="w-3.5 h-3.5 text-orange-500 shrink-0 mt-0.5"></i>
+                            <span>Tarif flat Rp 15.000 berlaku untuk area dalam kota Purwokerto (Timur, Barat, Utara, Selatan, dan sekitarnya). Untuk lokasi di luar jangkauan lokal, admin akan mengonfirmasi penyesuaian ongkir via WhatsApp.</span>
+                        </p>
                     </div>
 
-                    <!-- Alamat Pengiriman (Hanya aktif jika Delivery) -->
-                    <div id="shipping-address-container" class="space-y-4">
+                    <!-- Alamat Pengiriman & Peta (Hanya aktif jika Delivery) -->
+                    <div id="shipping-address-container" class="space-y-4 {{ $isPickup ? 'hidden' : '' }}">
                         <div>
                             <label for="shipping_address" class="block text-xs font-bold text-stone-700 mb-1.5">Alamat Lengkap Pengiriman <span class="text-rose-500">*</span></label>
                             <textarea id="shipping_address" name="shipping_address" rows="3"
@@ -109,18 +143,107 @@
                                       class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">{{ old('shipping_address') }}</textarea>
                         </div>
 
-                        <div>
-                            <label for="shipping_notes" class="block text-xs font-bold text-stone-700 mb-1.5">Catatan Tambahan untuk Kurir (Opsional)</label>
-                            <input type="text" id="shipping_notes" name="shipping_notes"
-                                   value="{{ old('shipping_notes') }}"
-                                   placeholder="Contoh: Tolong titipkan satpam atau dekat gerbang hitam"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">
+                        <!-- Pemilih Titik Lokasi Peta Interaktif (Leaflet.js + OpenStreetMap) -->
+                        <div class="space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="shipping-map-search" class="block text-xs font-bold text-stone-700">
+                                    Tandai Titik Lokasi Pengiriman (Peta) <span class="text-stone-400 font-normal">(Opsional)</span>
+                                </label>
+                                <span class="text-[11px] text-stone-500">Klik peta atau geser pin ke lokasi antar</span>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <div class="flex flex-1 gap-2">
+                                    <input type="text"
+                                           id="shipping-map-search"
+                                           placeholder="Cari jalan/kelurahan di Purwokerto..."
+                                           onkeydown="handleShippingSearchKeydown(event)"
+                                           class="flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm text-[#1c1917] focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent">
+                                    <button type="button"
+                                            id="shipping-map-search-btn"
+                                            onclick="searchShippingLocation()"
+                                            class="px-4 py-2 rounded-xl bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-bold shadow-xs transition-colors shrink-0 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                                        <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                                        <span>Cari</span>
+                                    </button>
+                                </div>
+
+                                <button type="button"
+                                        id="shipping-gps-btn"
+                                        onclick="useCurrentShippingLocation()"
+                                        class="px-3.5 py-2 rounded-xl border border-orange-500 bg-white hover:bg-orange-50 text-orange-600 text-xs font-bold transition-colors shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                                    <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                                    <span id="shipping-gps-btn-label">Gunakan Lokasi Saya (GPS)</span>
+                                </button>
+                            </div>
+
+                            <p id="shipping-map-feedback" class="hidden text-[11px] font-medium rounded-xl px-3 py-2"></p>
+
+                            <div class="relative z-0 isolate">
+                                <div id="shipping-map" class="h-56 w-full rounded-xl border border-slate-200 overflow-hidden bg-stone-100"></div>
+                            </div>
+
+                            <input type="hidden" id="shipping_maps_link" name="shipping_maps_link" value="{{ old('shipping_maps_link', '') }}">
+                            <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-stone-50 border border-slate-200 text-xs">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span id="shipping-coords-dot" class="w-2 h-2 rounded-full bg-stone-300 shrink-0"></span>
+                                    <span id="shipping-coords-status" class="text-stone-500 truncate">
+                                        Belum ditandai — klik peta, cari alamat, atau gunakan GPS
+                                    </span>
+                                </div>
+                                <a id="shipping-maps-preview-link"
+                                   href="#"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="hidden inline-flex items-center gap-1 text-xs font-bold text-[#ea580c] hover:text-[#c2410c] underline decoration-orange-300 shrink-0">
+                                    <span>Cek di Google Maps ↗</span>
+                                </a>
+                            </div>
                         </div>
+                    </div>
+
+                    <!-- Kartu Informasi Pengambilan di Toko (Hanya aktif jika Pickup) -->
+                    <div id="store-pickup-info-card" class="bg-orange-50/50 border border-orange-200 rounded-xl p-4 space-y-2.5 mb-4 {{ $isPickup ? '' : 'hidden' }}">
+                        <div class="flex items-center gap-2 text-[#9a3412] font-bold text-xs sm:text-sm">
+                            <i data-lucide="store" class="w-4 h-4 text-[#ea580c] shrink-0"></i>
+                            <span>Lokasi Pengambilan Pesanan ({{ config('store.name') }})</span>
+                        </div>
+                        <div class="space-y-1 text-xs text-stone-700 leading-relaxed">
+                            <p><strong class="text-[#1c1917]">Alamat:</strong> {{ config('store.address') }}</p>
+                            <p><strong class="text-[#1c1917]">Jam Operasional:</strong> {{ config('store.open_hours') }}</p>
+                            <p><strong class="text-[#1c1917]">Telepon / WhatsApp:</strong> {{ config('store.phone_display') }}</p>
+                        </div>
+                        <div>
+                            <a href="{{ config('store.maps_url') }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-orange-300 hover:bg-orange-100/70 text-[#ea580c] text-xs font-bold transition-colors">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                                <span>Buka Lokasi Toko di Google Maps ↗</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Catatan Dinamis (Tampil pada Kurir maupun Ambil di Toko) -->
+                    <div class="mt-4">
+                        <label for="shipping_notes" id="shipping_notes_label" class="block text-xs font-bold text-stone-700 mb-1.5">
+                            {{ $isPickup ? 'Catatan Pesanan / Estimasi Jam Ambil (Opsional)' : 'Catatan Tambahan untuk Kurir (Opsional)' }}
+                        </label>
+                        <input type="text" id="shipping_notes" name="shipping_notes"
+                               value="{{ old('shipping_notes') }}"
+                               placeholder="{{ $isPickup ? 'Contoh: Rencana diambil hari ini sekitar jam 16.00 WIB' : 'Contoh: Tolong titipkan satpam atau dekat gerbang hitam' }}"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">
                     </div>
                 </div>
 
                 <!-- 2. Metode Pembayaran -->
-                <div class="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm">
+                @php
+                    $selectedPayment = old('payment_method', 'qris');
+                    $isQris = $selectedPayment === 'qris';
+                    $isBankTransfer = in_array($selectedPayment, ['bank_transfer', 'transfer'], true);
+                    $isCod = $selectedPayment === 'cod';
+                @endphp
+                <div class="bg-white rounded-2xl border border-stone-200/80 p-6 pb-7 shadow-sm">
                     <div class="flex items-center gap-3 pb-4 mb-5 border-b border-stone-100">
                         <div class="w-9 h-9 rounded-xl bg-orange-100/70 text-[#ea580c] flex items-center justify-center font-bold text-sm">
                             2
@@ -133,40 +256,60 @@
 
                     <div class="space-y-3">
                         <!-- a. QRIS Toko -->
-                        <label class="flex items-start gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition-all payment-option {{ old('payment_method', 'qris') === 'qris' ? 'border-[#ea580c] bg-orange-50/40' : 'border-stone-200 hover:border-stone-300 bg-white' }}">
-                            <input type="radio" name="payment_method" value="qris" class="mt-1 text-[#ea580c] focus:ring-[#ea580c]" {{ old('payment_method', 'qris') === 'qris' ? 'checked' : '' }} onchange="updatePaymentStyle()">
-                            <div class="flex-1">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-sm font-bold text-[#1c1917]">QRIS (Toko MEOW)</span>
-                                    <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800">Scan Instan</span>
-                                </div>
+                        <label class="relative flex items-start gap-3.5 p-4 rounded-2xl cursor-pointer transition payment-option {{ $isQris ? 'border-2 border-orange-500 bg-orange-50/40 ring-1 ring-orange-500/20' : 'border border-slate-200 bg-white hover:border-orange-300' }}">
+                            <input type="radio" name="payment_method" value="qris" class="sr-only" {{ $isQris ? 'checked' : '' }} onchange="updatePaymentStyle()">
+                            <span class="selection-indicator absolute top-3 right-3 w-5 h-5 rounded-full flex items-center justify-center transition {{ $isQris ? 'bg-orange-500 border border-orange-500 text-white' : 'border border-slate-300 bg-white' }}">
+                                <span class="selection-check {{ $isQris ? '' : 'hidden' }}">
+                                    <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
+                                </span>
+                            </span>
+                            <div class="flex-1 pr-7">
+                                <span class="text-sm font-bold text-[#1c1917] block">QRIS (Toko MEOW)</span>
                                 <p class="text-xs text-stone-500 mt-1">Scan QRIS toko dari GoPay, OVO, DANA, ShopeePay, atau m-Banking lalu unggah bukti transfer.</p>
                             </div>
                         </label>
 
                         <!-- b. Transfer Bank Manual -->
-                        <label class="flex items-start gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition-all payment-option {{ old('payment_method') === 'bank_transfer' || old('payment_method') === 'transfer' ? 'border-[#ea580c] bg-orange-50/40' : 'border-stone-200 hover:border-stone-300 bg-white' }}">
-                            <input type="radio" name="payment_method" value="bank_transfer" class="mt-1 text-[#ea580c] focus:ring-[#ea580c]" {{ old('payment_method') === 'bank_transfer' || old('payment_method') === 'transfer' ? 'checked' : '' }} onchange="updatePaymentStyle()">
-                            <div class="flex-1">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-sm font-bold text-[#1c1917]">Transfer Bank Manual (BCA / Mandiri)</span>
-                                    <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-blue-100 text-blue-800">Verifikasi Manual</span>
-                                </div>
-                                <p class="text-xs text-stone-500 mt-1">Transfer ke rekening BCA atau Mandiri resmi MEOW Pet Shop sesuai kode unik dan lampirkan struk.</p>
+                        <label class="relative flex items-start gap-3.5 p-4 rounded-2xl cursor-pointer transition payment-option {{ $isBankTransfer ? 'border-2 border-orange-500 bg-orange-50/40 ring-1 ring-orange-500/20' : 'border border-slate-200 bg-white hover:border-orange-300' }}">
+                            <input type="radio" name="payment_method" value="bank_transfer" class="sr-only" {{ $isBankTransfer ? 'checked' : '' }} onchange="updatePaymentStyle()">
+                            <span class="selection-indicator absolute top-3 right-3 w-5 h-5 rounded-full flex items-center justify-center transition {{ $isBankTransfer ? 'bg-orange-500 border border-orange-500 text-white' : 'border border-slate-300 bg-white' }}">
+                                <span class="selection-check {{ $isBankTransfer ? '' : 'hidden' }}">
+                                    <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
+                                </span>
+                            </span>
+                            <div class="flex-1 pr-7">
+                                <span class="text-sm font-bold text-[#1c1917] block">Transfer Bank Manual (BCA / Mandiri)</span>
+                                <p class="text-xs text-stone-500 mt-1">Transfer ke rekening BCA atau Mandiri resmi {{ config('store.name') }} sesuai kode unik dan lampirkan struk.</p>
                             </div>
                         </label>
 
                         <!-- c. COD / Bayar di Tempat -->
-                        <label class="flex items-start gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition-all payment-option {{ old('payment_method') === 'cod' ? 'border-[#ea580c] bg-orange-50/40' : 'border-stone-200 hover:border-stone-300 bg-white' }}">
-                            <input type="radio" name="payment_method" value="cod" class="mt-1 text-[#ea580c] focus:ring-[#ea580c]" {{ old('payment_method') === 'cod' ? 'checked' : '' }} onchange="updatePaymentStyle()">
-                            <div class="flex-1">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-sm font-bold text-[#1c1917]">Bayar di Tempat (COD / Ambil di Kasir)</span>
-                                    <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-stone-100 text-stone-800">Tunai / EDC</span>
-                                </div>
+                        <label class="relative flex items-start gap-3.5 p-4 rounded-2xl cursor-pointer transition payment-option {{ $isCod ? 'border-2 border-orange-500 bg-orange-50/40 ring-1 ring-orange-500/20' : 'border border-slate-200 bg-white hover:border-orange-300' }}">
+                            <input type="radio" name="payment_method" value="cod" class="sr-only" {{ $isCod ? 'checked' : '' }} onchange="updatePaymentStyle()">
+                            <span class="selection-indicator absolute top-3 right-3 w-5 h-5 rounded-full flex items-center justify-center transition {{ $isCod ? 'bg-orange-500 border border-orange-500 text-white' : 'border border-slate-300 bg-white' }}">
+                                <span class="selection-check {{ $isCod ? '' : 'hidden' }}">
+                                    <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
+                                </span>
+                            </span>
+                            <div class="flex-1 pr-7">
+                                <span class="text-sm font-bold text-[#1c1917] block">Bayar di Tempat (COD / Ambil di Kasir)</span>
                                 <p class="text-xs text-stone-500 mt-1">Bayar secara tunai atau debit kepada kurir saat pesanan tiba, atau bayar langsung di kasir.</p>
                             </div>
                         </label>
+                    </div>
+
+                    <!-- Kotak Informasi Alur Pembayaran Dinamis -->
+                    <div id="checkout-payment-info-box" class="bg-amber-50/80 border border-amber-200 text-amber-900 text-xs rounded-xl p-3.5 mt-4 flex items-start gap-2.5 leading-relaxed">
+                        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                        <p id="checkout-payment-info-text">
+                            @if($isBankTransfer)
+                                Nomor rekening resmi BCA/Mandiri MEOW Petshop &amp; Care, rincian tagihan, serta formulir unggah struk transfer akan langsung ditampilkan pada halaman Invoice setelah pesanan dibuat.
+                            @elseif($isCod)
+                                Pembayaran dapat dilakukan secara tunai atau debit saat kurir tiba di alamat Anda, atau langsung di meja kasir saat mengambil pesanan di toko.
+                            @else
+                                Kode QRIS resmi MEOW Petshop &amp; Care beserta formulir unggah bukti pembayaran akan langsung ditampilkan pada halaman Invoice setelah Anda menekan Konfirmasi &amp; Buat Pesanan.
+                            @endif
+                        </p>
                     </div>
                 </div>
 
@@ -175,13 +318,21 @@
             <!-- Kolom Kanan: Ringkasan Belanja (4/5 Kolom) -->
             <div class="lg:col-span-5 xl:col-span-4 sticky top-28">
                 <div class="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm">
-                    <h3 class="text-base font-bold text-[#1c1917] pb-3 mb-4 border-b border-stone-100 flex items-center justify-between">
+                    <h3 class="text-base font-bold text-[#1c1917] pb-3 mb-4 border-b border-stone-100 flex items-center justify-between gap-2">
                         <span>Ringkasan Belanja</span>
-                        <span id="checkout-item-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">0 Produk</span>
+                        <div class="flex items-center gap-2.5">
+                            <span id="checkout-item-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">0 Produk</span>
+                            <button type="button"
+                                    id="checkout-edit-cart-btn"
+                                    onclick="openCheckoutCartEditor()"
+                                    class="text-xs font-medium text-orange-600 hover:text-orange-700 hover:underline cursor-pointer">
+                                Ubah
+                            </button>
+                        </div>
                     </h3>
 
                     <!-- List Produk di Cart (di-render via JS dari localStorage) -->
-                    <div id="checkout-items-list" class="space-y-3 max-h-72 overflow-y-auto pr-1 mb-5">
+                    <div id="checkout-items-list" class="max-h-64 overflow-y-auto pr-1 space-y-3 mb-5">
                         <div class="py-8 text-center text-stone-400 text-xs">
                             Memuat data keranjang...
                         </div>
@@ -210,11 +361,33 @@
                         <i data-lucide="check-circle" class="w-4 h-4"></i>
                     </button>
 
+                    @php
+                        $ssrCart = is_array(session('cart', [])) ? session('cart', []) : [];
+                        $ssrTotalItems = collect($ssrCart)->sum(fn (mixed $item): int => is_array($item) ? (int) ($item['qty'] ?? $item['quantity'] ?? 1) : 1);
+                        $ssrSubtotal = collect($ssrCart)->sum(function (mixed $item): int {
+                            if (! is_array($item)) {
+                                return 0;
+                            }
+
+                            $qty = (int) ($item['qty'] ?? $item['quantity'] ?? 1);
+                            $price = (int) ($item['price'] ?? 0);
+
+                            return $qty * $price;
+                        });
+                        $checkoutWaMessage = $ssrTotalItems > 0
+                            ? 'Halo Admin ' . config('store.name') . ', saya butuh bantuan terkait pesanan di halaman Checkout (' . $ssrTotalItems . ' produk, subtotal Rp ' . number_format($ssrSubtotal, 0, ',', '.') . ').'
+                            : 'Halo Admin ' . config('store.name') . ', saya butuh bantuan terkait pesanan di halaman Checkout.';
+                        $checkoutWaUrl = 'https://wa.me/' . config('store.whatsapp_number') . '?text=' . rawurlencode($checkoutWaMessage);
+                    @endphp
                     <div class="mt-4 pt-4 border-t border-stone-100 text-center">
-                        <a href="https://wa.me/628112688848?text=Halo%20Admin%20MEOW,%20saya%20ingin%20bertanya%20seputar%20checkout%20produk"
+                        <a id="checkout-cs-wa-link"
+                           href="{{ $checkoutWaUrl }}"
                            target="_blank"
+                           rel="noopener noreferrer"
                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition-colors">
-                            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                            <svg class="w-4 h-4 fill-current text-emerald-600 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                            </svg>
                             <span>Bantuan CS WhatsApp</span>
                         </a>
                     </div>
@@ -225,34 +398,311 @@
     </div>
 </div>
 
+@push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
     function formatRupiah(amount) {
         return 'Rp ' + Number(amount).toLocaleString('id-ID');
     }
 
     let shippingCost = 15000;
+    const CHECKOUT_WA_NUMBER = @json(config('store.whatsapp_number'));
+    const CHECKOUT_STORE_NAME = @json(config('store.name'));
+    const HAS_SSR_CHECKOUT_CART = @json(($ssrTotalItems ?? 0) > 0);
+    const CHECKOUT_PURWOKERTO_CENTER = [-7.4243, 109.2391];
+    let shippingMap = null;
+    let shippingMarker = null;
+    const CHECKOUT_ACTIVE_CARD_CLASSES = ['border-2', 'border-orange-500', 'bg-orange-50/40', 'ring-1', 'ring-orange-500/20'];
+    const CHECKOUT_DEFAULT_CARD_CLASSES = ['border', 'border-slate-200', 'bg-white', 'hover:border-orange-300'];
+
+    function openCheckoutCartEditor() {
+        if (window.MeowShop && typeof window.MeowShop.openCart === 'function') {
+            window.MeowShop.openCart();
+            return;
+        }
+        const headerCartBtn = document.getElementById('header-cart-btn');
+        if (headerCartBtn) {
+            headerCartBtn.click();
+            return;
+        }
+        window.location.href = "{{ route('catalog') }}";
+    }
+
+    function showShippingMapFeedback(message, type = 'info') {
+        const el = document.getElementById('shipping-map-feedback');
+        if (!el) return;
+
+        if (!message) {
+            el.textContent = '';
+            el.className = 'hidden text-[11px] font-medium rounded-xl px-3 py-2';
+            return;
+        }
+
+        const palette = {
+            info: 'bg-orange-50 text-amber-900 border border-orange-200',
+            success: 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+            error: 'bg-rose-50 text-rose-700 border border-rose-200'
+        };
+
+        el.textContent = message;
+        el.className = `text-[11px] font-medium rounded-xl px-3 py-2 ${palette[type] || palette.info}`;
+    }
+
+    function setShippingCoordinates(lat, lng, options = {}) {
+        const numericLat = Number(lat);
+        const numericLng = Number(lng);
+        if (Number.isNaN(numericLat) || Number.isNaN(numericLng)) return;
+
+        const latFixed = numericLat.toFixed(6);
+        const lngFixed = numericLng.toFixed(6);
+        const mapsUrl = `https://www.google.com/maps?q=${latFixed},${lngFixed}`;
+
+        if (shippingMarker) {
+            shippingMarker.setLatLng([numericLat, numericLng]);
+        }
+        if (shippingMap && options.zoom) {
+            shippingMap.setView([numericLat, numericLng], options.zoom);
+        } else if (shippingMap && options.pan) {
+            shippingMap.panTo([numericLat, numericLng]);
+        }
+
+        const mapsInput = document.getElementById('shipping_maps_link');
+        if (mapsInput) {
+            mapsInput.value = mapsUrl;
+        }
+
+        const dot = document.getElementById('shipping-coords-dot');
+        if (dot) {
+            dot.classList.remove('bg-stone-300');
+            dot.classList.add('bg-emerald-500');
+        }
+
+        const statusEl = document.getElementById('shipping-coords-status');
+        if (statusEl) {
+            statusEl.textContent = `Titik lokasi sudah ditandai (${numericLat.toFixed(5)}, ${numericLng.toFixed(5)})`;
+            statusEl.classList.remove('text-stone-500');
+            statusEl.classList.add('text-emerald-700', 'font-semibold');
+        }
+
+        const previewLink = document.getElementById('shipping-maps-preview-link');
+        if (previewLink) {
+            previewLink.href = mapsUrl;
+            previewLink.classList.remove('hidden');
+        }
+    }
+
+    function initShippingMap() {
+        const mapContainer = document.getElementById('shipping-map');
+        if (!mapContainer) return;
+
+        if (typeof L === 'undefined') {
+            showShippingMapFeedback('Peta interaktif belum dapat dimuat (periksa koneksi internet Anda). Anda tetap dapat mengisi alamat lengkap secara manual.', 'error');
+            return;
+        }
+
+        if (shippingMap) {
+            setTimeout(() => shippingMap.invalidateSize(), 150);
+            return;
+        }
+
+        const existingLink = document.getElementById('shipping_maps_link')?.value || '';
+        const coordMatch = existingLink.match(/q=([-+]?\d+(?:\.\d+)?),([-+]?\d+(?:\.\d+)?)/);
+        const initialLatLng = coordMatch ? [Number(coordMatch[1]), Number(coordMatch[2])] : CHECKOUT_PURWOKERTO_CENTER;
+        const initialZoom = coordMatch ? 16 : 14;
+
+        shippingMap = L.map(mapContainer, {
+            center: initialLatLng,
+            zoom: initialZoom
+        });
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(shippingMap);
+
+        shippingMarker = L.marker(initialLatLng, { draggable: true }).addTo(shippingMap);
+
+        if (coordMatch) {
+            setShippingCoordinates(coordMatch[1], coordMatch[2]);
+        }
+
+        shippingMarker.on('dragend', function (event) {
+            const pos = event.target.getLatLng();
+            setShippingCoordinates(pos.lat, pos.lng);
+            showShippingMapFeedback('');
+        });
+
+        shippingMap.on('click', function (event) {
+            setShippingCoordinates(event.latlng.lat, event.latlng.lng, { pan: true });
+            showShippingMapFeedback('');
+        });
+
+        setTimeout(() => {
+            if (shippingMap) {
+                shippingMap.invalidateSize();
+            }
+        }, 150);
+    }
+
+    function handleShippingSearchKeydown(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            searchShippingLocation();
+        }
+    }
+
+    async function searchShippingLocation() {
+        const searchInput = document.getElementById('shipping-map-search');
+        const searchBtn = document.getElementById('shipping-map-search-btn');
+        const rawQuery = searchInput ? searchInput.value.trim() : '';
+
+        if (!rawQuery) {
+            showShippingMapFeedback('Ketikkan nama jalan atau kelurahan di Purwokerto terlebih dahulu.', 'error');
+            searchInput?.focus();
+            return;
+        }
+
+        initShippingMap();
+        const contextualQuery = /purwokerto|banyumas/i.test(rawQuery)
+            ? rawQuery
+            : `${rawQuery}, Purwokerto, Banyumas`;
+
+        if (searchBtn) searchBtn.disabled = true;
+        showShippingMapFeedback(`Mencari lokasi "${rawQuery}" di area Purwokerto...`, 'info');
+
+        try {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&q=${encodeURIComponent(contextualQuery)}`;
+            const response = await fetch(url, {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const results = await response.json();
+            if (!Array.isArray(results) || results.length === 0) {
+                showShippingMapFeedback('Lokasi tidak ditemukan di area Purwokerto. Coba kata kunci lain atau geser pin langsung pada peta.', 'error');
+                return;
+            }
+
+            const firstMatch = results[0];
+            setShippingCoordinates(firstMatch.lat, firstMatch.lon, { zoom: 16 });
+            showShippingMapFeedback(`Lokasi ditemukan: ${firstMatch.display_name}`, 'success');
+        } catch (err) {
+            console.error('Nominatim search error:', err);
+            showShippingMapFeedback('Gagal mencari lokasi saat ini. Silakan klik atau geser pin langsung pada peta.', 'error');
+        } finally {
+            if (searchBtn) searchBtn.disabled = false;
+        }
+    }
+
+    function useCurrentShippingLocation() {
+        const gpsBtn = document.getElementById('shipping-gps-btn');
+        const gpsLabel = document.getElementById('shipping-gps-btn-label');
+
+        if (!navigator.geolocation) {
+            showShippingMapFeedback('Browser atau perangkat Anda tidak mendukung akses lokasi GPS. Silakan tandai titik langsung pada peta.', 'error');
+            return;
+        }
+
+        initShippingMap();
+        if (gpsBtn) gpsBtn.disabled = true;
+        if (gpsLabel) gpsLabel.textContent = 'Mengambil Lokasi...';
+        showShippingMapFeedback('Sedang mendeteksi koordinat lokasi Anda saat ini...', 'info');
+
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+                if (gpsBtn) gpsBtn.disabled = false;
+                if (gpsLabel) gpsLabel.textContent = 'Gunakan Lokasi Saya (GPS)';
+                setShippingCoordinates(position.coords.latitude, position.coords.longitude, { zoom: 16 });
+                showShippingMapFeedback('Titik lokasi GPS Anda berhasil ditandai pada peta.', 'success');
+            },
+            function (error) {
+                if (gpsBtn) gpsBtn.disabled = false;
+                if (gpsLabel) gpsLabel.textContent = 'Gunakan Lokasi Saya (GPS)';
+
+                let message = 'Gagal mengambil lokasi GPS. Silakan tandai titik langsung pada peta.';
+                if (error && error.code === error.PERMISSION_DENIED) {
+                    message = 'Izin akses lokasi ditolak oleh browser. Aktifkan izin lokasi atau tandai titik langsung pada peta.';
+                } else if (error && error.code === error.POSITION_UNAVAILABLE) {
+                    message = 'Informasi lokasi tidak tersedia saat ini. Silakan geser pin langsung pada peta.';
+                } else if (error && error.code === error.TIMEOUT) {
+                    message = 'Permintaan lokasi GPS melebihi batas waktu. Coba lagi atau klik titik pada peta.';
+                }
+                showShippingMapFeedback(message, 'error');
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 60000
+            }
+        );
+    }
+
+    function syncCheckoutOptionGroup(selector) {
+        document.querySelectorAll(selector).forEach(el => {
+            const input = el.querySelector('input[type="radio"]');
+            const isSelected = !!(input && input.checked);
+
+            if (isSelected) {
+                el.classList.remove(...CHECKOUT_DEFAULT_CARD_CLASSES);
+                el.classList.add(...CHECKOUT_ACTIVE_CARD_CLASSES);
+            } else {
+                el.classList.remove(...CHECKOUT_ACTIVE_CARD_CLASSES);
+                el.classList.add(...CHECKOUT_DEFAULT_CARD_CLASSES);
+            }
+
+            const indicator = el.querySelector('.selection-indicator');
+            const checkIcon = el.querySelector('.selection-check');
+            if (indicator) {
+                if (isSelected) {
+                    indicator.classList.remove('border-slate-300', 'bg-white');
+                    indicator.classList.add('bg-orange-500', 'border', 'border-orange-500', 'text-white');
+                } else {
+                    indicator.classList.remove('bg-orange-500', 'border-orange-500', 'text-white');
+                    indicator.classList.add('border', 'border-slate-300', 'bg-white');
+                }
+            }
+            if (checkIcon) {
+                checkIcon.classList.toggle('hidden', !isSelected);
+            }
+        });
+    }
 
     function toggleDeliveryMethod(method) {
         const addressContainer = document.getElementById('shipping-address-container');
+        const pickupCard = document.getElementById('store-pickup-info-card');
+        const coverageNote = document.getElementById('delivery-coverage-note');
         const shippingInput = document.getElementById('shipping_address');
+        const shippingNotesLabel = document.getElementById('shipping_notes_label');
+        const shippingNotesInput = document.getElementById('shipping_notes');
         const shippingLabel = document.getElementById('checkout-shipping');
 
-        // Update styling radio containers
-        document.querySelectorAll('.delivery-option').forEach(el => {
-            const input = el.querySelector('input');
-            if (input.checked) {
-                el.classList.add('border-[#ea580c]', 'bg-orange-50/40');
-                el.classList.remove('border-stone-200', 'bg-white');
-            } else {
-                el.classList.remove('border-[#ea580c]', 'bg-orange-50/40');
-                el.classList.add('border-stone-200', 'bg-white');
-            }
-        });
+        syncCheckoutOptionGroup('.delivery-option');
 
         if (method === 'pickup') {
             shippingCost = 0;
-            if (addressContainer) addressContainer.style.display = 'none';
-            if (shippingInput) shippingInput.removeAttribute('required');
+            if (addressContainer) {
+                addressContainer.classList.add('hidden');
+            }
+            if (pickupCard) {
+                pickupCard.classList.remove('hidden');
+            }
+            if (coverageNote) {
+                coverageNote.classList.add('hidden');
+            }
+            if (shippingInput) {
+                shippingInput.removeAttribute('required');
+            }
+            if (shippingNotesLabel) {
+                shippingNotesLabel.textContent = 'Catatan Pesanan / Estimasi Jam Ambil (Opsional)';
+            }
+            if (shippingNotesInput) {
+                shippingNotesInput.placeholder = 'Contoh: Rencana diambil hari ini sekitar jam 16.00 WIB';
+            }
             if (shippingLabel) {
                 shippingLabel.textContent = 'Gratis (Rp 0)';
                 shippingLabel.classList.remove('text-[#ea580c]');
@@ -260,29 +710,54 @@
             }
         } else {
             shippingCost = 15000;
-            if (addressContainer) addressContainer.style.display = 'block';
-            if (shippingInput) shippingInput.setAttribute('required', 'required');
+            if (addressContainer) {
+                addressContainer.classList.remove('hidden');
+            }
+            if (pickupCard) {
+                pickupCard.classList.add('hidden');
+            }
+            if (coverageNote) {
+                coverageNote.classList.remove('hidden');
+            }
+            if (shippingInput) {
+                shippingInput.setAttribute('required', 'required');
+            }
+            if (shippingNotesLabel) {
+                shippingNotesLabel.textContent = 'Catatan Tambahan untuk Kurir (Opsional)';
+            }
+            if (shippingNotesInput) {
+                shippingNotesInput.placeholder = 'Contoh: Tolong titipkan satpam atau dekat gerbang hitam';
+            }
             if (shippingLabel) {
                 shippingLabel.textContent = formatRupiah(shippingCost);
                 shippingLabel.classList.remove('text-emerald-600');
                 shippingLabel.classList.add('text-[#ea580c]');
             }
+            initShippingMap();
+            setTimeout(() => {
+                if (shippingMap) {
+                    shippingMap.invalidateSize();
+                }
+            }, 150);
         }
 
         recalculateTotals();
     }
 
+    const CHECKOUT_PAYMENT_INFO_MESSAGES = {
+        qris: 'Kode QRIS resmi MEOW Petshop & Care beserta formulir unggah bukti pembayaran akan langsung ditampilkan pada halaman Invoice setelah Anda menekan Konfirmasi & Buat Pesanan.',
+        bank_transfer: 'Nomor rekening resmi BCA/Mandiri MEOW Petshop & Care, rincian tagihan, serta formulir unggah struk transfer akan langsung ditampilkan pada halaman Invoice setelah pesanan dibuat.',
+        cod: 'Pembayaran dapat dilakukan secara tunai atau debit saat kurir tiba di alamat Anda, atau langsung di meja kasir saat mengambil pesanan di toko.'
+    };
+
     function updatePaymentStyle() {
-        document.querySelectorAll('.payment-option').forEach(el => {
-            const input = el.querySelector('input');
-            if (input.checked) {
-                el.classList.add('border-[#ea580c]', 'bg-orange-50/40');
-                el.classList.remove('border-stone-200', 'bg-white');
-            } else {
-                el.classList.remove('border-[#ea580c]', 'bg-orange-50/40');
-                el.classList.add('border-stone-200', 'bg-white');
-            }
-        });
+        syncCheckoutOptionGroup('.payment-option');
+
+        const selectedMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'qris';
+        const infoTextEl = document.getElementById('checkout-payment-info-text');
+        if (infoTextEl) {
+            infoTextEl.textContent = CHECKOUT_PAYMENT_INFO_MESSAGES[selectedMethod] || CHECKOUT_PAYMENT_INFO_MESSAGES.qris;
+        }
     }
 
     const MEOW_CART_KEY = 'meow_petshop_cart';
@@ -387,12 +862,28 @@
         }
     }
 
+    function updateCheckoutWhatsAppLink(totalItemsCount, subtotal) {
+        if (totalItemsCount === 0 && HAS_SSR_CHECKOUT_CART && !window.__meowCartMutated) {
+            return;
+        }
+        const waLink = document.getElementById('checkout-cs-wa-link');
+        if (!waLink) return;
+
+        const message = totalItemsCount > 0
+            ? `Halo Admin ${CHECKOUT_STORE_NAME}, saya butuh bantuan terkait pesanan di halaman Checkout (${totalItemsCount} produk, subtotal ${formatRupiah(subtotal)}).`
+            : `Halo Admin ${CHECKOUT_STORE_NAME}, saya butuh bantuan terkait pesanan di halaman Checkout.`;
+
+        waLink.href = `https://wa.me/${CHECKOUT_WA_NUMBER}?text=${encodeURIComponent(message)}`;
+    }
+
     function recalculateTotals() {
         let subtotal = 0;
+        let totalItemsCount = 0;
         if (Array.isArray(cartData)) {
             cartData.forEach(item => {
                 const qty = parseInt(item.qty || item.quantity || 1, 10);
                 const price = parseFloat(item.price || 0);
+                totalItemsCount += qty;
                 subtotal += price * qty;
             });
         }
@@ -402,9 +893,13 @@
 
         if (subtotalEl) subtotalEl.textContent = formatRupiah(subtotal);
         if (grandTotalEl) grandTotalEl.textContent = formatRupiah(subtotal > 0 ? subtotal + shippingCost : 0);
+        updateCheckoutWhatsAppLink(totalItemsCount, subtotal);
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        const selectedDeliveryInput = document.querySelector('input[name="delivery_method"]:checked');
+        toggleDeliveryMethod(selectedDeliveryInput ? selectedDeliveryInput.value : 'delivery');
+        updatePaymentStyle();
         renderCheckoutItems();
 
         // Listen for cart changes dispatched from drawer or other tabs
@@ -452,4 +947,5 @@
         }
     });
 </script>
+@endpush
 @endsection

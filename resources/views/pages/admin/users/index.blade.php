@@ -199,9 +199,9 @@
                         </td>
 
                         <!-- Joined Date -->
-                        <td class="py-4 px-4 sm:px-6">
-                            <span class="text-stone-700 font-semibold block">{{ $user->created_at ? $user->created_at->format('d M Y') : '-' }}</span>
-                            <span class="text-[10px] text-stone-400">{{ $user->created_at ? $user->created_at->format('H:i').' WIB' : '' }}</span>
+                        <td class="py-4 px-4 sm:px-6 whitespace-nowrap">
+                            <span class="text-stone-700 font-semibold block">{{ $user->created_at ? $user->created_at->timezone(config('app.timezone', 'Asia/Jakarta'))->locale('id')->translatedFormat('d M Y') : '-' }}</span>
+                            <span class="text-[10px] text-stone-400">{{ $user->created_at ? $user->created_at->timezone(config('app.timezone', 'Asia/Jakarta'))->translatedFormat('H:i').' WIB' : '' }}</span>
                         </td>
 
                         <!-- Actions -->

@@ -10,6 +10,21 @@ class Booking extends Model
 {
     use HasFactory;
 
+    /**
+     * Label status reservasi terpusat agar sinkron antara Admin dan Portal Pelanggan.
+     *
+     * @var array<string, string>
+     */
+    public const STATUS_LABELS = [
+        'pending' => 'Menunggu Konfirmasi',
+        'confirmed' => 'Dikonfirmasi',
+        'picked_up' => 'Anabul Dijemput',
+        'in_progress' => 'Sedang Dilayani',
+        'delivering' => 'Sedang Diantar Pulang',
+        'completed' => 'Selesai',
+        'cancelled' => 'Dibatalkan',
+    ];
+
     protected $fillable = [
         'booking_code',
         'user_id',
@@ -21,10 +36,13 @@ class Booking extends Model
         'pet_weight',
         'special_notes',
         'booking_date',
+        'check_out_date',
         'session_time',
         'duration_days',
+        'duration_nights',
         'service_method',
         'pickup_address',
+        'pickup_maps_link',
         'delivery_fee',
         'total_price',
         'payment_method',
@@ -40,6 +58,7 @@ class Booking extends Model
         'payment_proof_url',
         'payment_method_label',
         'payment_status_label',
+        'status_label',
         'formatted_final_amount',
     ];
 
@@ -53,7 +72,9 @@ class Booking extends Model
         return [
             'pet_weight' => 'decimal:2',
             'booking_date' => 'date',
+            'check_out_date' => 'date',
             'duration_days' => 'integer',
+            'duration_nights' => 'integer',
             'delivery_fee' => 'integer',
             'total_price' => 'integer',
             'unique_code' => 'integer',
@@ -108,5 +129,17 @@ class Booking extends Model
             'rejected' => 'Pembayaran Ditolak',
             default => $this->payment_method === 'pay_on_site' ? 'Bayar di Kasir' : 'Belum Bayar',
         };
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return self::STATUS_LABELS[$this->status] ?? ucfirst((string) $this->status);
+    }
+
+    public function getFormattedPetWeightAttribute(): string
+    {
+        $weight = (float) ($this->pet_weight ?? 3.5);
+
+        return rtrim(rtrim(number_format($weight, 2, ',', '.'), '0'), ',').' kg';
     }
 }

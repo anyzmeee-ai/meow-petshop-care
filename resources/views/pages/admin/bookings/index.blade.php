@@ -48,12 +48,12 @@
 
         <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
             <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Dikonfirmasi</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $confirmedCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Siap dilayani / dijemput</span>
+                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Aktif / Diproses</span>
+                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $activeProcessCount ?? 0 }}</span>
+                <span class="text-[11px] text-stone-500 font-medium">Dikonfirmasi, dijemput &amp; dilayani</span>
             </div>
             <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="check-circle" class="w-5 h-5"></i>
+                <i data-lucide="activity" class="w-5 h-5"></i>
             </div>
         </div>
 
@@ -61,7 +61,12 @@
             <div>
                 <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Selesai Dilayani</span>
                 <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $completedCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Anabul sudah selesai</span>
+                <span class="text-[11px] text-stone-500 font-medium">
+                    Anabul sudah selesai
+                    @if(($cancelledCount ?? 0) > 0)
+                        • {{ $cancelledCount }} dibatalkan
+                    @endif
+                </span>
             </div>
             <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
                 <i data-lucide="sparkles" class="w-5 h-5"></i>
@@ -71,11 +76,65 @@
 
     <!-- Main Table Container -->
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
+
+        <!-- Quick Schedule Date Filter Pills -->
+        <div class="px-5 sm:px-6 py-3 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold bg-stone-50/40">
+            <div class="flex items-center gap-2 overflow-x-auto">
+                <span class="text-stone-400 text-[11px] uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1 whitespace-nowrap">
+                    <i data-lucide="calendar-range" class="w-3 h-3"></i> Filter Jadwal:
+                </span>
+                <a href="{{ route('admin.bookings.index', request()->except('date_preset', 'booking_date', 'page')) }}"
+                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap {{ !request('date_preset') && !request('booking_date') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+                    Semua Jadwal
+                </a>
+                <a href="{{ route('admin.bookings.index', array_merge(request()->except('date_preset', 'booking_date', 'page'), ['date_preset' => 'today'])) }}"
+                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap flex items-center gap-1.5 {{ request('date_preset') === 'today' && !request('booking_date') ? 'bg-[#f97316] text-white font-bold shadow-xs' : 'bg-orange-50 text-orange-800 hover:bg-orange-100 border border-orange-200' }}">
+                    <span>Hari Ini</span>
+                    @if(($todayScheduleCount ?? 0) > 0)
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-black {{ request('date_preset') === 'today' && !request('booking_date') ? 'bg-white text-[#f97316]' : 'bg-[#f97316] text-white' }}">{{ $todayScheduleCount }}</span>
+                    @endif
+                </a>
+                <a href="{{ route('admin.bookings.index', array_merge(request()->except('date_preset', 'booking_date', 'page'), ['date_preset' => 'tomorrow'])) }}"
+                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap {{ request('date_preset') === 'tomorrow' && !request('booking_date') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+                    Besok
+                </a>
+                <a href="{{ route('admin.bookings.index', array_merge(request()->except('date_preset', 'booking_date', 'page'), ['date_preset' => 'this_week'])) }}"
+                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap {{ request('date_preset') === 'this_week' && !request('booking_date') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+                    Minggu Ini
+                </a>
+            </div>
+
+            <form method="GET" action="{{ route('admin.bookings.index') }}" class="flex items-center gap-2 shrink-0">
+                @if(request('search'))
+                    <input type="hidden" name="search" value="{{ request('search') }}">
+                @endif
+                @if(request('status'))
+                    <input type="hidden" name="status" value="{{ request('status') }}">
+                @endif
+                @if(request('service_type'))
+                    <input type="hidden" name="service_type" value="{{ request('service_type') }}">
+                @endif
+                <label for="booking_date_filter" class="text-[11px] text-stone-500 font-medium whitespace-nowrap">Tanggal:</label>
+                <input type="date"
+                       id="booking_date_filter"
+                       name="booking_date"
+                       value="{{ request('booking_date') }}"
+                       onchange="this.form.submit()"
+                       class="px-2.5 py-1.5 rounded-xl border {{ request('booking_date') ? 'border-[#f97316] bg-orange-50/40 text-[#131b2e] font-bold' : 'border-stone-200 bg-white text-stone-700 font-medium' }} text-xs focus:outline-none focus:ring-2 focus:ring-[#f97316]">
+            </form>
+        </div>
         
         <!-- Filter and Search Header -->
         <div class="p-5 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             
             <form method="GET" action="{{ route('admin.bookings.index') }}" class="flex flex-wrap items-center gap-2.5 flex-1">
+                @if(request('date_preset'))
+                    <input type="hidden" name="date_preset" value="{{ request('date_preset') }}">
+                @endif
+                @if(request('booking_date'))
+                    <input type="hidden" name="booking_date" value="{{ request('booking_date') }}">
+                @endif
+
                 <!-- Search -->
                 <div class="relative w-full sm:w-64">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Kode, pemilik, anabul..."
@@ -105,7 +164,7 @@
                     <option value="hotel" {{ request('service_type') === 'hotel' ? 'selected' : '' }}>Pet Hotel</option>
                 </select>
 
-                @if(request('search') || request('status') || request('service_type'))
+                @if(request('search') || request('status') || request('service_type') || request('date_preset') || request('booking_date'))
                 <a href="{{ route('admin.bookings.index') }}" class="px-3 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 flex items-center gap-1">
                     <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
                 </a>
@@ -122,13 +181,13 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-stone-50/70 border-b border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                        <th class="py-3.5 px-6">ID & Tanggal Jadwal</th>
-                        <th class="py-3.5 px-4">Pemilik & Anabul</th>
-                        <th class="py-3.5 px-4">Paket Layanan</th>
-                        <th class="py-3.5 px-4">Layanan Antar-Jemput</th>
-                        <th class="py-3.5 px-4">Total Biaya & Metode</th>
-                        <th class="py-3.5 px-4">Status & Pembayaran</th>
-                        <th class="py-3.5 px-6 text-right">Detail & Aksi</th>
+                        <th class="py-3.5 px-6 whitespace-nowrap">ID & Tanggal Jadwal</th>
+                        <th class="py-3.5 px-4 whitespace-nowrap">Pemilik & Anabul</th>
+                        <th class="py-3.5 px-4 min-w-[160px] whitespace-nowrap">Paket Layanan</th>
+                        <th class="py-3.5 px-4 whitespace-nowrap">Layanan Antar-Jemput</th>
+                        <th class="py-3.5 px-4 whitespace-nowrap">Total Biaya & Metode</th>
+                        <th class="py-3.5 px-4 whitespace-nowrap">Status & Pembayaran</th>
+                        <th class="py-3.5 px-6 text-right whitespace-nowrap">Detail & Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 text-xs text-stone-600">
@@ -136,42 +195,80 @@
                     <tr class="hover:bg-stone-50/50 transition-colors">
                         
                         <!-- Booking Code & Scheduled Date -->
-                        <td class="py-4 px-6">
-                            <span class="font-extrabold text-[#131b2e] block text-sm">#{{ $booking->booking_code }}</span>
-                            <span class="text-[11px] text-stone-500 font-bold flex items-center gap-1 mt-0.5">
-                                <i data-lucide="calendar" class="w-3 h-3 text-[#f97316]"></i>
-                                {{ \Carbon\Carbon::parse($booking->booking_date)->translatedFormat('d M Y') }}
-                                <span class="uppercase text-[10px] px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-600 font-semibold">{{ $booking->session_time }}</span>
+                        <td class="py-4 px-6 whitespace-nowrap">
+                            @php
+                                $sessionLabel = preg_match('/^\d{2}:\d{2}$/', (string) $booking->session_time)
+                                    ? $booking->session_time . ' WIB'
+                                    : $booking->session_time;
+                            @endphp
+                            <span class="font-extrabold text-[#131b2e] block text-sm whitespace-nowrap">#{{ $booking->booking_code }}</span>
+                            <span class="text-[11px] text-stone-500 font-bold flex items-center gap-1 mt-0.5 whitespace-nowrap">
+                                <i data-lucide="calendar" class="w-3 h-3 text-[#f97316] shrink-0"></i>
+                                {{ \Carbon\Carbon::parse($booking->booking_date)->locale('id')->translatedFormat('d M Y') }}
+                                <span class="uppercase text-[10px] px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-600 font-semibold whitespace-nowrap">{{ $sessionLabel }}</span>
                             </span>
+                            @if($booking->created_at)
+                                <span class="text-[10px] text-stone-400 flex items-center gap-1 mt-0.5 whitespace-nowrap">
+                                    <i data-lucide="clock" class="w-2.5 h-2.5 shrink-0"></i>
+                                    {{ $booking->created_at->timezone(config('app.timezone', 'Asia/Jakarta'))->locale('id')->translatedFormat('d M Y, H:i') }} WIB
+                                </span>
+                            @endif
                         </td>
 
                         <!-- Customer & Pet -->
                         <td class="py-4 px-4">
-                            <h4 class="font-bold text-[#131b2e]">{{ $booking->customer_name }}</h4>
-                            <div class="flex items-center gap-1 text-[11px] text-stone-500 mt-0.5">
-                                <span class="font-semibold text-stone-700">{{ $booking->pet_name }}</span>
-                                <span>({{ ucfirst($booking->pet_type) }} ~ {{ $booking->pet_weight ?? '3.5' }} kg)</span>
-                            </div>
                             @php
-                                $cleanPhone = preg_replace('/[^0-9]/', '', $booking->customer_phone);
+                                $formattedPetWeight = null;
+                                if ($booking->pet_weight !== null && $booking->pet_weight !== '') {
+                                    if (is_numeric($booking->pet_weight)) {
+                                        $formattedPetWeight = rtrim(rtrim(number_format((float) $booking->pet_weight, 2, ',', '.'), '0'), ',') . ' kg';
+                                    } else {
+                                        $formattedPetWeight = trim((string) $booking->pet_weight);
+                                    }
+                                }
+                                $petInfoParts = array_filter([
+                                    $booking->pet_type ? ucfirst($booking->pet_type) : null,
+                                    $formattedPetWeight,
+                                ]);
+                                $petSummaryText = implode(', ', $petInfoParts);
+
+                                $rawPhone = (string) ($booking->customer_phone ?? '');
+                                $cleanPhone = preg_replace('/[^0-9]/', '', $rawPhone);
                                 if (str_starts_with($cleanPhone, '0')) {
                                     $cleanPhone = '62' . substr($cleanPhone, 1);
+                                } elseif ($cleanPhone !== '' && str_starts_with($cleanPhone, '8')) {
+                                    $cleanPhone = '62' . $cleanPhone;
                                 }
+                                $bookingWaText = rawurlencode('Halo kak ' . $booking->customer_name . ', konfirmasi reservasi #' . $booking->booking_code . ' untuk ' . $booking->pet_name . '.');
                             @endphp
-                            <a href="https://wa.me/{{ $cleanPhone }}?text=Halo%20kak%20{{ urlencode($booking->customer_name) }},%20konfirmasi%20reservasi%20%23{{ $booking->booking_code }}%20untuk%20{{ urlencode($booking->pet_name) }}."
-                               target="_blank"
-                               class="inline-flex items-center gap-1 text-[10px] text-emerald-600 font-bold hover:underline mt-1">
-                                <i data-lucide="message-circle" class="w-3 h-3"></i> WA: {{ $booking->customer_phone }}
-                            </a>
+                            <div class="flex flex-col gap-1">
+                                <div class="font-semibold text-slate-800 leading-snug whitespace-nowrap">{{ $booking->customer_name }}</div>
+                                <div class="text-[11px] text-stone-500 leading-snug whitespace-nowrap">
+                                    <span class="font-semibold text-stone-700">{{ $booking->pet_name }}</span>@if($petSummaryText !== '')<span> • {{ $petSummaryText }}</span>@endif
+                                </div>
+                                @if($cleanPhone !== '')
+                                    <a href="https://wa.me/{{ $cleanPhone }}?text={{ $bookingWaText }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="inline-flex items-center gap-1.5 text-[11px] text-emerald-600 font-semibold hover:underline whitespace-nowrap w-fit">
+                                        <svg class="w-3.5 h-3.5 fill-current text-emerald-600 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                                        </svg>
+                                        <span>{{ $booking->customer_phone }}</span>
+                                    </a>
+                                @else
+                                    <span class="text-[11px] text-stone-400">-</span>
+                                @endif
+                            </div>
                         </td>
 
                         <!-- Service Package -->
-                        <td class="py-4 px-4">
+                        <td class="py-4 px-4 min-w-[160px]">
                             <span class="font-bold text-[#131b2e] block">
                                 {{ $booking->servicePackage ? $booking->servicePackage->name : 'Layanan MEOW' }}
                             </span>
                             @if($booking->servicePackage)
-                                <span class="text-[10px] text-stone-400 font-medium">
+                                <span class="text-[10px] text-stone-400 font-medium block mt-0.5">
                                     {{ ucfirst($booking->servicePackage->service_type) }} 
                                     @if($booking->duration_days > 1)
                                         ({{ $booking->duration_days }} Hari)
@@ -181,82 +278,94 @@
                         </td>
 
                         <!-- Delivery / Service Method -->
-                        <td class="py-4 px-4">
+                        <td class="py-4 px-4 whitespace-nowrap">
                             @if($booking->service_method === 'pickup_delivery')
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                    <i data-lucide="truck" class="w-3 h-3"></i> Antar-Jemput
-                                </span>
+                                @php
+                                    $bookingMapsUrl = $booking->pickup_maps_link;
+                                    if (! $bookingMapsUrl && $booking->pickup_address && preg_match('/https:\/\/www\.google\.com\/maps\S+/i', (string) $booking->pickup_address, $mapsMatch)) {
+                                        $bookingMapsUrl = rtrim($mapsMatch[0], ')');
+                                    }
+                                @endphp
+                                <div class="flex flex-col items-start">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+                                        <i data-lucide="truck" class="w-3 h-3 shrink-0"></i> Antar-Jemput
+                                    </span>
+                                    @if($bookingMapsUrl)
+                                        <a href="{{ $bookingMapsUrl }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="text-xs text-orange-600 hover:underline inline-flex items-center gap-1 mt-1 font-semibold whitespace-nowrap">
+                                            <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
+                                            <span>Maps ↗</span>
+                                        </a>
+                                    @endif
+                                </div>
                             @else
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                    <i data-lucide="user" class="w-3 h-3"></i> Datang Sendiri
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                    <i data-lucide="user" class="w-3 h-3 shrink-0"></i> Datang Sendiri
                                 </span>
                             @endif
                         </td>
 
                         <!-- Total Price & Method -->
                         <td class="py-4 px-4 whitespace-nowrap">
-                            <span class="font-black text-[#131b2e] block text-sm">
+                            <span class="font-black text-[#131b2e] block text-sm whitespace-nowrap">
                                 Rp {{ number_format($booking->final_amount ?: $booking->total_price, 0, ',', '.') }}
                             </span>
                             @if($booking->unique_code)
-                                <span class="text-[10px] text-[#f97316] font-semibold block">
+                                <span class="text-[10px] text-[#f97316] font-semibold block whitespace-nowrap">
                                     Kode unik: +{{ $booking->unique_code }}
                                 </span>
                             @endif
-                            <span class="text-[10px] text-stone-500 font-medium block">
+                            <span class="text-[10px] text-stone-500 font-medium block whitespace-nowrap">
                                 {{ $booking->payment_method_label }}
                             </span>
                         </td>
 
-                        <!-- Status Badge (Reservasi & Pembayaran - Tanpa Titik) -->
-                        <td class="py-4 px-4">
+                        <!-- Status Badge (Reservasi & Pembayaran - Sinkron dengan Portal Pelanggan) -->
+                        <td class="py-4 px-4 whitespace-nowrap">
+                            @php
+                                $bookingStatusStyles = [
+                                    'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                    'confirmed' => 'bg-sky-50 text-sky-700 border-sky-200',
+                                    'picked_up' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                                    'in_progress' => 'bg-purple-50 text-purple-700 border-purple-200',
+                                    'delivering' => 'bg-blue-50 text-blue-700 border-blue-200',
+                                    'completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                    'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                ];
+                                $bookingStatusClass = $bookingStatusStyles[$booking->status] ?? $bookingStatusStyles['pending'];
+
+                                $bookingPayState = $booking->payment_status ?? 'unpaid';
+                                if ($bookingPayState === 'paid' || ($booking->status === 'completed' && $bookingPayState !== 'rejected')) {
+                                    $payBadgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+                                    $payBadgeLabel = '✓ Lunas';
+                                } elseif ($bookingPayState === 'pending_verification') {
+                                    $payBadgeClass = 'bg-sky-50 text-sky-700 border border-sky-200';
+                                    $payBadgeLabel = 'Menunggu Verifikasi';
+                                } elseif ($bookingPayState === 'rejected') {
+                                    $payBadgeClass = 'bg-rose-50 text-rose-700 border border-rose-200';
+                                    $payBadgeLabel = 'Ditolak';
+                                } else {
+                                    $payBadgeClass = 'bg-amber-50 text-amber-700 border border-amber-200';
+                                    $payBadgeLabel = 'Belum Lunas';
+                                }
+                            @endphp
                             <div class="space-y-1">
                                 <!-- Status Reservasi -->
-                                @if($booking->status === 'completed')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        Selesai
-                                    </span>
-                                @elseif($booking->status === 'confirmed')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                        Dikonfirmasi
-                                    </span>
-                                @elseif(in_array($booking->status, ['picked_up', 'in_progress', 'delivering']))
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
-                                        Sedang Proses
-                                    </span>
-                                @elseif($booking->status === 'pending')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                        Menunggu Konfirmasi
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                                        Dibatalkan
-                                    </span>
-                                @endif
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border whitespace-nowrap {{ $bookingStatusClass }}">
+                                    {{ $booking->status_label }}
+                                </span>
 
                                 <!-- Status Pembayaran -->
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    @if($booking->payment_status === 'pending_verification')
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
-                                            Verifikasi Bukti
-                                        </span>
-                                    @elseif($booking->payment_status === 'paid')
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                            <i data-lucide="check" class="w-2.5 h-2.5"></i> Lunas
-                                        </span>
-                                    @elseif($booking->payment_status === 'rejected')
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
-                                            <i data-lucide="x" class="w-2.5 h-2.5"></i> Ditolak
-                                        </span>
-                                    @elseif($booking->payment_method === 'pay_on_site')
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 border border-stone-200">
-                                            Bayar di Kasir
-                                        </span>
-                                    @endif
+                                <div class="flex items-center gap-1.5 flex-nowrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap {{ $payBadgeClass }}">
+                                        {{ $payBadgeLabel }}
+                                    </span>
 
                                     @if($booking->payment_proof)
-                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200" title="Ada foto bukti transfer">
-                                            <i data-lucide="image" class="w-3 h-3"></i> Bukti
+                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap" title="Ada foto bukti transfer">
+                                            <i data-lucide="image" class="w-3 h-3 shrink-0"></i> Bukti
                                         </span>
                                     @endif
                                 </div>
@@ -264,12 +373,12 @@
                         </td>
 
                         <!-- Action Button -->
-                        <td class="py-4 px-6 text-right">
+                        <td class="py-4 px-6 text-right whitespace-nowrap">
                             <button type="button"
                                     onclick="openBookingDetailModal({{ json_encode($booking) }})"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-700 hover:text-[#f97316] font-bold text-xs transition-colors">
-                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                Kelola Status
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-700 hover:text-[#f97316] font-bold text-xs transition-colors whitespace-nowrap cursor-pointer">
+                                <i data-lucide="eye" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>Kelola Status</span>
                             </button>
                         </td>
                     </tr>
@@ -342,9 +451,20 @@
                     <span class="text-stone-500 font-medium">Metode Layanan:</span>
                     <span class="font-bold text-stone-700" id="b_method">-</span>
                 </div>
-                <div id="b_address_wrapper" class="pt-1 text-[11px] text-stone-500 border-t border-stone-100">
+                <div id="b_address_wrapper" class="pt-1 text-[11px] text-stone-500 border-t border-stone-100 space-y-1.5">
                     <span class="font-bold block text-stone-700">Alamat Penjemputan:</span>
-                    <span id="b_address" class="italic">-</span>
+                    <span id="b_address" class="italic block">-</span>
+                    <div id="b_maps_link_wrapper" class="hidden pt-1">
+                        <a id="b_maps_link"
+                           href="#"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#f97316] border border-orange-200 font-bold text-[11px] transition-colors">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                            <span>Buka Rute di Google Maps</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
                 </div>
                 <div id="b_notes_wrapper" class="pt-1 text-[11px] text-stone-500">
                     <span class="font-bold block text-stone-700">Catatan Khusus:</span>
@@ -477,10 +597,12 @@
 
             <!-- WhatsApp Direct Link -->
             <div>
-                <a id="b_wa_btn" href="#" target="_blank"
+                <a id="b_wa_btn" href="#" target="_blank" rel="noopener noreferrer"
                    class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
-                    <i data-lucide="message-circle" class="w-4 h-4"></i>
-                    Chat WhatsApp Pelanggan
+                    <svg class="w-4 h-4 fill-current text-emerald-600 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                    </svg>
+                    <span>Chat WhatsApp Pelanggan</span>
                 </a>
             </div>
 
@@ -526,6 +648,17 @@
         form.classList.toggle('hidden');
     }
 
+    function formatPetWeight(weight) {
+        if (weight === null || weight === undefined || weight === '') {
+            return '';
+        }
+        const num = Number(weight);
+        if (!Number.isNaN(num)) {
+            return num.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' kg';
+        }
+        return String(weight).trim();
+    }
+
     function openBookingDetailModal(b) {
         document.getElementById('updateBookingStatusForm').action = '/admin/bookings/' + b.id + '/status';
         document.getElementById('verifyPaymentForm').action = '/admin/bookings/' + b.id + '/verify-payment';
@@ -535,9 +668,15 @@
         document.getElementById('b_code_badge').innerText = '#' + b.booking_code;
         document.getElementById('b_customer_name').innerText = b.customer_name;
         document.getElementById('b_pet_name').innerText = b.pet_name;
-        document.getElementById('b_pet_info').innerText = (b.pet_type ? b.pet_type.toUpperCase() : 'HEWAN') + ' • ' + (b.pet_weight || '3.5') + ' kg';
-        document.getElementById('b_schedule').innerText = b.booking_date;
-        document.getElementById('b_session_slot').innerText = 'Sesi: ' + (b.session_time || 'pagi').toUpperCase();
+        const petTypeLabel = b.pet_type ? (b.pet_type.charAt(0).toUpperCase() + b.pet_type.slice(1)) : 'Hewan';
+        const formattedWeight = formatPetWeight(b.pet_weight);
+        document.getElementById('b_pet_info').innerText = formattedWeight ? (petTypeLabel + ', ' + formattedWeight) : petTypeLabel;
+        const formattedDate = b.booking_date
+            ? new Date(String(b.booking_date).substring(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
+            : '-';
+        document.getElementById('b_schedule').innerText = formattedDate;
+        const slotRaw = String(b.session_time || 'pagi');
+        document.getElementById('b_session_slot').innerText = /^\d{2}:\d{2}$/.test(slotRaw) ? ('Sesi: ' + slotRaw + ' WIB') : ('Sesi: ' + slotRaw.toUpperCase());
 
         let pkgName = b.service_package ? b.service_package.name : 'Paket Layanan';
         if (b.duration_days > 1) {
@@ -549,11 +688,30 @@
         document.getElementById('b_method').innerText = isPickup ? 'Layanan Antar-Jemput Anabul' : 'Pelanggan Datang Sendiri (Walk-in)';
         
         let addrWrapper = document.getElementById('b_address_wrapper');
-        if (isPickup && b.pickup_address) {
+        let mapsLinkWrapper = document.getElementById('b_maps_link_wrapper');
+        let mapsLinkEl = document.getElementById('b_maps_link');
+        let mapsUrl = b.pickup_maps_link || null;
+        if (!mapsUrl && b.pickup_address) {
+            const urlMatch = String(b.pickup_address).match(/https:\/\/www\.google\.com\/maps\S+/i);
+            if (urlMatch) {
+                mapsUrl = urlMatch[0].replace(/\)+$/, '');
+            }
+        }
+
+        if (isPickup && (b.pickup_address || mapsUrl)) {
             addrWrapper.classList.remove('hidden');
-            document.getElementById('b_address').innerText = b.pickup_address;
+            document.getElementById('b_address').innerText = b.pickup_address || 'Titik penjemputan ditandai via peta';
+            if (mapsUrl && mapsLinkWrapper && mapsLinkEl) {
+                mapsLinkEl.href = mapsUrl;
+                mapsLinkWrapper.classList.remove('hidden');
+            } else if (mapsLinkWrapper) {
+                mapsLinkWrapper.classList.add('hidden');
+            }
         } else {
             addrWrapper.classList.add('hidden');
+            if (mapsLinkWrapper) {
+                mapsLinkWrapper.classList.add('hidden');
+            }
         }
 
         let notesWrapper = document.getElementById('b_notes_wrapper');
@@ -570,21 +728,21 @@
         document.getElementById('b_unique_code').innerText = b.unique_code ? '+' + b.unique_code : '-';
         document.getElementById('b_final_amount').innerText = formatRupiahBooking(b.final_amount || b.total_price);
 
-        // Badge Status Pembayaran (Tanpa Titik)
+        // Badge Status Pembayaran (Sinkron dengan Tabel & Portal Pelanggan)
         const pBadge = document.getElementById('b_payment_status_badge');
         pBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold ';
-        if (b.payment_status === 'paid') {
-            pBadge.className += 'bg-emerald-100 text-emerald-800 border border-emerald-300';
-            pBadge.innerText = 'Lunas';
+        if (b.payment_status === 'paid' || (b.status === 'completed' && b.payment_status !== 'rejected')) {
+            pBadge.className += 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+            pBadge.innerText = '✓ Lunas';
         } else if (b.payment_status === 'pending_verification') {
-            pBadge.className += 'bg-amber-100 text-amber-900 border border-amber-300';
-            pBadge.innerText = 'Menunggu Verifikasi Admin';
+            pBadge.className += 'bg-sky-50 text-sky-700 border border-sky-200';
+            pBadge.innerText = 'Menunggu Verifikasi';
         } else if (b.payment_status === 'rejected') {
-            pBadge.className += 'bg-rose-100 text-rose-800 border border-rose-300';
-            pBadge.innerText = 'Pembayaran Ditolak';
+            pBadge.className += 'bg-rose-50 text-rose-700 border border-rose-200';
+            pBadge.innerText = 'Ditolak';
         } else {
-            pBadge.className += 'bg-stone-100 text-stone-700 border border-stone-200';
-            pBadge.innerText = b.payment_method === 'pay_on_site' ? 'Bayar di Kasir' : 'Belum Bayar';
+            pBadge.className += 'bg-amber-50 text-amber-700 border border-amber-200';
+            pBadge.innerText = 'Belum Lunas';
         }
 
         // Preview Bukti Transfer

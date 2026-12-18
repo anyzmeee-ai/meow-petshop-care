@@ -43,7 +43,9 @@ class OrderController extends Controller
         $pendingOrdersCount = Order::where('status', 'pending')->count();
         $processingOrdersCount = Order::whereIn('status', ['processing', 'shipping'])->count();
         $completedOrdersCount = Order::where('status', 'completed')->count();
-        $totalSalesAmount = Order::where('status', 'completed')->sum('total_amount');
+        $totalSalesAmount = (int) Order::where('status', 'completed')
+            ->selectRaw('COALESCE(SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END), 0) as total')
+            ->value('total');
         $pendingVerificationCount = Order::where('payment_status', 'pending_verification')->count();
 
         return view('pages.admin.orders.index', compact(

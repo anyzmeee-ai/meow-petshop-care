@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Lokasi & Kontak | MEOW Pet Shop n Care Purwokerto')
-@section('meta_description', 'Alamat lengkap, peta Google Maps, nomor WhatsApp, dan jam buka MEOW Pet Shop n Care di Jl. Jatiwinangun No. 27, Purwokerto Lor, Banyumas (Plus Code: H6HV+W6). Buka setiap hari 07.00 - 20.00 WIB.')
+@section('meta_description', 'Alamat lengkap, peta Google Maps, nomor WhatsApp, dan jam buka ' . config('store.name') . ' di ' . config('store.address_full') . '. Buka ' . config('store.open_hours') . '.')
 
 @section('content')
 
@@ -14,7 +14,7 @@
             </h1>
 
             <p class="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-                Toko dan klinik hewan kami beralamat di Jl. Jatiwinangun No. 27, Purwokerto Lor, Purwokerto Timur. Lokasi sangat strategis di pusat kota, mudah diakses, berfasilitas parkir luas, ber-AC sejuk, dan siap melayani kebutuhan anabul Anda setiap hari dari pukul 07.00 hingga 20.00 WIB.
+                Toko dan klinik hewan kami beralamat di {{ config('store.address') }}. Lokasi sangat strategis di pusat kota, mudah diakses, berfasilitas parkir luas, ber-AC sejuk, dan siap melayani kebutuhan anabul Anda ({{ config('store.open_hours') }}).
             </p>
         </div>
     </section>
@@ -32,9 +32,9 @@
                             <i data-lucide="map-pin" class="w-6 h-6"></i>
                         </div>
                         <span class="text-[11px] font-bold uppercase text-[#9d4300] tracking-wider block">ALAMAT TOKO & KLINIK</span>
-                        <h3 class="text-lg font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors">Jl. Jatiwinangun No. 27</h3>
+                        <h3 class="text-lg font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors">{{ \Illuminate\Support\Str::before(config('store.address'), ',') }}</h3>
                         <p class="text-xs text-stone-600 leading-relaxed">
-                            Jatiwinangun, Purwokerto Lor, Kec. Purwokerto Tim., Kabupaten Banyumas, Jawa Tengah 53114.
+                            {{ config('store.address_full') }}.
                         </p>
                     </div>
                 </div>
@@ -48,26 +48,27 @@
                         <span class="text-[11px] font-bold uppercase text-[#9d4300] tracking-wider block">JAM OPERASIONAL</span>
                         <h3 class="text-lg font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors">Buka Setiap Hari</h3>
                         
+                        @php($openHoursShort = trim(str_ireplace('WIB', '', config('store.open_hours_time'))))
                         <div class="space-y-2 text-xs text-stone-600">
                             <div class="flex justify-between py-1 border-b border-stone-200/50">
                                 <span>Toko Pet Shop:</span>
-                                <strong class="text-stone-900">07.00 - 20.00</strong>
+                                <strong class="text-stone-900">{{ $openHoursShort }}</strong>
                             </div>
                             <div class="flex justify-between py-1 border-b border-stone-200/50">
                                 <span>Klinik Dokter:</span>
-                                <strong class="text-stone-900">07.00 - 20.00</strong>
+                                <strong class="text-stone-900">{{ $openHoursShort }}</strong>
                             </div>
                             <div class="flex justify-between py-1 border-b border-stone-200/50">
                                 <span>Salon Grooming:</span>
-                                <strong class="text-stone-900">07.00 - 20.00</strong>
+                                <strong class="text-stone-900">{{ $openHoursShort }}</strong>
                             </div>
                             <div class="flex justify-between py-1 border-b border-stone-200/50">
                                 <span>Check-in Hotel:</span>
-                                <strong class="text-stone-900">07.00 - 20.00</strong>
+                                <strong class="text-stone-900">{{ $openHoursShort }}</strong>
                             </div>
                             <div class="flex justify-between py-1">
                                 <span>Kurir Delivery:</span>
-                                <strong class="text-stone-900">07.00 - 20.00</strong>
+                                <strong class="text-stone-900">{{ $openHoursShort }}</strong>
                             </div>
                         </div>
                     </div>
@@ -83,8 +84,8 @@
                         <h3 class="text-lg font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors">Nomor WhatsApp</h3>
                         
                         <div class="space-y-2 text-xs">
-                            <a href="https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20ingin%20tanya%20layanan" target="_blank" class="block p-4 rounded-2xl bg-white border border-stone-200 hover:border-orange-300 hover:shadow-xs transition-all">
-                                <strong class="text-[#f97316] font-extrabold text-lg block tracking-wide">0811-2688-848</strong>
+                            <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20ingin%20tanya%20layanan" target="_blank" class="block p-4 rounded-2xl bg-white border border-stone-200 hover:border-orange-300 hover:shadow-xs transition-all">
+                                <strong class="text-[#f97316] font-extrabold text-lg block tracking-wide">{{ config('store.phone_display') }}</strong>
                             </a>
                         </div>
                     </div>
@@ -147,8 +148,8 @@
                             <i data-lucide="map-pin" class="w-4 h-4"></i>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <h4 class="font-extrabold text-[#131b2e] text-xs sm:text-sm truncate">MEOW Pet Shop n Care</h4>
-                            <p class="text-[11px] text-stone-500 leading-tight mt-0.5">Jl. Jatiwinangun No. 27, Purwokerto Lor</p>
+                            <h4 class="font-extrabold text-[#131b2e] text-xs sm:text-sm truncate">{{ config('store.name') }}</h4>
+                            <p class="text-[11px] text-stone-500 leading-tight mt-0.5">{{ config('store.address') }}</p>
                         </div>
                     </div>
                     
@@ -252,7 +253,7 @@
                     <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-5">
                         <div class="transform group-hover:-translate-y-1 transition-transform duration-300">
                             <p class="text-sm font-bold text-white">Tampak Depan & Plang Toko</p>
-                            <p class="text-xs text-stone-200">Jl. Jatiwinangun No. 27, Purwokerto Lor</p>
+                            <p class="text-xs text-stone-200">{{ config('store.address') }}</p>
                         </div>
                     </div>
                 </div>
@@ -288,14 +289,14 @@
                 Ada Pertanyaan Seputar Lokasi atau Produk?
             </h2>
             <p class="text-orange-100 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-                Staf ramah kami siap membantu menjawab pertanyaan Anda melalui WhatsApp setiap hari dari pukul 07.00 hingga 20.00 WIB.
+                Staf ramah kami siap membantu menjawab pertanyaan Anda melalui WhatsApp ({{ config('store.open_hours') }}).
             </p>
             <div class="pt-2">
-                <a href="https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20ingin%20tanya%20info%20toko"
+                <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20ingin%20tanya%20info%20toko"
                    target="_blank"
                    class="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-white hover:bg-stone-100 text-stone-900 font-extrabold text-sm sm:text-base shadow-xl hover:shadow-2xl hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-300">
                     <i data-lucide="message-circle" class="w-5 h-5 text-[#f97316]"></i>
-                    <span>Hubungi WhatsApp Sekarang (0811-2688-848)</span>
+                    <span>Hubungi WhatsApp Sekarang ({{ config('store.phone_display') }})</span>
                 </a>
             </div>
         </div>

@@ -360,7 +360,7 @@
                         @php
                             $waText = urlencode("Halo Admin MEOW Pet Shop, saya sudah melakukan pembayaran untuk reservasi #" . $booking->booking_code . " sebesar " . $booking->formatted_final_amount . ". Mohon dibantu verifikasi ya kak.");
                         @endphp
-                        <a href="https://wa.me/628112688848?text={{ $waText }}" 
+                        <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text={{ $waText }}" 
                            target="_blank"
                            class="inline-flex items-center gap-2 mt-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs transition-colors">
                             <i data-lucide="message-circle" class="w-4 h-4"></i>

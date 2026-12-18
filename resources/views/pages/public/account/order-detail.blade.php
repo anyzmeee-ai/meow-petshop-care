@@ -75,7 +75,7 @@
                         </span>
                         @endif
                     </div>
-                    <span class="text-[11px] text-white/80">Dibuat: {{ $order->created_at->format('d M Y, H:i') }} WIB</span>
+                    <span class="text-[11px] text-white/80">Dibuat: {{ $order->created_at->timezone(config('app.timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB</span>
                 </div>
             </div>
 
@@ -85,39 +85,19 @@
                 @if($order->status !== 'cancelled')
                 <div class="p-5 sm:p-6 rounded-2xl bg-stone-50 border border-stone-100">
                     <span class="text-xs font-bold text-stone-400 uppercase tracking-wider block mb-4">Lacak Status Pesanan</span>
-                    <div class="relative">
-                        <div class="hidden sm:block absolute top-1/2 left-0 right-0 h-1 bg-stone-200 -translate-y-1/2 z-0"></div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 relative z-10 text-center">
-                            @php
-                                $orderSteps = [
-                                    1 => ['label' => 'Pesanan Dibuat', 'icon' => 'file-text'],
-                                    2 => ['label' => 'Diproses Toko', 'icon' => 'package-check'],
-                                    3 => ['label' => $order->delivery_method === 'delivery' ? 'Dalam Pengiriman' : 'Siap Diambil', 'icon' => $order->delivery_method === 'delivery' ? 'truck' : 'store'],
-                                    4 => ['label' => 'Pesanan Selesai', 'icon' => 'check-circle-2'],
-                                ];
-                                $currentStep = $detailStatus['step'];
-                            @endphp
-                            @foreach($orderSteps as $stepNum => $stepData)
-                                @php
-                                    $isPast = $currentStep >= $stepNum;
-                                    $isCurrent = $currentStep === $stepNum;
-                                @endphp
-                                <div class="flex flex-col items-center">
-                                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all shadow-xs
-                                        {{ $isCurrent ? 'bg-[#f97316] text-white ring-4 ring-orange-100 scale-110' : ($isPast ? 'bg-emerald-500 text-white' : 'bg-white border-2 border-stone-300 text-stone-400') }}">
-                                        @if($isPast && !$isCurrent)
-                                            <i data-lucide="check" class="w-4 h-4"></i>
-                                        @else
-                                            <i data-lucide="{{ $stepData['icon'] }}" class="w-4 h-4"></i>
-                                        @endif
-                                    </div>
-                                    <span class="text-[11px] font-bold mt-1.5 {{ $isCurrent ? 'text-[#f97316]' : ($isPast ? 'text-stone-800' : 'text-stone-400') }}">
-                                        {{ $stepData['label'] }}
-                                    </span>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
+                    @php
+                        $orderSteps = [
+                            ['step' => 1, 'label' => 'Pesanan Dibuat', 'icon' => 'file-text'],
+                            ['step' => 2, 'label' => 'Diproses Toko', 'icon' => 'package-check'],
+                            ['step' => 3, 'label' => $order->delivery_method === 'delivery' ? 'Dalam Pengiriman' : 'Siap Diambil', 'icon' => $order->delivery_method === 'delivery' ? 'truck' : 'store'],
+                            ['step' => 4, 'label' => 'Pesanan Selesai', 'icon' => 'check-circle-2'],
+                        ];
+                    @endphp
+                    @include('pages.public.account._stepper', [
+                        'steps' => $orderSteps,
+                        'currentStep' => $detailStatus['step'],
+                        'gridColsClass' => 'sm:grid-cols-4',
+                    ])
                 </div>
                 @else
                 <div class="p-4 bg-rose-50 rounded-2xl border border-rose-200 text-xs sm:text-sm text-rose-800 flex items-center gap-3">
@@ -146,8 +126,17 @@
                             {{ $order->delivery_method === 'delivery' ? 'Kurir Toko MEOW (Delivery)' : 'Ambil di Toko MEOW (Pickup)' }}
                         </p>
                         <p class="text-stone-600 leading-relaxed">
-                            {{ $order->shipping_address ?: 'Jl. Jatiwinangun No. 27, Purwokerto Lor (Toko MEOW Pet Shop)' }}
+                            {{ $order->shipping_address ?: config('store.address') . ' (Toko ' . config('store.name') . ')' }}
                         </p>
+                        @if($order->delivery_method === 'delivery' && $order->shipping_maps_link)
+                            <a href="{{ $order->shipping_maps_link }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1 text-xs font-bold text-[#f97316] hover:underline pt-0.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                                <span>Titik Pengiriman di Google Maps ↗</span>
+                            </a>
+                        @endif
                     </div>
                 </div>
 
@@ -221,23 +210,64 @@
                             <h4 class="font-extrabold text-sm text-[#131b2e]">{{ $order->payment_method_label }}</h4>
                         </div>
                     </div>
-                    @if($order->payment_method === 'cod')
-                    <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs self-start sm:self-auto">
-                        <i data-lucide="hand-coins" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                        <span>Bayar Tunai ke Kurir saat Pesanan Tiba</span>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        @if($order->payment_method !== 'cod' && $order->payment_status !== 'paid' && $order->status !== 'cancelled')
+                        <a href="{{ route('orders.payment', $order->id) }}"
+                           class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs shadow-md shadow-[#f97316]/20 transition-all shrink-0">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>Buka Halaman Pembayaran &amp; Upload Bukti</span>
+                        </a>
+                        @elseif($order->payment_method === 'cod' && $order->payment_status !== 'paid' && $order->status !== 'cancelled')
+                        <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs">
+                            <i data-lucide="hand-coins" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                            <span>Bayar Tunai ke Kurir saat Pesanan Tiba</span>
+                        </div>
+                        @elseif($order->payment_status === 'paid')
+                        <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+                            <span>Pembayaran Telah Lunas Terverifikasi</span>
+                        </span>
+                        @endif
+
+                        @if($order->status === 'shipping' && (int) $order->user_id === (int) $user->id)
+                        <form action="{{ route('account.orders.confirm-received', $order->order_code) }}"
+                              method="POST"
+                              onsubmit="return confirm('Konfirmasi bahwa pesanan #{{ $order->order_code }} sudah Anda terima dengan baik? Status pesanan akan diubah menjadi Selesai.');">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit"
+                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all cursor-pointer">
+                                <i data-lucide="package-check" class="w-4 h-4"></i>
+                                <span>Pesanan Diterima</span>
+                            </button>
+                        </form>
+                        @endif
+
+                        @if($order->status === 'completed')
+                        @php
+                            $firstDetailProduct = $order->items->first()?->product;
+                            $detailBuyAgainUrl = ($order->items->count() === 1 && $firstDetailProduct && $firstDetailProduct->is_active)
+                                ? route('catalog.show', $firstDetailProduct->slug)
+                                : route('catalog');
+                        @endphp
+                        <a href="{{ $detailBuyAgainUrl }}"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs shadow-sm transition-all">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Beli Lagi</span>
+                        </a>
+                        @endif
+
+                        @php
+                            $detailCsText = rawurlencode('Halo Admin MEOW Petshop & Care, saya ingin menanyakan pesanan produk saya dengan kode ' . $order->order_code . '.');
+                        @endphp
+                        <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text={{ $detailCsText }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs transition-colors">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <span>Hubungi CS</span>
+                        </a>
                     </div>
-                    @elseif($order->payment_status !== 'paid')
-                    <a href="{{ route('orders.payment', $order->id) }}"
-                       class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs shadow-md shadow-[#f97316]/20 transition-all shrink-0">
-                        <i data-lucide="upload" class="w-4 h-4"></i>
-                        <span>Buka Halaman Pembayaran & Upload Bukti</span>
-                    </a>
-                    @else
-                    <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 self-start sm:self-auto">
-                        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
-                        <span>Pembayaran Telah Lunas Terverifikasi</span>
-                    </span>
-                    @endif
                 </div>
 
             </div>

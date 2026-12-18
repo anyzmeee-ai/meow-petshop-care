@@ -111,10 +111,12 @@
                     @php
                         $isHome = request()->is('/') || request()->routeIs('home');
                         $isAbout = request()->is('about*') || request()->routeIs('about');
-                        $isCatalog = request()->is('catalog*') || request()->routeIs('catalog');
+                        $isCatalog = request()->is('catalog*', 'shop*', 'product*', 'cart*', 'checkout*')
+                            || request()->routeIs('catalog', 'catalog.*', 'shop', 'shop.*', 'product.*', 'cart.*', 'checkout.*', 'orders.payment');
                         $isBooking = request()->is('booking*') || request()->routeIs('booking');
                         $isBlog = request()->is('blog*') || request()->routeIs('blog*');
                         $isLocation = request()->is('location*') || request()->routeIs('location');
+                        $isAccountPortal = request()->is('account*') || request()->routeIs('account.*', 'orders.index', 'customer.*', 'profile.*', 'portal.*');
                     @endphp
 
                     <a href="{{ Route::has('home') ? route('home') : url('/') }}"
@@ -163,7 +165,7 @@
                     <div class="relative">
                         <button type="button"
                                 id="header-account-btn"
-                                class="relative p-2 text-stone-700 hover:text-[#f97316] active:scale-90 transition-all duration-200 focus:outline-none cursor-pointer"
+                                class="relative p-2 active:scale-90 transition-all duration-200 focus:outline-none cursor-pointer {{ $isAccountPortal ? 'text-orange-500' : 'text-stone-700 hover:text-[#f97316]' }}"
                                 title="{{ auth()->check() ? 'Akun: ' . auth()->user()->name : 'Akun Saya' }}"
                                 aria-label="Akun Saya"
                                 aria-expanded="false">
@@ -176,7 +178,7 @@
                             @auth
                                 <!-- Header Profil Mini -->
                                 <div class="flex items-center gap-3 pb-3 border-b border-stone-100">
-                                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#f97316] to-amber-400 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0 overflow-hidden">
+                                    <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-[#f97316] to-amber-400 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0 overflow-hidden">
                                         @if(auth()->user()->avatar)
                                             <img src="{{ asset(auth()->user()->avatar) }}" alt="{{ auth()->user()->name }}" class="w-full h-full object-cover">
                                         @else
@@ -222,7 +224,7 @@
                                         </a>
 
                                         <!-- 4. Hubungi CS -->
-                                        <a href="https://wa.me/628112688848?text=Halo%20Admin%20MEOW,%20saya%20butuh%20bantuan%20layanan%20pet%20shop"
+                                        <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20Admin%20MEOW,%20saya%20butuh%20bantuan%20layanan%20pet%20shop"
                                             target="_blank"
                                             class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-stone-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors font-medium">
                                             <i data-lucide="message-circle" class="w-4 h-4 text-emerald-500"></i>
@@ -271,7 +273,7 @@
                                         <i data-lucide="calendar" class="w-4 h-4 text-stone-400"></i>
                                         <span>Pesanan layanan saya</span>
                                     </a>
-                                    <a href="https://wa.me/628112688848?text=Halo%20Admin%20MEOW,%20saya%20butuh%20bantuan%20layanan%20pet%20shop"
+                                    <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20Admin%20MEOW,%20saya%20butuh%20bantuan%20layanan%20pet%20shop"
                                         target="_blank"
                                         class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-stone-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">
                                         <i data-lucide="message-circle" class="w-4 h-4 text-emerald-500"></i>
@@ -299,7 +301,9 @@
                             title="Keranjang Belanja"
                             aria-label="Keranjang Belanja">
                         <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-                        <span id="header-cart-badge" class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#f97316] text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow-xs">0</span>
+                        @if(($cartCount ?? 0) > 0)
+                            <span id="header-cart-badge" class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#f97316] text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow-xs">{{ $cartCount }}</span>
+                        @endif
                     </button>
 
                     <!-- Mobile Menu Hamburger Button -->
@@ -338,7 +342,7 @@
                 📍 Lokasi & Kontak
             </a>
             <div class="pt-2 border-t border-stone-100 space-y-2">
-                <a href="https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20n%20Care%20Purwokerto,%20saya%20ingin%20order"
+                <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20n%20Care%20Purwokerto,%20saya%20ingin%20order"
                    target="_blank"
                    class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#f97316] text-white font-bold text-sm shadow-md">
                     <i data-lucide="truck" class="w-4 h-4"></i>
@@ -353,8 +357,9 @@
         @yield('content')
     </main>
 
+    @unless($isAccountPortal)
     <!-- Floating WhatsApp Quick Action Button -->
-    <a href="https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20n%20Care%20Purwokerto,%20saya%20ingin%20konsultasi%20atau%20pesan%20layanan" 
+    <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20n%20Care%20Purwokerto,%20saya%20ingin%20konsultasi%20atau%20pesan%20layanan" 
        target="_blank" 
        class="fixed bottom-6 right-6 z-40 bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-full shadow-lg shadow-emerald-500/30 hover:scale-110 active:scale-95 transition-all duration-300 flex items-center justify-center group"
        title="Chat Customer Service via WhatsApp">
@@ -363,6 +368,7 @@
             Chat WhatsApp
         </span>
     </a>
+    @endunless
 
     <!-- Footer (Exact Layout from Screenshot) -->
     <footer class="bg-[#131b2e] text-stone-300 pt-16 pb-12 border-t border-stone-800">
@@ -375,15 +381,15 @@
                     <div class="space-y-3 text-xs sm:text-sm text-stone-400">
                         <a href="{{ Route::has('location') ? route('location') : url('/location') }}" class="flex items-start gap-2.5 hover:text-white transition-colors group">
                             <i data-lucide="map-pin" class="w-4 h-4 text-[#f97316] shrink-0 mt-0.5"></i>
-                            <span class="leading-relaxed">Jl. Jatiwinangun No. 27 Purwokerto</span>
+                            <span class="leading-relaxed">{{ config('store.address') }}</span>
                         </a>
-                        <a href="https://wa.me/628112688848" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 hover:text-white transition-colors group">
+                        <a href="https://wa.me/{{ config('store.whatsapp_number') }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 hover:text-white transition-colors group">
                             <i data-lucide="phone" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                            <span>0811-2688-848</span>
+                            <span>{{ config('store.phone_display') }}</span>
                         </a>
-                        <a href="mailto:kontak@meowpetshop.com" class="flex items-center gap-2.5 hover:text-white transition-colors group">
+                        <a href="mailto:{{ config('store.email') }}" class="flex items-center gap-2.5 hover:text-white transition-colors group">
                             <i data-lucide="mail" class="w-4 h-4 text-sky-400 shrink-0"></i>
-                            <span>kontak@meowpetshop.com</span>
+                            <span>{{ config('store.email') }}</span>
                         </a>
                     </div>
 
@@ -410,7 +416,7 @@
                             </a>
 
                             <!-- WhatsApp -->
-                            <a href="https://wa.me/628112688848" target="_blank" rel="noopener noreferrer" 
+                            <a href="https://wa.me/{{ config('store.whatsapp_number') }}" target="_blank" rel="noopener noreferrer" 
                                class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-[#25D366] hover:border-[#25D366] hover:text-white hover:scale-110 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-emerald-500/25 transition-all duration-300"
                                title="WhatsApp MEOW Pet Shop" aria-label="WhatsApp">
                                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -482,11 +488,11 @@
                     <div class="space-y-3.5 text-xs sm:text-sm text-stone-400">
                         <div>
                             <span class="font-bold text-white block">Toko & Klinik</span>
-                            <span class="text-xs">Setiap Hari 07.00 - 20.00 WIB</span>
+                            <span class="text-xs">{{ config('store.open_hours') }}</span>
                         </div>
                         <div>
                             <span class="font-bold text-white block">Jadwal Delivery</span>
-                            <span class="text-xs">07.00 - 20.00 WIB</span>
+                            <span class="text-xs">{{ config('store.open_hours_time') }}</span>
                         </div>
                         <div>
                             <span class="font-bold text-white block">Area Pelayanan</span>
@@ -530,8 +536,8 @@
             </div>
 
             <!-- Bottom Bar (Matching Screenshot) -->
-            <div class="mt-12 pt-8 border-t border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] sm:text-xs text-stone-500">
-                <p>Copyright &copy; 2026 by MEOW Pet Shop n Care. All Rights Reserved.</p>
+            <div class="mt-12 pt-8 pb-14 md:pb-0 md:pr-20 border-t border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] sm:text-xs text-stone-500">
+                <p>Copyright &copy; 2026 by {{ config('store.name') }}. All Rights Reserved.</p>
                 <p class="text-stone-400">
                     Purwokerto • Banyumas • Jawa Tengah • Indonesia
                 </p>
@@ -815,7 +821,7 @@
                     price: 'Rp 145.000',
                     image: '{{ asset("images/rc-milk-300g.jpg") }}',
                     keywords: 'royal canin milk 300gr babycat susu kaleng kitten kucing cat food',
-                    link: 'https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Royal%20Canin%20Babycat%20Milk%20300gr'
+                    link: 'https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Royal%20Canin%20Babycat%20Milk%20300gr'
                 },
                 {
                     id: 1,
@@ -827,7 +833,7 @@
                     price: 'Rp 680.000',
                     image: '{{ asset("images/rc-milk-2kg.jpg") }}',
                     keywords: 'royal canin milk 2kg ember tub babycat susu kitten kucing cat food',
-                    link: 'https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Royal%20Canin%20Babycat%20Milk%202kg'
+                    link: 'https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Royal%20Canin%20Babycat%20Milk%202kg'
                 },
                 {
                     id: 1,
@@ -839,7 +845,7 @@
                     price: 'Rp 55.000',
                     image: '{{ asset("images/rc-milk-100g.jpg") }}',
                     keywords: 'royal canin milk 100gr sachet babycat susu kitten kucing cat food',
-                    link: 'https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Royal%20Canin%20Babycat%20Milk%20100gr'
+                    link: 'https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Royal%20Canin%20Babycat%20Milk%20100gr'
                 },
                 {
                     id: 6,
@@ -851,7 +857,7 @@
                     price: 'Rp 75.000',
                     image: '{{ asset("images/rc-skin-coat-400g.jpg") }}',
                     keywords: 'royal canin 400gr skin coat dry food cat pakan kucing bulu rontok veterinary',
-                    link: 'https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Royal%20Canin%20Skin%20Coat%20400gr'
+                    link: 'https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Royal%20Canin%20Skin%20Coat%20400gr'
                 },
                 {
                     id: 1,
@@ -863,7 +869,7 @@
                     price: 'Rp 34.500',
                     image: '{{ asset("images/rc-babycat.jpg") }}',
                     keywords: 'royal canin mother babycat 195g kaleng mousse kitten cat food',
-                    link: 'https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Royal%20Canin%20Mother%20Babycat%20195g'
+                    link: 'https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Royal%20Canin%20Mother%20Babycat%20195g'
                 },
                 {
                     id: 4,
@@ -875,7 +881,7 @@
                     price: 'Rp 110.000',
                     image: '{{ asset("images/rc-mini-adult.jpg") }}',
                     keywords: 'royal canin mini adult complete dog dry food pakan anjing',
-                    link: 'https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Royal%20Canin%20Mini%20Adult'
+                    link: 'https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Royal%20Canin%20Mini%20Adult'
                 },
                 {
                     id: 3,
@@ -887,7 +893,7 @@
                     price: 'Rp 136.000',
                     image: '{{ asset("images/advocate-cat.jpg") }}',
                     keywords: 'advocate obat kutu tetes cacing scabies kucing obat - obatan',
-                    link: 'https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Advocate%20Cat%20Spot-On'
+                    link: 'https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Advocate%20Cat%20Spot-On'
                 },
                 {
                     id: 2,
@@ -899,7 +905,7 @@
                     price: 'Rp 114.000',
                     image: '{{ asset("images/nature-bridge.jpg") }}',
                     keywords: 'nature bridge beauty all shiny cat grain free 1.5kg cat food pakan bulu',
-                    link: 'https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Nature%20Bridge%20Beauty'
+                    link: 'https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Nature%20Bridge%20Beauty'
                 },
                 {
                     id: 15,
@@ -911,7 +917,7 @@
                     price: 'Rp 165.000',
                     image: '{{ asset("images/pet-carrier-box.jpg") }}',
                     keywords: 'pet carrier travel box kandang jinjing kargo kucing anjing box aksesoris',
-                    link: 'https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Pet%20Carrier%20Box'
+                    link: 'https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Pet%20Carrier%20Box'
                 },
                 {
                     id: 10,
@@ -923,7 +929,7 @@
                     price: 'Rp 85.000',
                     image: '{{ asset("images/cat-litter-box.jpg") }}',
                     keywords: 'cat litter box bak pasir toilet kucing sekop box aksesoris',
-                    link: 'https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Cat%20Litter%20Box'
+                    link: 'https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20mau%20pesan%20Cat%20Litter%20Box'
                 }
             ];
 
@@ -1353,6 +1359,10 @@
             // --- CART & WISHLIST ENGINE ---
             const MEOW_CART_KEY = 'meow_petshop_cart';
             const MEOW_WISHLIST_KEY = 'meow_petshop_wishlist';
+            const STORE_WHATSAPP_NUMBER = @json(config('store.whatsapp_number'));
+            const STORE_NAME = @json(config('store.name'));
+            const PRODUCT_FALLBACK_IMAGE = @json(\App\Models\Product::fallbackImageUrl());
+            const HAS_SESSION_CART = @json(($cartCount ?? 0) > 0);
 
             function getCart() {
                 try {
@@ -1364,6 +1374,7 @@
             }
 
             function saveCart(cart) {
+                window.__meowCartMutated = true;
                 localStorage.setItem(MEOW_CART_KEY, JSON.stringify(cart));
                 localStorage.setItem('meow_cart', JSON.stringify(cart));
                 updateCartUI();
@@ -1371,6 +1382,7 @@
             }
 
             function clearCart() {
+                window.__meowCartMutated = true;
                 localStorage.removeItem(MEOW_CART_KEY);
                 localStorage.removeItem('meow_cart');
                 updateCartUI();
@@ -1427,7 +1439,7 @@
                 toast.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
 
                 clearTimeout(toastTimeout);
-                toastTimeout = setTimeout(hideToast, 3200);
+                toastTimeout = setTimeout(hideToast, 2800);
             }
 
             function hideToast() {
@@ -1442,11 +1454,12 @@
                 return 'Rp ' + Number(num).toLocaleString('id-ID');
             }
 
-            function addToCart(product) {
+            function addToCart(product, options = {}) {
+                const qtyToAdd = Math.max(1, Number(options && options.qty) || 1);
                 const cart = getCart();
-                const existingIndex = cart.findIndex(item => item.id === product.id);
+                const existingIndex = cart.findIndex(item => String(item.id) === String(product.id));
                 if (existingIndex > -1) {
-                    cart[existingIndex].qty += 1;
+                    cart[existingIndex].qty += qtyToAdd;
                 } else {
                     cart.push({
                         id: product.id,
@@ -1454,7 +1467,7 @@
                         price: Number(product.price) || 0,
                         priceLabel: product.priceLabel || formatRupiah(product.price),
                         image: product.image || '',
-                        qty: 1
+                        qty: qtyToAdd
                     });
                 }
                 saveCart(cart);
@@ -1465,7 +1478,23 @@
                     setTimeout(() => cBtn.classList.remove('scale-125'), 300);
                 }
 
-                showToast(`${product.name} dimasukkan ke keranjang`, 'cart', openCart);
+                showToast(`Berhasil ditambahkan ke keranjang (${product.name})`, 'cart', openCart);
+
+                if (product && product.id && /^\d+$/.test(String(product.id))) {
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                    fetch("{{ route('cart.add') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify({
+                            product_id: Number(product.id),
+                            quantity: qtyToAdd
+                        })
+                    }).catch(() => {});
+                }
             }
 
             function updateCartQty(id, delta) {
@@ -1486,16 +1515,32 @@
                 saveCart(cart);
             }
 
+            function syncCartBadgeCount(totalQty) {
+                const cartBtnEl = document.getElementById('header-cart-btn');
+                let badge = document.getElementById('header-cart-badge');
+
+                if (totalQty > 0) {
+                    if (!badge && cartBtnEl) {
+                        badge = document.createElement('span');
+                        badge.id = 'header-cart-badge';
+                        badge.className = 'absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#f97316] text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow-xs';
+                        cartBtnEl.appendChild(badge);
+                    }
+                    if (badge) {
+                        badge.textContent = totalQty;
+                        badge.style.display = 'flex';
+                    }
+                } else if (badge && (!HAS_SESSION_CART || window.__meowCartMutated)) {
+                    badge.remove();
+                }
+            }
+
             function updateCartUI() {
                 const cart = getCart();
                 const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
                 const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
-                const badge = document.getElementById('header-cart-badge');
-                if (badge) {
-                    badge.textContent = totalQty;
-                    badge.style.display = totalQty > 0 ? 'flex' : 'none';
-                }
+                syncCartBadgeCount(totalQty);
 
                 const headerCount = document.getElementById('cart-header-count');
                 if (headerCount) {
@@ -1527,18 +1572,18 @@
                 if (totalEl) totalEl.textContent = formatRupiah(totalPrice);
 
                 if (checkoutBtn) {
-                    let msg = 'Halo MEOW Pet Shop Purwokerto, saya ingin memesan:\n\n';
+                    let msg = `Halo ${STORE_NAME} Purwokerto, saya ingin memesan:\n\n`;
                     cart.forEach((item, idx) => {
                         msg += `${idx + 1}. ${item.name} (${item.qty}x) = ${formatRupiah(item.price * item.qty)}\n`;
                     });
                     msg += `\n*Total:* ${formatRupiah(totalPrice)}\n\nMohon konfirmasi ketersediaan dan pengiriman ke alamat saya. Terima kasih!`;
-                    checkoutBtn.href = `https://wa.me/628112688848?text=${encodeURIComponent(msg)}`;
+                    checkoutBtn.href = `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
                 }
 
                 itemsContainer.innerHTML = cart.map(item => `
                     <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-stone-50 border border-stone-200/70 hover:border-orange-200 transition-all">
                         <div class="w-16 h-16 rounded-xl overflow-hidden bg-white border border-stone-200/80 shrink-0 flex items-center justify-center">
-                            ${item.image ? `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover">` : `<span class="text-2xl">📦</span>`}
+                            <img src="${item.image || PRODUCT_FALLBACK_IMAGE}" alt="${item.name}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${PRODUCT_FALLBACK_IMAGE}';" class="w-full h-full object-cover">
                         </div>
                         <div class="flex-1 min-w-0">
                             <h4 class="font-bold text-[#131b2e] text-xs sm:text-sm truncate" title="${item.name}">${item.name}</h4>
@@ -1647,7 +1692,7 @@
                                     <i data-lucide="shopping-bag" class="w-3 h-3"></i>
                                     <span>+ Keranjang</span>
                                 </button>
-                                <a href="https://wa.me/628112688848?text=${encodeURIComponent('Halo MEOW Pet Shop, saya tertarik dengan produk favorit ' + item.name)}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-semibold transition-colors">
+                                <a href="https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent('Halo MEOW Pet Shop, saya tertarik dengan produk favorit ' + item.name)}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-semibold transition-colors">
                                     <i data-lucide="message-circle" class="w-3 h-3"></i>
                                     <span>WA</span>
                                 </a>
@@ -1714,6 +1759,9 @@
                 if (cartBtn) {
                     e.preventDefault();
                     e.stopPropagation();
+                    if (cartBtn.disabled || cartBtn.hasAttribute('disabled') || cartBtn.getAttribute('aria-disabled') === 'true') {
+                        return;
+                    }
                     const product = {
                         id: cartBtn.dataset.id,
                         name: cartBtn.dataset.name,
@@ -1741,10 +1789,16 @@
                 }
             });
 
-            // Initialize UI from localStorage
+            // Initialize UI from localStorage & sync badge events
             updateCartUI();
             updateWishlistUI();
             syncWishlistButtons();
+            window.addEventListener('meow:cart-updated', updateCartUI);
+            window.addEventListener('storage', function (e) {
+                if (!e.key || e.key === MEOW_CART_KEY || e.key === 'meow_cart') {
+                    updateCartUI();
+                }
+            });
 
             // Header Auto-Hide on Scroll Down, Fade & Reveal on Scroll Up
             const mainHeader = document.getElementById('main-header');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -32,8 +33,37 @@ class BookingController extends Controller
 
         if ($serviceType = $request->input('service_type')) {
             $query->whereHas('servicePackage', function ($q) use ($serviceType) {
-                $q->where('service_type', $serviceType);
+                if ($serviceType === 'hotel') {
+                    $q->whereIn('service_type', ['boarding', 'hotel']);
+                } else {
+                    $q->where('service_type', $serviceType);
+                }
             });
+        }
+
+        $bookingDate = trim((string) $request->input('booking_date', ''));
+        $datePreset = trim((string) $request->input('date_preset', ''));
+
+        if ($bookingDate !== '') {
+            try {
+                $parsedDate = Carbon::createFromFormat('Y-m-d', $bookingDate);
+                if ($parsedDate && $parsedDate->format('Y-m-d') === $bookingDate) {
+                    $query->whereDate('booking_date', $parsedDate->toDateString());
+                }
+            } catch (\Throwable) {
+                // Abaikan format tanggal tidak valid agar tidak memicu error 500
+            }
+        } elseif ($datePreset !== '') {
+            if ($datePreset === 'today') {
+                $query->whereDate('booking_date', Carbon::today()->toDateString());
+            } elseif ($datePreset === 'tomorrow') {
+                $query->whereDate('booking_date', Carbon::tomorrow()->toDateString());
+            } elseif ($datePreset === 'this_week') {
+                $query->whereBetween('booking_date', [
+                    Carbon::now()->startOfWeek()->toDateString(),
+                    Carbon::now()->endOfWeek()->toDateString(),
+                ]);
+            }
         }
 
         $bookings = $query->paginate(10)->withQueryString();
@@ -41,14 +71,20 @@ class BookingController extends Controller
         $totalBookingsCount = Booking::count();
         $pendingCount = Booking::where('status', 'pending')->count();
         $confirmedCount = Booking::where('status', 'confirmed')->count();
+        $activeProcessCount = Booking::whereIn('status', ['confirmed', 'picked_up', 'in_progress', 'delivering'])->count();
         $completedCount = Booking::where('status', 'completed')->count();
+        $cancelledCount = Booking::where('status', 'cancelled')->count();
+        $todayScheduleCount = Booking::whereDate('booking_date', Carbon::today()->toDateString())->count();
 
         return view('pages.admin.bookings.index', compact(
             'bookings',
             'totalBookingsCount',
             'pendingCount',
             'confirmedCount',
-            'completedCount'
+            'activeProcessCount',
+            'completedCount',
+            'cancelledCount',
+            'todayScheduleCount'
         ));
     }
 
@@ -71,17 +107,7 @@ class BookingController extends Controller
 
         $booking->update($updateData);
 
-        $statusLabels = [
-            'pending' => 'Menunggu Konfirmasi',
-            'confirmed' => 'Dikonfirmasi',
-            'picked_up' => 'Anabul Dijemput',
-            'in_progress' => 'Sedang Dilayani',
-            'delivering' => 'Sedang Diantar Pulang',
-            'completed' => 'Selesai / Lunas',
-            'cancelled' => 'Dibatalkan',
-        ];
-
-        $label = $statusLabels[$status] ?? $status;
+        $label = Booking::STATUS_LABELS[$status] ?? $status;
 
         return redirect()->back()
             ->with('status', "Status reservasi #{$booking->booking_code} berhasil diubah menjadi: {$label}");

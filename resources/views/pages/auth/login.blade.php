@@ -450,7 +450,7 @@
                             </span>
                         </label>
 
-                        <a href="https://wa.me/628112688848?text=Halo%20Admin%20MEOW%20Pet%20Shop,%20saya%20butuh%20bantuan%20reset%20kata%20sandi%20akun" 
+                        <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20Admin%20MEOW%20Pet%20Shop,%20saya%20butuh%20bantuan%20reset%20kata%20sandi%20akun" 
                            target="_blank" 
                            class="text-xs font-semibold text-[#f97316] hover:text-[#ea580c] hover:underline transition-colors">
                             Lupa kata sandi?

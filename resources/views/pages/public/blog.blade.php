@@ -225,7 +225,7 @@
                 Tim dokter hewan dan groomer berpengalaman kami siap menjawab pertanyaan seputar dosis obat, rekomendasi pakan khusus alergi, serta perawatan pasca-sakit secara ramah dan profesional.
             </p>
             <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
-                <a href="https://wa.me/628112688848?text=Halo%20Dokter%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20ingin%20konsultasi%20kesehatan%20anabul" 
+                <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20Dokter%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20ingin%20konsultasi%20kesehatan%20anabul" 
                    target="_blank"
                    class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-sm sm:text-base shadow-lg shadow-orange-500/25 hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all">
                     <i data-lucide="message-circle" class="w-5 h-5"></i>
@@ -286,7 +286,7 @@
                             Pesan dari Tim Medis MEOW:
                         </h4>
                         <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
-                            Setiap anabul memiliki kondisi unik. Jika Anda mendapati gejala tidak biasa atau ingin jadwal vaksin/grooming yang tepat, kunjungi klinik kami di Jl. Jatiwinangun No. 27 Purwokerto Lor atau chat dokter via WhatsApp.
+                            Setiap anabul memiliki kondisi unik. Jika Anda mendapati gejala tidak biasa atau ingin jadwal vaksin/grooming yang tepat, kunjungi klinik kami di {{ config('store.address') }} atau chat dokter via WhatsApp.
                         </p>
                     </div>
                 </div>
@@ -343,7 +343,7 @@
         const contentContainer = document.getElementById('modal-content');
         contentContainer.innerHTML = article.paragraphs.map(p => `<p>${p}</p>`).join('');
 
-        const shareLink = `https://wa.me/628112688848?text=Halo%20Dokter%20MEOW%20Purwokerto,%20saya%20membaca%20artikel%20"${encodeURIComponent(article.title)}"%20dan%20ingin%20konsultasi`;
+        const shareLink = `https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20Dokter%20MEOW%20Purwokerto,%20saya%20membaca%20artikel%20"${encodeURIComponent(article.title)}"%20dan%20ingin%20konsultasi`;
         document.getElementById('modal-wa-share').setAttribute('href', shareLink);
 
         const modal = document.getElementById('article-modal');

@@ -134,7 +134,7 @@
                     </div>
                     <div class="pt-2.5 flex items-center justify-between text-[#6A6C70]">
                         <span>Terdaftar Sejak</span>
-                        <span class="font-semibold text-[#2D2E31]">{{ $user->created_at ? $user->created_at->format('d M Y') : '-' }}</span>
+                        <span class="font-semibold text-[#2D2E31]">{{ $user->created_at ? $user->created_at->timezone(config('app.timezone', 'Asia/Jakarta'))->locale('id')->translatedFormat('d M Y') : '-' }}</span>
                     </div>
                     <div class="pt-2.5 flex items-center justify-between text-[#6A6C70]">
                         <span>Pembaruan Terakhir</span>
@@ -224,7 +224,7 @@
                                    id="phone" 
                                    name="phone" 
                                    value="{{ old('phone', $user->phone) }}" 
-                                   placeholder="0811-2688-848"
+                                   placeholder="{{ config('store.phone_display') }}"
                                    class="w-full px-4 py-3 rounded-2xl border border-[#E2E0D8] bg-[#F7F6F2] text-xs sm:text-sm font-medium text-[#2D2E31] focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
                         </div>
                     </div>

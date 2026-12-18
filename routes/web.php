@@ -13,6 +13,7 @@ use App\Http\Controllers\BookingPaymentController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\OrderCheckoutController;
 use App\Http\Controllers\OrderPaymentController;
+use App\Http\Controllers\ShopController;
 use App\Models\Booking;
 use App\Models\Category;
 use App\Models\Order;
@@ -20,6 +21,7 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Models\ServicePackage;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -54,51 +56,146 @@ Route::get('/about', function () {
     return view('pages.public.about');
 })->name('about');
 
-Route::get('/catalog', function (Request $request) {
-    $categories = Category::withCount('products')->get();
+Route::get('/catalog', [ShopController::class, 'index'])->name('catalog');
+Route::get('/shop', [ShopController::class, 'index'])->name('shop');
+Route::get('/catalog/{product:slug}', [ShopController::class, 'show'])->name('catalog.show');
+Route::get('/shop/{product:slug}', [ShopController::class, 'show'])->name('shop.show');
+Route::post('/cart/add', [ShopController::class, 'addToCart'])->name('cart.add');
 
-    $query = Product::with('category')->where('is_active', true);
+$getClinicalVetServices = static fn (): array => [
+    [
+        'id' => 'vet-konsultasi',
+        'name' => 'Konsultasi & Pemeriksaan Umum',
+        'description' => 'Pemeriksaan fisik lengkap oleh dokter hewan, pengecekan suhu, auskultasi, dan konsultasi gejala kesehatan anabul.',
+        'price' => 50000,
+    ],
+    [
+        'id' => 'vet-vaksinasi',
+        'name' => 'Vaksinasi Lengkap',
+        'description' => 'Program vaksinasi berkala kucing (F3/F4) atau anjing lengkap dengan pemeriksaan kesehatan pra-vaksin & buku vaksin.',
+        'price' => 125000,
+    ],
+    [
+        'id' => 'vet-sterilisasi',
+        'name' => 'Sterilisasi / Tindakan Medis',
+        'description' => 'Layanan sterilisasi jantan/betina, penanganan luka, jahit luka, dan tindakan bedah minor oleh tim dokter hewan.',
+        'price' => 350000,
+    ],
+    [
+        'id' => 'vet-lab',
+        'name' => 'Cek Darah & Lab',
+        'description' => 'Pemeriksaan hematologi darah, tes kit virus cepat (Panleukopenia/Parvo/FIV), serta cek mikroskopik jamur & parasit.',
+        'price' => 150000,
+    ],
+];
 
-    if ($request->filled('category')) {
-        $query->whereHas('category', function ($q) use ($request) {
-            $q->where('slug', $request->input('category'));
-        });
-    }
-
-    if ($request->filled('q')) {
-        $search = $request->input('q');
-        $query->where(function ($q) use ($search) {
-            $q->where('name', 'like', "%{$search}%")
-                ->orWhere('description', 'like', "%{$search}%");
-        });
-    }
-
-    $products = $query->orderBy('is_featured', 'desc')->orderBy('name')->get();
-
-    return view('pages.public.catalog', compact('categories', 'products'));
-})->name('catalog');
-
-Route::get('/booking', function () {
+Route::get('/booking', function () use ($getClinicalVetServices) {
     $servicePackages = ServicePackage::where('is_active', true)->get();
 
-    return view('pages.public.booking', compact('servicePackages'));
+    $clinicalVetServices = collect($getClinicalVetServices())->map(function (array $svc): array {
+        $svc['formatted_price'] = 'Rp '.number_format($svc['price'], 0, ',', '.');
+
+        return $svc;
+    })->all();
+
+    $operationalSlots = [
+        ['value' => 'Pagi 09:00 WIB', 'time' => '09:00 WIB', 'session' => 'pagi'],
+        ['value' => 'Pagi 11:00 WIB', 'time' => '11:00 WIB', 'session' => 'pagi'],
+        ['value' => 'Siang 13:30 WIB', 'time' => '13:30 WIB', 'session' => 'siang'],
+        ['value' => 'Sore 15:30 WIB', 'time' => '15:30 WIB', 'session' => 'sore'],
+        ['value' => 'Sore 17:00 WIB', 'time' => '17:00 WIB', 'session' => 'sore'],
+        ['value' => 'Malam 18:30 WIB', 'time' => '18:30 WIB', 'session' => 'sore'],
+    ];
+
+    $upcomingBookings = Booking::query()
+        ->where('status', '!=', 'cancelled')
+        ->whereDate('booking_date', '>=', now()->toDateString())
+        ->get(['booking_date', 'session_time', 'special_notes']);
+
+    $bookedSlotsByDate = [];
+    foreach ($upcomingBookings->groupBy(fn (Booking $booking): string => $booking->booking_date->toDateString()) as $dateKey => $dayBookings) {
+        $fullSlots = [];
+        foreach ($operationalSlots as $slot) {
+            $exactMatches = $dayBookings->filter(function (Booking $booking) use ($slot): bool {
+                $notes = (string) ($booking->special_notes ?? '');
+
+                return str_contains($notes, $slot['value']) || str_contains($notes, $slot['time']);
+            })->count();
+
+            if ($exactMatches >= 1) {
+                $fullSlots[] = $slot['value'];
+            }
+        }
+
+        if ($fullSlots !== []) {
+            $bookedSlotsByDate[$dateKey] = array_values(array_unique($fullSlots));
+        }
+    }
+
+    $bookedSlots = $bookedSlotsByDate[now()->toDateString()] ?? [];
+
+    return view('pages.public.booking', compact(
+        'servicePackages',
+        'clinicalVetServices',
+        'operationalSlots',
+        'bookedSlots',
+        'bookedSlotsByDate'
+    ));
 })->name('booking');
 
-Route::post('/booking', function (Request $request) {
+Route::post('/booking', function (Request $request) use ($getClinicalVetServices) {
     $serviceType = $request->input('service_type', 'grooming');
-    $packageId = $request->input('service_package_id');
+    $isStayService = in_array($serviceType, ['hotel', 'combo'], true);
+    $isPickup = $request->boolean('pickup_service') || in_array($request->input('service_method'), ['pickup_delivery', 'pickup'], true);
 
-    if (! $packageId) {
+    if (! $request->filled('check_out_date') && $request->filled('checkout_date')) {
+        $request->merge(['check_out_date' => $request->input('checkout_date')]);
+    }
+
+    $request->validate([
+        'terms_accepted' => 'accepted',
+        'booking_date' => 'nullable|date',
+        'check_out_date' => $isStayService ? 'nullable|date|after:booking_date' : 'nullable|date',
+        'pickup_address' => $isPickup ? 'required|string|max:1000' : 'nullable|string|max:1000',
+        'pickup_maps_link' => 'nullable|url|max:500',
+    ], [
+        'terms_accepted.accepted' => 'Anda wajib menyetujui Ketentuan Reservasi MEOW Purwokerto sebelum menyelesaikan reservasi.',
+        'terms_accepted.required' => 'Anda wajib menyetujui Ketentuan Reservasi MEOW Purwokerto sebelum menyelesaikan reservasi.',
+        'check_out_date.date' => 'Format tanggal check-out tidak valid.',
+        'check_out_date.after' => 'Tanggal check-out harus minimal 1 hari setelah tanggal check-in.',
+        'pickup_address.required' => 'Alamat lengkap penjemputan wajib diisi jika memilih layanan antar-jemput.',
+        'pickup_maps_link.url' => 'Format tautan Google Maps penjemputan tidak valid.',
+    ]);
+
+    $clinicalVetMap = collect($getClinicalVetServices())->keyBy('id');
+
+    $packageId = $request->input('service_package_id');
+    $selectedVetOption = null;
+
+    if ($serviceType === 'vet') {
+        $vetKey = (string) ($request->input('selected_vet_package') ?? $packageId ?? '');
+        if ($vetKey !== '' && $clinicalVetMap->has($vetKey)) {
+            $selectedVetOption = $clinicalVetMap->get($vetKey);
+            $packageId = ServicePackage::where('is_active', true)->value('id') ?? ServicePackage::first()?->id;
+        }
+    }
+
+    if (! $packageId || ! is_numeric($packageId)) {
         $selectedPackageRaw = match ($serviceType) {
             'vet' => $request->input('selected_vet_package'),
-            'hotel' => $request->input('selected_hotel_package'),
-            default => $request->input('selected_grooming_package'),
+            'hotel' => $request->input('selected_hotel_package') ?? $request->input('hotel_package_id'),
+            default => $request->input('selected_grooming_package') ?? $request->input('grooming_package_id'),
         };
 
         if (is_numeric($selectedPackageRaw)) {
             $packageId = (int) $selectedPackageRaw;
         } else {
-            $packageId = ServicePackage::where('service_type', $serviceType === 'combo' ? 'grooming' : $serviceType)
+            $lookupType = match ($serviceType) {
+                'hotel' => 'boarding',
+                'combo', 'vet' => 'grooming',
+                default => $serviceType,
+            };
+            $packageId = ServicePackage::where('service_type', $lookupType)
                 ->where('is_active', true)
                 ->value('id') ?? ServicePackage::first()?->id;
         }
@@ -114,21 +211,96 @@ Route::post('/booking', function (Request $request) {
 
     $slotRaw = strtolower((string) $request->input('booking_slot', $request->input('session_time', 'pagi')));
     $sessionTime = 'pagi';
-    if (str_contains($slotRaw, 'siang')) {
+    if (str_contains($slotRaw, 'siang') || str_contains($slotRaw, '13:') || str_contains($slotRaw, '14:')) {
         $sessionTime = 'siang';
-    } elseif (str_contains($slotRaw, 'sore') || str_contains($slotRaw, 'malam')) {
+    } elseif (str_contains($slotRaw, 'sore') || str_contains($slotRaw, 'malam') || str_contains($slotRaw, '15:') || str_contains($slotRaw, '16:') || str_contains($slotRaw, '17:') || str_contains($slotRaw, '18:')) {
         $sessionTime = 'sore';
     }
 
-    $isPickup = $request->boolean('pickup_service') || $request->input('service_method') === 'pickup_delivery';
     $serviceMethod = $isPickup ? 'pickup_delivery' : 'walk_in';
 
     $customerName = $request->input('customer_name') ?? $request->input('owner_name') ?? 'Pelanggan Meow';
     $customerPhone = $request->input('customer_phone') ?? $request->input('owner_phone') ?? '081234567890';
     $petName = $request->input('pet_name') ?? 'Anabul';
     $bookingDate = $request->input('booking_date', now()->addDay()->toDateString());
-    $pickupAddress = $request->input('pickup_address');
-    $specialNotes = $request->input('special_notes') ?? $request->input('notes');
+
+    $checkOutDate = null;
+    $durationNights = null;
+    if ($isStayService) {
+        $rawCheckOut = $request->input('check_out_date');
+        if ($rawCheckOut) {
+            $checkOutDate = Carbon::parse($rawCheckOut)->toDateString();
+            $diffNights = (int) Carbon::parse($bookingDate)->diffInDays(Carbon::parse($checkOutDate), false);
+            $durationNights = max(1, $diffNights);
+        } else {
+            $durationNights = max(1, (int) ($request->input('duration_nights') ?? $request->input('duration_days') ?? 1));
+            $checkOutDate = Carbon::parse($bookingDate)->addDays($durationNights)->toDateString();
+        }
+    }
+
+    $pickupAddress = trim((string) $request->input('pickup_address', ''));
+    $pickupLandmark = trim((string) $request->input('pickup_landmark', ''));
+    $pickupMapsLink = $isPickup ? trim((string) $request->input('pickup_maps_link', '')) : '';
+    if ($isPickup && $pickupLandmark !== '') {
+        $pickupAddress = $pickupAddress !== ''
+            ? $pickupAddress.' (Patokan: '.$pickupLandmark.')'
+            : 'Patokan: '.$pickupLandmark;
+    }
+    $pickupAddress = $pickupAddress !== '' ? $pickupAddress : null;
+    $pickupMapsLink = $pickupMapsLink !== '' ? $pickupMapsLink : null;
+
+    $package = ServicePackage::find($packageId) ?? ServicePackage::firstOrFail();
+    $deliveryFee = ($serviceMethod === 'pickup_delivery') ? 15000 : 0;
+    $durationDays = $durationNights ?? max(1, (int) ($request->input('duration_days', 1)));
+
+    $comboSummaryNote = null;
+    if ($serviceType === 'combo') {
+        $groomingPkg = ServicePackage::find($request->input('grooming_package_id') ?? $request->input('selected_grooming_package'))
+            ?? ServicePackage::where('service_type', 'grooming')->where('is_active', true)->first();
+        $hotelPkg = ServicePackage::find($request->input('hotel_package_id') ?? $request->input('selected_hotel_package'))
+            ?? ServicePackage::where('service_type', 'boarding')->where('is_active', true)->first();
+
+        if ($hotelPkg) {
+            $package = $hotelPkg;
+        }
+
+        $groomingPrice = $groomingPkg?->price ?? 0;
+        $hotelPricePerNight = $hotelPkg?->price ?? 0;
+        $baseServicePrice = $groomingPrice + ($hotelPricePerNight * $durationDays);
+        $comboSummaryNote = 'Paket Kombo: '.($groomingPkg?->name ?? 'Grooming').' + '.($hotelPkg?->name ?? 'Boarding')." ({$durationDays} malam)";
+    } elseif ($serviceType === 'vet' && $selectedVetOption !== null) {
+        $baseServicePrice = (int) $selectedVetOption['price'];
+    } elseif ($serviceType === 'vet' && is_string($request->input('vet_service_name')) && $request->input('vet_service_name') !== '') {
+        $matchedByName = $clinicalVetMap->firstWhere('name', $request->input('vet_service_name'));
+        if ($matchedByName !== null) {
+            $selectedVetOption = $matchedByName;
+            $baseServicePrice = (int) $matchedByName['price'];
+        } else {
+            $baseServicePrice = $package->price * $durationDays;
+        }
+    } else {
+        $baseServicePrice = $package->price * $durationDays;
+    }
+
+    $rawNotes = trim((string) ($request->input('special_notes') ?? $request->input('notes') ?? ''));
+    $noteParts = [];
+    if ($selectedVetOption !== null) {
+        $noteParts[] = 'Layanan Klinik: '.$selectedVetOption['name'];
+    }
+    if ($comboSummaryNote !== null) {
+        $noteParts[] = $comboSummaryNote;
+    }
+    $petBreed = trim((string) $request->input('pet_breed', ''));
+    if ($petBreed !== '') {
+        $noteParts[] = 'Ras: '.$petBreed;
+    }
+    if ($request->filled('booking_slot')) {
+        $noteParts[] = 'Slot Jam: '.trim((string) $request->input('booking_slot'));
+    }
+    if ($rawNotes !== '') {
+        $noteParts[] = $rawNotes;
+    }
+    $specialNotes = $noteParts !== [] ? implode(' | ', $noteParts) : null;
 
     $petAge = $request->input('pet_age');
     $petWeight = $request->filled('pet_weight')
@@ -138,10 +310,7 @@ Route::post('/booking', function (Request $request) {
         $petWeight = (float) $matches[1];
     }
 
-    $package = ServicePackage::find($packageId) ?? ServicePackage::firstOrFail();
-    $deliveryFee = ($serviceMethod === 'pickup_delivery') ? 15000 : 0;
-    $durationDays = max(1, (int) ($request->input('duration_days', 1)));
-    $totalPrice = ($package->price * $durationDays) + $deliveryFee;
+    $totalPrice = $baseServicePrice + $deliveryFee;
 
     $paymentMethod = $request->input('payment_method', 'pay_on_site');
     if (! in_array($paymentMethod, ['pay_on_site', 'qris', 'transfer', 'bank_transfer'])) {
@@ -164,10 +333,13 @@ Route::post('/booking', function (Request $request) {
         'pet_weight' => $petWeight,
         'special_notes' => $specialNotes,
         'booking_date' => $bookingDate,
+        'check_out_date' => $checkOutDate,
         'session_time' => $sessionTime,
         'duration_days' => $durationDays,
+        'duration_nights' => $durationNights,
         'service_method' => $serviceMethod,
         'pickup_address' => $pickupAddress,
+        'pickup_maps_link' => $pickupMapsLink,
         'delivery_fee' => $deliveryFee,
         'total_price' => $totalPrice,
         'payment_method' => $paymentMethod,
@@ -308,7 +480,9 @@ Route::middleware('auth')->group(function () {
         return redirect()->route('account.orders', ['tab' => 'profile']);
     })->name('account.index');
     Route::put('/account/profile', [CustomerPortalController::class, 'updateProfile'])->name('account.profile.update');
+    Route::put('/account/password', [CustomerPortalController::class, 'updatePassword'])->name('account.password.update');
     Route::get('/account/orders', [CustomerPortalController::class, 'index'])->name('account.orders');
+    Route::patch('/account/orders/{order:order_code}/confirm-received', [CustomerPortalController::class, 'confirmOrderReceived'])->name('account.orders.confirm-received');
     Route::get('/orders', function () {
         return redirect()->route('account.orders', ['tab' => 'orders']);
     })->name('orders.index');
@@ -318,31 +492,282 @@ Route::middleware('auth')->group(function () {
 // Admin Panel Routes (Protected by AdminMiddleware)
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/', function () {
-        $totalRevenue = Order::where('status', 'completed')->sum('total_amount')
-            + Booking::where('status', 'completed')->sum('total_price');
+        $appTz = config('app.timezone', 'Asia/Jakarta');
+        $today = Carbon::now($appTz)->startOfDay();
+        $todayDate = $today->toDateString();
 
-        $todayBookingsCount = Booking::whereDate('booking_date', today())->count();
+        // Total Pendapatan: seluruh transaksi produk & layanan yang sudah berstatus Lunas (tidak dibatalkan)
+        $paidOrdersTotalRevenue = (int) Order::where('status', '!=', 'cancelled')
+            ->where(function ($query): void {
+                $query->where('payment_status', 'paid')
+                    ->orWhere(function ($q): void {
+                        $q->where('status', 'completed')
+                            ->where('payment_status', '!=', 'rejected');
+                    });
+            })
+            ->selectRaw('COALESCE(SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END), 0) as total')
+            ->value('total');
+
+        $paidBookingsTotalRevenue = (int) Booking::where('status', '!=', 'cancelled')
+            ->where(function ($query): void {
+                $query->where('payment_status', 'paid')
+                    ->orWhere(function ($q): void {
+                        $q->where('status', 'completed')
+                            ->where('payment_status', '!=', 'rejected');
+                    });
+            })
+            ->selectRaw('COALESCE(SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_price END), 0) as total')
+            ->value('total');
+
+        $totalRevenue = $paidOrdersTotalRevenue + $paidBookingsTotalRevenue;
+
+        $todayBookingsCount = Booking::whereDate('booking_date', $todayDate)
+            ->where('status', '!=', 'cancelled')
+            ->count();
         $pendingBookingsCount = Booking::where('status', 'pending')->count();
         $confirmedBookingsCount = Booking::where('status', 'confirmed')->count();
+
+        // Dokter Hewan Jaga: pasien dokter hewan yang jadwalnya jatuh hari ini dan tidak dibatalkan
+        $todayVetBookingsCount = Booking::whereDate('booking_date', $todayDate)
+            ->where('status', '!=', 'cancelled')
+            ->where(function ($query): void {
+                $query->whereHas('servicePackage', function ($q): void {
+                    $q->where('service_type', 'vet');
+                })->orWhere('special_notes', 'like', '%Layanan Klinik:%');
+            })
+            ->count();
+
+        // Okupansi Hotel Ber-AC dinamis dari reservasi boarding/hotel/kombo aktif pada hari ini
+        $configuredRooms = config('store.hotel_rooms', []);
+        $activeStayBookings = Booking::with('servicePackage:id,name,service_type')
+            ->whereIn('status', ['confirmed', 'picked_up', 'in_progress', 'delivering'])
+            ->whereDate('booking_date', '<=', $todayDate)
+            ->where(function ($query): void {
+                $query->whereHas('servicePackage', function ($q): void {
+                    $q->whereIn('service_type', ['boarding', 'hotel', 'combo']);
+                })->orWhereNotNull('check_out_date')
+                    ->orWhere('special_notes', 'like', '%Paket Kombo:%');
+            })
+            ->orderBy('booking_date')
+            ->get()
+            ->filter(function (Booking $booking) use ($today): bool {
+                $checkIn = Carbon::parse($booking->booking_date)->startOfDay();
+                if ($booking->check_out_date) {
+                    $checkOut = Carbon::parse($booking->check_out_date)->startOfDay();
+                } else {
+                    $nights = max(1, (int) ($booking->duration_nights ?? $booking->duration_days ?? 1));
+                    $checkOut = $checkIn->copy()->addDays($nights);
+                }
+
+                return $today->greaterThanOrEqualTo($checkIn) && $today->lessThanOrEqualTo($checkOut);
+            })
+            ->values();
+
+        $vipOccupants = $activeStayBookings->filter(function (Booking $booking): bool {
+            return str_contains(strtolower((string) ($booking->servicePackage?->name ?? '')), 'vip');
+        })->values();
+        $standardOccupants = $activeStayBookings->reject(function (Booking $booking): bool {
+            return str_contains(strtolower((string) ($booking->servicePackage?->name ?? '')), 'vip');
+        })->values();
+
+        $hotelRooms = collect($configuredRooms)->map(function (array $room): array {
+            return [
+                'code' => $room['code'],
+                'tier' => $room['tier'] ?? 'standard',
+                'label' => $room['label'] ?? $room['code'],
+                'occupied' => false,
+                'pet_name' => null,
+            ];
+        })->all();
+
+        $assignBookingToRoom = function (Booking $booking, string $preferredTier) use (&$hotelRooms): void {
+            foreach ($hotelRooms as $idx => $room) {
+                if (! $room['occupied'] && $room['tier'] === $preferredTier) {
+                    $hotelRooms[$idx]['occupied'] = true;
+                    $hotelRooms[$idx]['pet_name'] = $booking->pet_name ?: 'Anabul';
+
+                    return;
+                }
+            }
+            foreach ($hotelRooms as $idx => $room) {
+                if (! $room['occupied']) {
+                    $hotelRooms[$idx]['occupied'] = true;
+                    $hotelRooms[$idx]['pet_name'] = $booking->pet_name ?: 'Anabul';
+
+                    return;
+                }
+            }
+        };
+
+        foreach ($vipOccupants as $booking) {
+            $assignBookingToRoom($booking, 'vip');
+        }
+        foreach ($standardOccupants as $booking) {
+            $assignBookingToRoom($booking, 'standard');
+        }
+
+        $hotelTotalRooms = count($hotelRooms);
+        $hotelOccupiedCount = collect($hotelRooms)->where('occupied', true)->count();
+        $hotelVacantCount = max(0, $hotelTotalRooms - $hotelOccupiedCount);
+        $hotelOccupancyPercent = $hotelTotalRooms > 0
+            ? (int) round(($hotelOccupiedCount / $hotelTotalRooms) * 100)
+            : 0;
 
         $totalOrdersCount = Order::count();
         $pendingOrdersCount = Order::whereIn('status', ['pending', 'processing'])->count();
 
-        $lowStockProducts = Product::where('stock', '<', 5)->where('is_active', true)->get();
+        $lowStockProducts = Product::with('category')
+            ->where('stock', '<', 5)
+            ->where('is_active', true)
+            ->get();
 
         $totalProductsCount = Product::count();
         $totalCustomersCount = User::where('role', 'pelanggan')->count();
+
+        // Grafik Pendapatan Lunas 7 Hari Terakhir (Produk + Layanan)
+        $chartStart = Carbon::now($appTz)->subDays(6)->startOfDay();
+        $chartEnd = Carbon::now($appTz)->endOfDay();
+
+        $paidOrdersLast7Days = Order::select('id', 'total_amount', 'final_amount', 'created_at')
+            ->where('status', '!=', 'cancelled')
+            ->where(function ($query): void {
+                $query->where('payment_status', 'paid')
+                    ->orWhere(function ($q): void {
+                        $q->where('status', 'completed')
+                            ->where('payment_status', '!=', 'rejected');
+                    });
+            })
+            ->whereBetween('created_at', [$chartStart, $chartEnd])
+            ->get()
+            ->groupBy(fn (Order $order): string => $order->created_at->timezone($appTz)->toDateString())
+            ->map(fn ($items): int => (int) $items->sum(fn (Order $o): int => $o->final_amount > 0 ? $o->final_amount : $o->total_amount));
+
+        $paidBookingsLast7Days = Booking::select('id', 'total_price', 'final_amount', 'created_at')
+            ->where('status', '!=', 'cancelled')
+            ->where(function ($query): void {
+                $query->where('payment_status', 'paid')
+                    ->orWhere(function ($q): void {
+                        $q->where('status', 'completed')
+                            ->where('payment_status', '!=', 'rejected');
+                    });
+            })
+            ->whereBetween('created_at', [$chartStart, $chartEnd])
+            ->get()
+            ->groupBy(fn (Booking $booking): string => $booking->created_at->timezone($appTz)->toDateString())
+            ->map(fn ($items): int => (int) $items->sum(fn (Booking $b): int => $b->final_amount > 0 ? $b->final_amount : $b->total_price));
+
+        $revenueChartDays = collect(range(6, 0))->map(function (int $daysAgo) use ($appTz, $paidOrdersLast7Days, $paidBookingsLast7Days): array {
+            $day = Carbon::now($appTz)->subDays($daysAgo);
+            $dateKey = $day->toDateString();
+            $ordersRevenue = (int) ($paidOrdersLast7Days[$dateKey] ?? 0);
+            $bookingsRevenue = (int) ($paidBookingsLast7Days[$dateKey] ?? 0);
+
+            return [
+                'date' => $dateKey,
+                'day_short' => $day->locale('id')->translatedFormat('D'),
+                'date_short' => $day->locale('id')->translatedFormat('d M'),
+                'full_date' => $day->locale('id')->translatedFormat('l, d F Y'),
+                'orders_revenue' => $ordersRevenue,
+                'bookings_revenue' => $bookingsRevenue,
+                'total' => $ordersRevenue + $bookingsRevenue,
+                'is_today' => $daysAgo === 0,
+            ];
+        });
+
+        $revenueSevenDayTotal = (int) $revenueChartDays->sum('total');
+        $maxDailyRevenue = (int) max(1, (int) $revenueChartDays->max('total'));
+        $revenueChartDays = $revenueChartDays->map(function (array $day) use ($maxDailyRevenue): array {
+            $day['height_percent'] = $day['total'] > 0
+                ? max(10, (int) round(($day['total'] / $maxDailyRevenue) * 100))
+                : 0;
+
+            return $day;
+        })->values();
+
+        // Daftar 5 Aktivitas Terbaru (Gabungan Order Produk & Booking Layanan)
+        $latestOrders = Order::select('id', 'order_code', 'customer_name', 'status', 'payment_status', 'total_amount', 'final_amount', 'created_at')
+            ->latest()
+            ->take(5)
+            ->get()
+            ->map(function (Order $order) use ($appTz): array {
+                $statusMeta = match ($order->status) {
+                    'completed' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+                    'processing' => ['label' => 'Sedang Diproses', 'class' => 'bg-blue-50 text-blue-700 border-blue-200'],
+                    'shipping' => ['label' => 'Dalam Pengiriman', 'class' => 'bg-indigo-50 text-indigo-700 border-indigo-200'],
+                    'cancelled' => ['label' => 'Dibatalkan', 'class' => 'bg-rose-50 text-rose-700 border-rose-200'],
+                    default => ['label' => 'Menunggu Konfirmasi', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
+                };
+
+                return [
+                    'type' => 'order',
+                    'type_label' => 'Produk',
+                    'code' => '#'.$order->order_code,
+                    'customer_name' => $order->customer_name,
+                    'subtitle' => 'Pesanan Produk • Rp '.number_format($order->final_amount ?: $order->total_amount, 0, ',', '.'),
+                    'status_label' => $statusMeta['label'],
+                    'status_class' => $statusMeta['class'],
+                    'created_at' => $order->created_at,
+                    'time_label' => $order->created_at->timezone($appTz)->locale('id')->translatedFormat('d M Y, H:i').' WIB',
+                    'detail_url' => route('admin.orders.index', ['search' => $order->order_code]),
+                ];
+            });
+
+        $latestBookings = Booking::with('servicePackage:id,name')
+            ->select('id', 'booking_code', 'service_package_id', 'customer_name', 'pet_name', 'status', 'payment_status', 'total_price', 'final_amount', 'created_at')
+            ->latest()
+            ->take(5)
+            ->get()
+            ->map(function (Booking $booking) use ($appTz): array {
+                $statusClass = match ($booking->status) {
+                    'completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    'confirmed' => 'bg-sky-50 text-sky-700 border-sky-200',
+                    'picked_up' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                    'in_progress' => 'bg-purple-50 text-purple-700 border-purple-200',
+                    'delivering' => 'bg-blue-50 text-blue-700 border-blue-200',
+                    'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
+                    default => 'bg-amber-50 text-amber-700 border-amber-200',
+                };
+
+                return [
+                    'type' => 'booking',
+                    'type_label' => 'Layanan',
+                    'code' => '#'.$booking->booking_code,
+                    'customer_name' => $booking->customer_name,
+                    'subtitle' => ($booking->pet_name ?: 'Anabul').' • '.($booking->servicePackage?->name ?? 'Layanan MEOW'),
+                    'status_label' => $booking->status_label,
+                    'status_class' => $statusClass,
+                    'created_at' => $booking->created_at,
+                    'time_label' => $booking->created_at->timezone($appTz)->locale('id')->translatedFormat('d M Y, H:i').' WIB',
+                    'detail_url' => route('admin.bookings.index', ['search' => $booking->booking_code]),
+                ];
+            });
+
+        $recentActivities = $latestOrders
+            ->concat($latestBookings)
+            ->sortByDesc(fn (array $item): int => $item['created_at']?->getTimestamp() ?? 0)
+            ->take(5)
+            ->values();
 
         return view('pages.admin.dashboard', compact(
             'totalRevenue',
             'todayBookingsCount',
             'pendingBookingsCount',
             'confirmedBookingsCount',
+            'todayVetBookingsCount',
+            'hotelRooms',
+            'hotelTotalRooms',
+            'hotelOccupiedCount',
+            'hotelVacantCount',
+            'hotelOccupancyPercent',
             'totalOrdersCount',
             'pendingOrdersCount',
             'lowStockProducts',
             'totalProductsCount',
-            'totalCustomersCount'
+            'totalCustomersCount',
+            'revenueChartDays',
+            'revenueSevenDayTotal',
+            'maxDailyRevenue',
+            'recentActivities'
         ));
     })->name('dashboard');
 

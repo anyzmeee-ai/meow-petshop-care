@@ -132,6 +132,7 @@ class AdminCustomerOrderBookingSyncTest extends TestCase
             'service_method' => 'pickup',
             'pickup_address' => 'Jl. Melati No. 8 Purwokerto',
             'special_notes' => 'Takut air hangat',
+            'terms_accepted' => true,
         ];
 
         $bookingResponse = $this->actingAs($customer)->post(route('booking.post'), $bookingPayload);

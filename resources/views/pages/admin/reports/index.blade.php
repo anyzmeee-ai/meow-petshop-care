@@ -13,15 +13,15 @@
             <div class="flex items-center gap-4">
                 <img src="{{ asset('images/logo-horizontal.png') }}" alt="MEOW Pet Shop" class="h-12 w-auto">
                 <div>
-                    <h1 class="text-xl font-black text-black">MEOW PET SHOP N CARE PURWOKERTO</h1>
-                    <p class="text-xs text-stone-600">Jl. Jatiwinangun No. 27, Purwokerto Lor, Kec. Purwokerto Tim., Kabupaten Banyumas, Jawa Tengah 53114</p>
-                    <p class="text-xs text-stone-600">WhatsApp: 0811-2688-848 | Email: info@meowpetshop.com</p>
+                    <h1 class="text-xl font-black text-black">{{ strtoupper(config('store.name')) }} PURWOKERTO</h1>
+                    <p class="text-xs text-stone-600">{{ config('store.address_full') }}</p>
+                    <p class="text-xs text-stone-600">WhatsApp: {{ config('store.phone_display') }} | Email: {{ config('store.email') }}</p>
                 </div>
             </div>
             <div class="text-right">
                 <p class="text-xs font-bold uppercase text-stone-600">Laporan Keuangan & Omzet</p>
                 <p class="text-sm font-black text-black">{{ $periodLabel }}</p>
-                <p class="text-[10px] text-stone-500">Dicetak: {{ now()->translatedFormat('d F Y, H:i') }} WIB</p>
+                <p class="text-[10px] text-stone-500">Dicetak: {{ now()->timezone(config('app.timezone', 'Asia/Jakarta'))->locale('id')->translatedFormat('d F Y, H:i') }} WIB</p>
             </div>
         </div>
     </div>
@@ -353,8 +353,8 @@
                         
                         <!-- Col 1: Date -->
                         <td class="px-5 py-4 whitespace-nowrap text-stone-500 text-[11px]">
-                            <span>{{ $tx['date']->format('d M Y') }}</span>
-                            <span class="block text-[10px] text-stone-400">{{ $tx['date']->format('H:i') }} WIB</span>
+                            <span>{{ $tx['date']->timezone(config('app.timezone', 'Asia/Jakarta'))->locale('id')->translatedFormat('d M Y') }}</span>
+                            <span class="block text-[10px] text-stone-400">{{ $tx['date']->timezone(config('app.timezone', 'Asia/Jakarta'))->translatedFormat('H:i') }} WIB</span>
                         </td>
 
                         <!-- Col 2: Code -->

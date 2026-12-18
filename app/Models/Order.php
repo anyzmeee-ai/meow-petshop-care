@@ -18,6 +18,7 @@ class Order extends Model
         'customer_phone',
         'delivery_method',
         'shipping_address',
+        'shipping_maps_link',
         'shipping_notes',
         'shipping_cost',
         'total_amount',
@@ -114,5 +115,26 @@ class Order extends Model
             'cancelled' => 'Dibatalkan',
             default => ucfirst((string) $this->status),
         };
+    }
+
+    public function getCostBreakdownNoteAttribute(): string
+    {
+        $shippingText = $this->shipping_cost > 0
+            ? 'ongkir Rp '.number_format($this->shipping_cost, 0, ',', '.')
+            : ($this->delivery_method === 'pickup' ? 'Gratis Ongkir (Ambil di Toko)' : 'Gratis Ongkir');
+
+        if ($this->shipping_cost > 0 && $this->unique_code > 0) {
+            return 'Termasuk '.$shippingText.' & kode unik Rp '.number_format($this->unique_code, 0, ',', '.');
+        }
+
+        if ($this->shipping_cost > 0) {
+            return 'Termasuk '.$shippingText;
+        }
+
+        if ($this->unique_code > 0) {
+            return $shippingText.' & kode unik Rp '.number_format($this->unique_code, 0, ',', '.');
+        }
+
+        return $shippingText;
     }
 }

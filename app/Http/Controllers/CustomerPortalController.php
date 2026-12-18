@@ -7,39 +7,99 @@ use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class CustomerPortalController extends Controller
 {
     /**
-     * Display the customer portal with orders and booking schedule tabs.
+     * Display the customer portal with orders, bookings, profile, and security tabs.
      */
     public function index(Request $request): View
     {
         $user = Auth::user();
-        $tab = $request->input('tab', 'orders');
 
-        $orders = Order::with('items.product')
-            ->where(function ($q) use ($user) {
+        $tabInput = $request->input('tab', 'orders');
+        $tab = is_string($tabInput) && in_array($tabInput, ['profile', 'security', 'orders', 'bookings'], true)
+            ? $tabInput
+            : 'orders';
+
+        $bookingStatusInput = $request->input('status', 'all');
+        $bookingStatusRaw = is_string($bookingStatusInput) ? strtolower(trim($bookingStatusInput)) : 'all';
+        $bookingStatus = match ($bookingStatusRaw) {
+            'pending', 'menunggu' => 'pending',
+            'confirmed', 'dikonfirmasi' => 'confirmed',
+            'in_progress', 'berlangsung' => 'in_progress',
+            'picked_up', 'delivering' => $bookingStatusRaw,
+            'completed', 'selesai' => 'completed',
+            'cancelled', 'dibatalkan' => 'cancelled',
+            default => 'all',
+        };
+
+        $ordersBaseQuery = Order::with('items.product')
+            ->where(function ($q) use ($user): void {
                 $q->where('user_id', $user->id);
                 if (! empty($user->phone)) {
                     $q->orWhere('customer_phone', $user->phone);
                 }
-            })
-            ->latest()
-            ->get();
+            });
 
-        $bookings = Booking::with('servicePackage')
-            ->where(function ($q) use ($user) {
+        $totalOrdersCount = (clone $ordersBaseQuery)->count();
+        $orders = (clone $ordersBaseQuery)->latest()->get();
+
+        $bookingsBaseQuery = Booking::with('servicePackage')
+            ->where(function ($q) use ($user): void {
                 $q->where('user_id', $user->id);
                 if (! empty($user->phone)) {
                     $q->orWhere('customer_phone', $user->phone);
                 }
-            })
-            ->latest()
-            ->get();
+            });
 
-        return view('pages.public.account.orders', compact('user', 'tab', 'orders', 'bookings'));
+        $totalBookingsCount = (clone $bookingsBaseQuery)->count();
+
+        $bookingsQuery = clone $bookingsBaseQuery;
+        if ($bookingStatus === 'in_progress') {
+            $bookingsQuery->whereIn('status', ['picked_up', 'in_progress', 'delivering']);
+        } elseif ($bookingStatus !== 'all') {
+            $bookingsQuery->where('status', $bookingStatus);
+        }
+
+        $bookings = $bookingsQuery->latest()->get();
+
+        return view('pages.public.account.orders', compact(
+            'user',
+            'tab',
+            'orders',
+            'bookings',
+            'totalOrdersCount',
+            'totalBookingsCount',
+            'bookingStatus'
+        ));
+    }
+
+    /**
+     * Confirm that a shipped product order has been received by its owner.
+     */
+    public function confirmOrderReceived(Order $order): RedirectResponse
+    {
+        if ((int) $order->user_id !== (int) Auth::id()) {
+            abort(403, 'Anda tidak memiliki akses untuk mengonfirmasi pesanan ini.');
+        }
+
+        if ($order->status !== 'shipping') {
+            return redirect()->route('account.orders', ['tab' => 'orders'])
+                ->with('error', 'Pesanan ini tidak sedang dalam pengiriman sehingga tidak dapat dikonfirmasi selesai.');
+        }
+
+        $updateData = ['status' => 'completed'];
+        if ($order->payment_method === 'cod' && $order->payment_status !== 'paid') {
+            $updateData['payment_status'] = 'paid';
+        }
+
+        $order->update($updateData);
+
+        return redirect()->route('account.orders', ['tab' => 'orders'])
+            ->with('status', "Terima kasih! Pesanan #{$order->order_code} telah dikonfirmasi diterima dan berstatus Selesai.");
     }
 
     /**
@@ -99,5 +159,34 @@ class CustomerPortalController extends Controller
 
         return redirect()->route('account.orders', ['tab' => 'profile'])
             ->with('status', 'Profil akun Anda berhasil diperbarui!');
+    }
+
+    /**
+     * Update the authenticated customer's password.
+     */
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+
+        $rules = [
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ];
+        if (! empty($user->password)) {
+            $rules['current_password'] = ['required', 'current_password'];
+        }
+
+        $validated = $request->validate($rules, [
+            'current_password.required' => 'Password saat ini wajib diisi.',
+            'current_password.current_password' => 'Password saat ini tidak sesuai.',
+            'password.required' => 'Password baru wajib diisi.',
+            'password.min' => 'Password baru minimal harus 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        $user->password = Hash::make($validated['password']);
+        $user->save();
+
+        return redirect()->route('account.orders', ['tab' => 'security'])
+            ->with('status', 'Password akun Anda berhasil diperbarui!');
     }
 }

@@ -71,6 +71,7 @@ class OrderCheckoutController extends Controller
             'customer_phone' => 'required|string|max:20',
             'delivery_method' => 'required|in:delivery,pickup',
             'shipping_address' => 'required_if:delivery_method,delivery|nullable|string|max:500',
+            'shipping_maps_link' => 'nullable|url|max:500',
             'shipping_notes' => 'nullable|string|max:255',
             'payment_method' => 'required|in:qris,bank_transfer,transfer,cod',
             'items' => 'required|array|min:1',
@@ -82,23 +83,28 @@ class OrderCheckoutController extends Controller
             'items.*.id.exists' => 'Salah satu produk di keranjang belanja tidak ditemukan.',
             'items.*.quantity.min' => 'Jumlah produk minimal 1.',
             'shipping_address.required_if' => 'Alamat pengiriman wajib diisi jika memilih kurir antar toko.',
+            'shipping_maps_link.url' => 'Format tautan Google Maps pengiriman tidak valid.',
         ]);
 
         $order = DB::transaction(function () use ($validated) {
-            $itemIds = collect($validated['items'])->pluck('id')->all();
-            $products = Product::whereIn('id', $itemIds)->lockForUpdate()->get()->keyBy('id');
+            $aggregatedQuantities = collect($validated['items'])
+                ->groupBy('id')
+                ->map(fn ($group): int => $group->sum(fn (array $item): int => (int) $item['quantity']));
+
+            $itemIds = $aggregatedQuantities->keys()->sort()->values()->all();
+            $products = Product::whereIn('id', $itemIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
 
             $subtotal = 0;
             $itemsToCreate = [];
 
-            foreach ($validated['items'] as $item) {
-                $product = $products->get($item['id']);
-                $qty = (int) $item['quantity'];
+            foreach ($aggregatedQuantities as $productId => $qty) {
+                $product = $products->get((int) $productId);
 
                 if (! $product || $product->stock < $qty) {
                     $available = $product ? $product->stock : 0;
+                    $productName = $product ? $product->name : 'tersebut';
                     throw ValidationException::withMessages([
-                        'items' => "Stok produk '{$product?->name}' tidak mencukupi (tersedia: {$available}).",
+                        'items' => "Stok produk {$productName} tidak mencukupi (tersisa {$available}). Silakan sesuaikan jumlah di keranjang.",
                     ]);
                 }
 
@@ -122,13 +128,16 @@ class OrderCheckoutController extends Controller
             $finalAmount = $totalAmount + $uniqueCode;
             $orderCode = 'ORD-'.date('ymd').strtoupper(Str::random(4));
 
+            $isDelivery = $validated['delivery_method'] === 'delivery';
+
             $order = Order::create([
                 'order_code' => $orderCode,
                 'user_id' => Auth::id(),
                 'customer_name' => $validated['customer_name'],
                 'customer_phone' => $validated['customer_phone'],
                 'delivery_method' => $validated['delivery_method'],
-                'shipping_address' => $validated['shipping_address'] ?? null,
+                'shipping_address' => $isDelivery ? ($validated['shipping_address'] ?? null) : null,
+                'shipping_maps_link' => $isDelivery && ! empty($validated['shipping_maps_link']) ? $validated['shipping_maps_link'] : null,
                 'shipping_notes' => $validated['shipping_notes'] ?? null,
                 'shipping_cost' => $shippingCost,
                 'total_amount' => $totalAmount,
@@ -150,6 +159,8 @@ class OrderCheckoutController extends Controller
 
                 $itemData['product']->decrement('stock', $itemData['quantity']);
             }
+
+            session()->forget('cart');
 
             return $order;
         });

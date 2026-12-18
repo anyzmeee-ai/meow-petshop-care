@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" rx="32" fill="#f8fafc"/>
+  <rect x="20" y="20" width="360" height="360" rx="24" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="8 8"/>
+  <g transform="translate(152, 130)" fill="#cbd5e1">
+    <ellipse cx="48" cy="70" rx="28" ry="24"/>
+    <ellipse cx="14" cy="36" rx="11" ry="15" transform="rotate(-18 14 36)"/>
+    <ellipse cx="36" cy="18" rx="10" ry="15" transform="rotate(-6 36 18)"/>
+    <ellipse cx="60" cy="18" rx="10" ry="15" transform="rotate(6 60 18)"/>
+    <ellipse cx="82" cy="36" rx="11" ry="15" transform="rotate(18 82 36)"/>
+  </g>
+  <text x="200" y="268" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#64748b">MEOW Pet Shop</text>
+  <text x="200" y="292" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#94a3b8">Foto produk belum tersedia</text>
+</svg>

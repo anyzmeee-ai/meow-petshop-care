@@ -26,7 +26,7 @@
                             Berawal dari kecintaan yang mendalam terhadap hewan peliharaan di kota Purwokerto, <strong class="text-stone-900 font-semibold">MEOW Pet Shop n Care</strong> didirikan untuk menjawab keresahan para pet parent yang menginginkan tempat perawatan hewan yang lengkap, bersih, terjangkau, dan diperlakukan dengan penuh kasih tanpa rasa takut atau stres.
                         </p>
                         <p>
-                            Berlokasi di kawasan strategis <strong class="text-stone-900 font-semibold">Jl. Jatiwinangun No. 27, Purwokerto Lor, Kec. Purwokerto Tim., Kabupaten Banyumas</strong>, kami mengintegrasikan 4 layanan utama dalam satu atap: Shop / Retail pakan & perlengkapan original, Klinik Hewan dengan dokter berlisensi, Pet Grooming higienis, serta Pet Hotel ber-AC yang nyaman — didukung layanan delivery langsung ke depan pintu rumah Anda.
+                            Berlokasi di kawasan strategis <strong class="text-stone-900 font-semibold">{{ config('store.address_full') }}</strong>, kami mengintegrasikan 4 layanan utama dalam satu atap: Shop / Retail pakan & perlengkapan original, Klinik Hewan dengan dokter berlisensi, Pet Grooming higienis, serta Pet Hotel ber-AC yang nyaman — didukung layanan delivery langsung ke depan pintu rumah Anda.
                         </p>
                         <p>
                             Bagi kami, setiap kucing, anjing, dan anabul lainnya adalah anggota keluarga yang layak mendapatkan nutrisi terbaik, perawatan tubuh yang lembut, dan pemeriksaan medis yang cermat.
@@ -326,7 +326,7 @@
                     <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-4">
                         <div class="transform group-hover:-translate-y-1 transition-transform duration-300">
                             <p class="text-xs font-bold text-white">Tampak Depan & Parkir</p>
-                            <p class="text-[11px] text-stone-200">Jl. Jatiwinangun No. 27, Purwokerto Lor</p>
+                            <p class="text-[11px] text-stone-200">{{ config('store.address') }}</p>
                         </div>
                     </div>
                 </div>
@@ -372,10 +372,10 @@
                 Siap Memanjakan Anabul Anda Hari Ini?
             </h2>
             <p class="text-orange-100 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-                Kunjungi toko kami di Jl. Jatiwinangun No. 27, Purwokerto Lor atau hubungi tim customer service kami untuk konsultasi kesehatan hewan, reservasi grooming, dan delivery pakan langsung.
+                Kunjungi toko kami di {{ config('store.address') }} atau hubungi tim customer service kami untuk konsultasi kesehatan hewan, reservasi grooming, dan delivery pakan langsung.
             </p>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-                <a href="https://wa.me/628112688848?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20ingin%20tanya%20layanan"
+                <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20ingin%20tanya%20layanan"
                    target="_blank"
                    class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-stone-100 text-stone-900 font-extrabold text-sm shadow-xl hover:shadow-2xl hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-300">
                     <i data-lucide="message-circle" class="w-5 h-5 text-[#f97316]"></i>

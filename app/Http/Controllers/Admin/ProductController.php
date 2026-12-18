@@ -71,10 +71,12 @@ class ProductController extends Controller
             'category_id' => 'required|exists:categories,id',
             'price' => 'required|integer|min:0',
             'stock' => 'required|integer|min:0',
+            'pet_type' => 'nullable|in:all,cat,dog',
             'description' => 'nullable|string',
             'image' => 'nullable|string|max:255',
             'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
             'is_featured' => 'nullable|boolean',
+            'is_vet_recommended' => 'nullable|boolean',
             'is_active' => 'nullable|boolean',
         ]);
 
@@ -99,8 +101,10 @@ class ProductController extends Controller
             'description' => $validated['description'] ?? 'Produk original berkualitas di MEOW Pet Shop.',
             'price' => $validated['price'],
             'stock' => $validated['stock'],
+            'pet_type' => $validated['pet_type'] ?? 'all',
             'image' => $imagePath,
             'is_featured' => $request->boolean('is_featured'),
+            'is_vet_recommended' => $request->boolean('is_vet_recommended'),
             'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
         ]);
 
@@ -118,10 +122,12 @@ class ProductController extends Controller
             'category_id' => 'required|exists:categories,id',
             'price' => 'required|integer|min:0',
             'stock' => 'required|integer|min:0',
+            'pet_type' => 'nullable|in:all,cat,dog',
             'description' => 'nullable|string',
             'image' => 'nullable|string|max:255',
             'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
             'is_featured' => 'nullable|boolean',
+            'is_vet_recommended' => 'nullable|boolean',
             'is_active' => 'nullable|boolean',
         ]);
 
@@ -143,8 +149,10 @@ class ProductController extends Controller
             'description' => $validated['description'] ?? $product->description,
             'price' => $validated['price'],
             'stock' => $validated['stock'],
+            'pet_type' => $validated['pet_type'] ?? $product->pet_type ?? 'all',
             'image' => $imagePath,
             'is_featured' => $request->has('is_featured') ? $request->boolean('is_featured') : $product->is_featured,
+            'is_vet_recommended' => $request->has('is_vet_recommended') ? $request->boolean('is_vet_recommended') : $product->is_vet_recommended,
             'is_active' => $request->boolean('is_active'),
         ]);
 

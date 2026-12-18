@@ -304,4 +304,143 @@ class OrderCheckoutTest extends TestCase
         $this->assertEquals('completed', $order->fresh()->status);
         $this->assertEquals('paid', $order->fresh()->payment_status);
     }
+
+    public function test_checkout_stores_and_validates_shipping_maps_link_and_clears_address_on_pickup(): void
+    {
+        $user = User::factory()->create(['role' => 'pelanggan']);
+        $category = Category::create(['name' => 'Makanan Anjing', 'slug' => 'makanan-anjing-maps']);
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Royal Canin Mini Adult 2kg',
+            'slug' => 'rc-mini-adult-maps',
+            'description' => 'Pakan anjing',
+            'price' => 120000,
+            'stock' => 10,
+            'is_active' => true,
+        ]);
+
+        $mapsUrl = 'https://www.google.com/maps?q=-7.424300,109.239100';
+
+        // 1. Order pengiriman dengan Google Maps link
+        $deliveryResponse = $this->actingAs($user)->post(route('checkout.store'), [
+            'customer_name' => 'Andi Maps',
+            'customer_phone' => '081234567001',
+            'delivery_method' => 'delivery',
+            'shipping_address' => 'Jl. Jatiwinangun No. 27, Purwokerto Lor',
+            'shipping_maps_link' => $mapsUrl,
+            'shipping_notes' => 'Gerbang hijau',
+            'payment_method' => 'cod',
+            'items' => [
+                ['id' => $product->id, 'quantity' => 1],
+            ],
+        ]);
+
+        $order = Order::where('customer_name', 'Andi Maps')->firstOrFail();
+        $deliveryResponse->assertRedirect(route('account.orders.show', $order->order_code));
+        $this->assertEquals($mapsUrl, $order->shipping_maps_link);
+
+        // Invoice & Admin Order view menampilkan tautan Google Maps
+        $invoiceResponse = $this->actingAs($user)->get(route('account.orders.show', $order->order_code));
+        $invoiceResponse->assertOk();
+        $invoiceResponse->assertSee($mapsUrl, false);
+        $invoiceResponse->assertSee('Titik Pengiriman di Google Maps', false);
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $adminResponse = $this->actingAs($admin)->get(route('admin.orders.index'));
+        $adminResponse->assertOk();
+        $adminResponse->assertSee($mapsUrl, false);
+        $adminResponse->assertSee('Buka Rute di Google Maps', false);
+
+        // 2. Validasi URL tidak valid ditolak
+        $invalidMaps = $this->actingAs($user)->post(route('checkout.store'), [
+            'customer_name' => 'Andi Invalid',
+            'customer_phone' => '081234567002',
+            'delivery_method' => 'delivery',
+            'shipping_address' => 'Jl. Sudirman',
+            'shipping_maps_link' => 'bukan-url-maps',
+            'payment_method' => 'cod',
+            'items' => [
+                ['id' => $product->id, 'quantity' => 1],
+            ],
+        ]);
+        $invalidMaps->assertSessionHasErrors(['shipping_maps_link']);
+
+        // 3. Pickup tidak mewajibkan alamat dan tidak menyimpan shipping_maps_link / shipping_address
+        $pickupResponse = $this->actingAs($user)->post(route('checkout.store'), [
+            'customer_name' => 'Andi Pickup',
+            'customer_phone' => '081234567003',
+            'delivery_method' => 'pickup',
+            'shipping_address' => 'Alamat sisa yang harus diabaikan',
+            'shipping_maps_link' => $mapsUrl,
+            'shipping_notes' => 'Diambil jam 16.00 WIB',
+            'payment_method' => 'cod',
+            'items' => [
+                ['id' => $product->id, 'quantity' => 1],
+            ],
+        ]);
+
+        $pickupOrder = Order::where('customer_name', 'Andi Pickup')->firstOrFail();
+        $pickupResponse->assertRedirect(route('account.orders.show', $pickupOrder->order_code));
+        $this->assertEquals(0, $pickupOrder->shipping_cost);
+        $this->assertNull($pickupOrder->shipping_address);
+        $this->assertNull($pickupOrder->shipping_maps_link);
+        $this->assertEquals('Diambil jam 16.00 WIB', $pickupOrder->shipping_notes);
+    }
+
+    public function test_checkout_locks_and_validates_aggregated_stock_recalculates_totals_and_clears_session_cart(): void
+    {
+        $user = User::factory()->create(['role' => 'pelanggan']);
+        $category = Category::create(['name' => 'Kandang Uji', 'slug' => 'kandang-uji']);
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Pet Cargo Size M',
+            'slug' => 'pet-cargo-size-m',
+            'description' => 'Kandang travel hewan',
+            'price' => 150000,
+            'stock' => 4,
+            'is_active' => true,
+        ]);
+
+        // Duplicate item rows whose combined qty (2 + 3 = 5) exceeds stock (4)
+        $failedResponse = $this->actingAs($user)
+            ->from(route('checkout.index'))
+            ->withSession(['cart' => [['id' => $product->id, 'qty' => 2]]])
+            ->post(route('checkout.store'), [
+                'customer_name' => 'Dodi Race Test',
+                'customer_phone' => '081234567999',
+                'delivery_method' => 'delivery',
+                'shipping_address' => 'Jl. Gerilya Purwokerto',
+                'payment_method' => 'qris',
+                'items' => [
+                    ['id' => $product->id, 'quantity' => 2, 'price' => 1],
+                    ['id' => $product->id, 'quantity' => 3, 'price' => 1],
+                ],
+            ]);
+
+        $failedResponse->assertRedirect(route('checkout.index'));
+        $failedResponse->assertSessionHasErrors('items');
+        $this->assertEquals('Dodi Race Test', session()->getOldInput('customer_name'));
+        $this->assertEquals(4, $product->fresh()->stock);
+        $this->assertDatabaseMissing('orders', ['customer_name' => 'Dodi Race Test']);
+
+        // Valid checkout ignores frontend tampered price & clears server session cart
+        $successResponse = $this->actingAs($user)
+            ->withSession(['cart' => [['id' => $product->id, 'qty' => 2]]])
+            ->post(route('checkout.store'), [
+                'customer_name' => 'Dodi Berhasil',
+                'customer_phone' => '081234567999',
+                'delivery_method' => 'delivery',
+                'shipping_address' => 'Jl. Gerilya Purwokerto',
+                'payment_method' => 'cod',
+                'items' => [
+                    ['id' => $product->id, 'quantity' => 2, 'price' => 100],
+                ],
+            ]);
+
+        $order = Order::where('customer_name', 'Dodi Berhasil')->firstOrFail();
+        $successResponse->assertRedirect(route('account.orders.show', $order->order_code));
+        $successResponse->assertSessionMissing('cart');
+        $this->assertEquals(315000, $order->total_amount); // (2 * 150.000) + 15.000 ongkir server
+        $this->assertEquals(2, $product->fresh()->stock);
+    }
 }

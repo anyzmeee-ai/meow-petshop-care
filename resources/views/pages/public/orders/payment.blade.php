@@ -398,10 +398,10 @@
                         @php
                             $waText = urlencode("Halo Admin MEOW Pet Shop, saya sudah melakukan pembayaran untuk pesanan #" . $order->order_code . " sebesar " . $order->formatted_final_amount . ". Mohon dibantu verifikasi ya kak.");
                         @endphp
-                        <a href="https://wa.me/628112688848?text={{ $waText }}" target="_blank"
+                        <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text={{ $waText }}" target="_blank"
                            class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline">
                             <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-600"></i>
-                            <span>Hubungi CS WhatsApp MEOW (+62 811-2688-848)</span>
+                            <span>Hubungi CS WhatsApp MEOW ({{ config('store.phone_display') }})</span>
                         </a>
                     </div>
                 </div>

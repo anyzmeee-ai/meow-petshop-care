@@ -36,7 +36,7 @@
                 <div class="w-full min-w-full max-w-full basis-full flex-none h-full relative overflow-hidden">
                     <div class="w-full h-full relative">
                         <img src="{{ asset('images/banner-slide-3.png') }}" 
-                             alt="Toko MEOW Pet Shop n Care Purwokerto - Jl. Jatiwinangun No. 27 Purwokerto" 
+                             alt="Toko {{ config('store.name') }} Purwokerto - {{ config('store.address') }}" 
                              class="w-full h-full object-cover object-center bg-stone-900 pointer-events-none select-none"
                              loading="lazy">
                     </div>
@@ -110,8 +110,8 @@
                                     In Stock ({{ $product->stock }})
                                 </span>
                             @else
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200/60">
-                                    Habis
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">
+                                    Stok Habis
                                 </span>
                             @endif
 
@@ -124,7 +124,7 @@
 
                         <!-- Product Image Area -->
                         <div class="aspect-square w-full rounded-2xl overflow-hidden mb-4 bg-stone-50 border border-stone-100 relative group/img">
-                            <img src="{{ $product->image ? asset($product->image) : asset('images/rc-babycat.jpg') }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ \App\Models\Product::fallbackImageUrl() }}';" class="w-full h-full object-cover transition-transform duration-500 ease-out {{ $product->stock > 0 ? 'group-hover:scale-105' : 'opacity-60 grayscale-[30%]' }}">
                             <button type="button" 
                                     class="wishlist-toggle-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-stone-400 hover:text-rose-500 shadow-sm flex items-center justify-center transition-all z-10 hover:scale-110 active:scale-90 cursor-pointer"
                                     data-id="{{ $product->id }}"
@@ -132,7 +132,7 @@
                                     data-name="{{ $product->name }}"
                                     data-price="{{ $product->price }}"
                                     data-price-label="{{ $product->formatted_price }}"
-                                    data-image="{{ $product->image ? asset($product->image) : asset('images/rc-babycat.jpg') }}"
+                                    data-image="{{ $product->image_url }}"
                                     title="Tambah ke Favorit"
                                     aria-label="Tambah ke Favorit">
                                 <i data-lucide="heart" class="w-4 h-4 transition-colors"></i>
@@ -145,6 +145,19 @@
                             <span>⭐ {{ $product->rating }}</span>
                             <span>({{ $product->sold_count }}+ Terjual)</span>
                         </div>
+
+                        @if($product->is_vet_recommended)
+                            <div class="mt-2 space-y-1">
+                                <span title="Konsultasikan dosis pemakaian dengan dokter hewan kami."
+                                      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-medium">
+                                    <i data-lucide="stethoscope" class="w-3 h-3 shrink-0"></i>
+                                    <span>Rekomendasi Dokter</span>
+                                </span>
+                                <p class="text-[11px] text-slate-500 leading-snug">
+                                    Konsultasikan dosis pemakaian dengan dokter hewan kami.
+                                </p>
+                            </div>
+                        @endif
                     </div>
 
                     <div class="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between">
@@ -154,18 +167,29 @@
                             @endif
                             <span class="text-base font-extrabold text-[#131b2e] block">{{ $product->formatted_price }}</span>
                         </div>
-                        <button type="button"
-                                class="add-to-cart-btn w-10 h-10 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white flex items-center justify-center shadow-md shadow-orange-500/20 hover:scale-105 active:scale-90 hover:shadow-lg hover:shadow-orange-500/30 transition-all cursor-pointer"
-                                data-id="{{ $product->id }}"
-                                data-slug="{{ $product->slug }}"
-                                data-name="{{ $product->name }}"
-                                data-price="{{ $product->price }}"
-                                data-price-label="{{ $product->formatted_price }}"
-                                data-image="{{ $product->image ? asset($product->image) : asset('images/rc-babycat.jpg') }}"
-                                title="Tambah ke Keranjang"
-                                aria-label="Tambah ke Keranjang">
-                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                        </button>
+                        @if($product->stock > 0)
+                            <button type="button"
+                                    class="add-to-cart-btn w-10 h-10 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white flex items-center justify-center shadow-md shadow-orange-500/20 hover:scale-105 active:scale-90 hover:shadow-lg hover:shadow-orange-500/30 transition-all cursor-pointer"
+                                    data-id="{{ $product->id }}"
+                                    data-slug="{{ $product->slug }}"
+                                    data-name="{{ $product->name }}"
+                                    data-price="{{ $product->price }}"
+                                    data-price-label="{{ $product->formatted_price }}"
+                                    data-image="{{ $product->image_url }}"
+                                    title="Tambah ke Keranjang"
+                                    aria-label="Tambah ke Keranjang">
+                                <i data-lucide="shopping-bag" class="w-4 h-4 pointer-events-none"></i>
+                            </button>
+                        @else
+                            <button type="button"
+                                    disabled
+                                    aria-disabled="true"
+                                    class="w-10 h-10 rounded-full bg-slate-300 text-white flex items-center justify-center cursor-not-allowed"
+                                    title="Stok Habis"
+                                    aria-label="Stok Habis">
+                                <i data-lucide="shopping-bag" class="w-4 h-4 pointer-events-none"></i>
+                            </button>
+                        @endif
                     </div>
                 </div>
                 @empty
