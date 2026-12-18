@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Order;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -36,24 +37,16 @@ class CustomerPortalController extends Controller
             default => 'all',
         };
 
+        // Hanya order milik akun ini. Nomor HP profil tidak terverifikasi,
+        // jadi tidak boleh dipakai sebagai bukti kepemilikan order.
         $ordersBaseQuery = Order::with('items.product')
-            ->where(function ($q) use ($user): void {
-                $q->where('user_id', $user->id);
-                if (! empty($user->phone)) {
-                    $q->orWhere('customer_phone', $user->phone);
-                }
-            });
+            ->where('user_id', $user->id);
 
         $totalOrdersCount = (clone $ordersBaseQuery)->count();
         $orders = (clone $ordersBaseQuery)->latest()->get();
 
         $bookingsBaseQuery = Booking::with('servicePackage')
-            ->where(function ($q) use ($user): void {
-                $q->where('user_id', $user->id);
-                if (! empty($user->phone)) {
-                    $q->orWhere('customer_phone', $user->phone);
-                }
-            });
+            ->where('user_id', $user->id);
 
         $totalBookingsCount = (clone $bookingsBaseQuery)->count();
 
@@ -109,8 +102,8 @@ class CustomerPortalController extends Controller
     {
         $user = Auth::user();
 
-        // Authorize: customer must own the order or phone must match
-        if ($order->user_id !== $user->id && (empty($user->phone) || $order->customer_phone !== $user->phone)) {
+        // Authorize: customer must own the order (phone is not verified, never use it here)
+        if ((int) $order->user_id !== (int) $user->id) {
             abort(403, 'Anda tidak memiliki akses ke pesanan ini.');
         }
 
@@ -128,8 +121,8 @@ class CustomerPortalController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'username' => 'nullable|string|max:50|unique:users,username,'.$user->id,
-            'email' => 'required|email|max:150|unique:users,email,'.$user->id,
+            'username' => ['nullable', 'string', 'max:50', 'unique:users,username,'.$user->id, User::reservedUsernameRule($user->username)],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email,'.$user->id, User::reservedEmailRule($user->email)],
             'phone' => 'nullable|string|max:25',
             'avatar_file' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
         ], [

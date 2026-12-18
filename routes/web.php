@@ -446,8 +446,8 @@ Route::get('/register', function () {
 Route::post('/register', function (Request $request) {
     $validated = $request->validate([
         'name' => 'required|string|max:100',
-        'email' => 'required|string|email|max:150|unique:users,email',
-        'username' => 'nullable|string|max:50|unique:users,username',
+        'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email', User::reservedEmailRule()],
+        'username' => ['nullable', 'string', 'max:50', 'unique:users,username', User::reservedUsernameRule()],
         'password' => 'required|string|min:6|confirmed',
     ]);
 

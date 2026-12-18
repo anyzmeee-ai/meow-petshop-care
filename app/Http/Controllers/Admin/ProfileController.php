@@ -31,8 +31,8 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,'.$user->id,
-            'username' => 'nullable|string|max:50|unique:users,username,'.$user->id,
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id, User::reservedEmailRule($user->email)],
+            'username' => ['nullable', 'string', 'max:50', 'unique:users,username,'.$user->id, User::reservedUsernameRule($user->username)],
             'phone' => 'nullable|string|max:25',
             'bio' => 'nullable|string|max:500',
             'avatar_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',

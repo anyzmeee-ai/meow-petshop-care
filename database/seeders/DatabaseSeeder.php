@@ -12,6 +12,8 @@ use App\Models\ServicePackage;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -23,60 +25,40 @@ class DatabaseSeeder extends Seeder
         // ========================================================
         // 1. SEED USERS (Superadmin, Admin Toko, Staff, Pelanggan)
         // ========================================================
-        $superadmin = User::updateOrCreate(
-            ['email' => 'superadmin@meowpetshop.com'],
-            [
-                'name' => 'Super Administrator',
-                'username' => 'superadmin',
-                'password' => Hash::make('password123'),
-                'role' => 'admin',
-                'email_verified_at' => now(),
-            ]
-        );
+        $superadmin = $this->seedUser('superadmin@meowpetshop.com', [
+            'name' => 'Super Administrator',
+            'username' => 'superadmin',
+            'role' => 'superadmin',
+            'email_verified_at' => now(),
+        ], 'SEED_SUPERADMIN_PASSWORD');
 
-        $admin = User::updateOrCreate(
-            ['email' => 'admin@meowpetshop.com'],
-            [
-                'name' => 'Admin Toko MEOW',
-                'username' => 'admin',
-                'password' => Hash::make('password123'),
-                'role' => 'admin',
-                'email_verified_at' => now(),
-            ]
-        );
+        $admin = $this->seedUser('admin@meowpetshop.com', [
+            'name' => 'Admin Toko MEOW',
+            'username' => 'admin',
+            'role' => 'admin',
+            'email_verified_at' => now(),
+        ], 'SEED_ADMIN_PASSWORD');
 
-        User::updateOrCreate(
-            ['email' => 'staff@meowpetshop.com'],
-            [
-                'name' => 'Staff Groomer & Toko',
-                'username' => 'staff',
-                'password' => Hash::make('password123'),
-                'role' => 'staff',
-                'email_verified_at' => now(),
-            ]
-        );
+        $this->seedUser('staff@meowpetshop.com', [
+            'name' => 'Staff Groomer & Toko',
+            'username' => 'staff',
+            'role' => 'staff',
+            'email_verified_at' => now(),
+        ], 'SEED_STAFF_PASSWORD');
 
-        $customer1 = User::updateOrCreate(
-            ['email' => 'pelanggan@meowpetshop.com'],
-            [
-                'name' => 'Risa Ananda',
-                'username' => 'pelanggan',
-                'password' => Hash::make('password123'),
-                'role' => 'pelanggan',
-                'email_verified_at' => now(),
-            ]
-        );
+        $customer1 = $this->seedUser('pelanggan@meowpetshop.com', [
+            'name' => 'Risa Ananda',
+            'username' => 'pelanggan',
+            'role' => 'pelanggan',
+            'email_verified_at' => now(),
+        ], 'SEED_CUSTOMER_PASSWORD');
 
-        $customer2 = User::updateOrCreate(
-            ['email' => 'budi@gmail.com'],
-            [
-                'name' => 'Budi Santoso',
-                'username' => 'budisantoso',
-                'password' => Hash::make('password123'),
-                'role' => 'pelanggan',
-                'email_verified_at' => now(),
-            ]
-        );
+        $customer2 = $this->seedUser('budi@gmail.com', [
+            'name' => 'Budi Santoso',
+            'username' => 'budisantoso',
+            'role' => 'pelanggan',
+            'email_verified_at' => now(),
+        ], 'SEED_CUSTOMER_PASSWORD');
 
         // ========================================================
         // 2. SEED CATEGORIES (Kategori Produk MEOW Pet Shop)
@@ -662,5 +644,41 @@ class DatabaseSeeder extends Seeder
                 ]
             );
         }
+    }
+
+    /**
+     * Buat/perbarui akun seed tanpa pernah menimpa password akun yang sudah ada.
+     *
+     * Password awal diambil dari environment variable. Di produksi variabel
+     * itu wajib diisi; di lokal/testing password acak dibuat dan ditampilkan
+     * sekali di output seeder. Tidak ada password hardcode di kode.
+     */
+    private function seedUser(string $email, array $attributes, string $passwordEnvKey): User
+    {
+        $user = User::firstOrNew(['email' => $email]);
+        $isNew = ! $user->exists;
+
+        $user->fill($attributes);
+
+        if ($isNew) {
+            $password = env($passwordEnvKey);
+
+            if (! $password) {
+                if (app()->environment('production')) {
+                    throw new RuntimeException(
+                        "Environment variable {$passwordEnvKey} wajib diisi sebelum seeding akun {$email} di produksi."
+                    );
+                }
+
+                $password = Str::password(24);
+                $this->command?->warn("Password awal akun seed {$email} (hanya ditampilkan sekali): {$password}");
+            }
+
+            $user->password = Hash::make($password);
+        }
+
+        $user->save();
+
+        return $user;
     }
 }

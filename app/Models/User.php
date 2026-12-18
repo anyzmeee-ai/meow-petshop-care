@@ -44,11 +44,53 @@ class User extends Authenticatable
         return '';
     }
 
+    /**
+     * Username/email akun internal toko yang tidak boleh diklaim pengguna biasa.
+     *
+     * @var list<string>
+     */
+    public const RESERVED_USERNAMES = ['superadmin', 'admin', 'staff'];
+
+    /** @var list<string> */
+    public const RESERVED_EMAILS = [
+        'superadmin@meowpetshop.com',
+        'admin@meowpetshop.com',
+        'staff@meowpetshop.com',
+    ];
+
     public function isSuperAdmin(): bool
     {
-        return $this->role === 'superadmin'
-            || $this->username === 'superadmin'
-            || $this->email === 'superadmin@meowpetshop.com';
+        // Hak superadmin hanya berasal dari role, bukan username/email yang
+        // bisa dipilih bebas saat register atau edit profil.
+        return $this->role === 'superadmin';
+    }
+
+    /**
+     * Aturan validasi: tolak username reserved (kecuali nilai yang sudah dimiliki akun ini).
+     */
+    public static function reservedUsernameRule(?string $current = null): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($current): void {
+            if (is_string($value) && $value !== ''
+                && strtolower($value) !== strtolower((string) $current)
+                && in_array(strtolower($value), self::RESERVED_USERNAMES, true)) {
+                $fail('Username tersebut reserved untuk akun internal toko dan tidak dapat digunakan.');
+            }
+        };
+    }
+
+    /**
+     * Aturan validasi: tolak email reserved (kecuali nilai yang sudah dimiliki akun ini).
+     */
+    public static function reservedEmailRule(?string $current = null): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($current): void {
+            if (is_string($value) && $value !== ''
+                && strtolower($value) !== strtolower((string) $current)
+                && in_array(strtolower($value), self::RESERVED_EMAILS, true)) {
+                $fail('Email tersebut reserved untuk akun internal toko dan tidak dapat digunakan.');
+            }
+        };
     }
 
     public function isAdmin(): bool

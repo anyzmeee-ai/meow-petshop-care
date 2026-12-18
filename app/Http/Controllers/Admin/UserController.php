@@ -41,11 +41,7 @@ class UserController extends Controller
 
         if ($role = $request->input('role')) {
             if ($role === 'superadmin') {
-                $query->where(function ($q) {
-                    $q->where('role', 'superadmin')
-                        ->orWhere('username', 'superadmin')
-                        ->orWhere('email', 'superadmin@meowpetshop.com');
-                });
+                $query->where('role', 'superadmin');
             } elseif (in_array($role, ['admin', 'staff', 'pelanggan'])) {
                 $query->where('role', $role);
             }
@@ -76,8 +72,8 @@ class UserController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'email' => 'required|string|email|max:150|unique:users,email',
-            'username' => 'required|string|max:50|alpha_dash|unique:users,username',
+            'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email', User::reservedEmailRule()],
+            'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username', User::reservedUsernameRule()],
             'password' => 'required|string|min:6',
             'role' => 'required|in:admin,staff,pelanggan',
         ], [
@@ -122,8 +118,8 @@ class UserController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'email' => 'required|string|email|max:150|unique:users,email,'.$user->id,
-            'username' => 'required|string|max:50|alpha_dash|unique:users,username,'.$user->id,
+            'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email,'.$user->id, User::reservedEmailRule($user->email)],
+            'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username,'.$user->id, User::reservedUsernameRule($user->username)],
             'password' => 'nullable|string|min:6',
             'role' => 'required|in:admin,staff,pelanggan',
         ], [
@@ -139,11 +135,8 @@ class UserController extends Controller
             'role.in' => 'Peran akun tidak valid.',
         ]);
 
-        // If updating the primary superadmin account, lock role to admin
-        $roleToSave = $validated['role'];
-        if ($user->username === 'superadmin' || $user->email === 'superadmin@meowpetshop.com') {
-            $roleToSave = 'admin';
-        }
+        // Akun superadmin tidak bisa diturunkan role-nya lewat form ini
+        $roleToSave = $user->isSuperAdmin() ? 'superadmin' : $validated['role'];
 
         $user->name = $validated['name'];
         $user->email = $validated['email'];
@@ -172,8 +165,8 @@ class UserController extends Controller
             return back()->withErrors(['error' => 'Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif digunakan.']);
         }
 
-        // Prevent deleting the primary superadmin account
-        if ($user->username === 'superadmin' || $user->email === 'superadmin@meowpetshop.com') {
+        // Prevent deleting a superadmin account
+        if ($user->isSuperAdmin()) {
             return back()->withErrors(['error' => 'Akun Superadmin utama tidak dapat dihapus demi keamanan dan keutuhan sistem.']);
         }
 

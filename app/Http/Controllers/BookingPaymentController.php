@@ -43,16 +43,11 @@ class BookingPaymentController extends Controller
             return;
         }
 
-        // Jika booking terikat pada user id tertentu
-        if ($booking->user_id) {
-            if (! $user || ($booking->user_id !== $user->id && (empty($user->phone) || $booking->customer_phone !== $user->phone))) {
-                abort(403, 'Anda tidak memiliki hak akses untuk melihat reservasi ini.');
-            }
-        } else {
-            // Untuk booking guest tanpa user_id
-            if ($user && ! empty($user->phone) && $booking->customer_phone === $user->phone) {
-                return;
-            }
+        // Selain admin, hanya pemilik record yang boleh mengakses.
+        // Nomor HP tidak terverifikasi, jadi tidak dipakai sebagai bukti
+        // kepemilikan; record guest (user_id kosong) hanya untuk admin.
+        if (! $user || (int) $booking->user_id !== (int) $user->id) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat reservasi ini.');
         }
     }
 

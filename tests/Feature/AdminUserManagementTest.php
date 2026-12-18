@@ -19,7 +19,7 @@ class AdminUserManagementTest extends TestCase
                 'name' => 'Super Administrator',
                 'email' => 'superadmin@meowpetshop.com',
                 'password' => Hash::make('password123'),
-                'role' => 'admin',
+                'role' => 'superadmin',
             ]
         );
 
@@ -43,7 +43,7 @@ class AdminUserManagementTest extends TestCase
                 'name' => 'Super Administrator',
                 'email' => 'superadmin@meowpetshop.com',
                 'password' => Hash::make('password123'),
-                'role' => 'admin',
+                'role' => 'superadmin',
             ]
         );
 

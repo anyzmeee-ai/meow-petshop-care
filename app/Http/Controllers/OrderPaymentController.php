@@ -43,16 +43,11 @@ class OrderPaymentController extends Controller
             return;
         }
 
-        // Jika pesanan terikat pada user id tertentu
-        if ($order->user_id) {
-            if (! $user || ($order->user_id !== $user->id && (empty($user->phone) || $order->customer_phone !== $user->phone))) {
-                abort(403, 'Anda tidak memiliki hak akses untuk melihat pesanan ini.');
-            }
-        } else {
-            // Untuk pesanan guest tanpa user_id
-            if ($user && ! empty($user->phone) && $order->customer_phone === $user->phone) {
-                return;
-            }
+        // Selain admin, hanya pemilik record yang boleh mengakses.
+        // Nomor HP tidak terverifikasi, jadi tidak dipakai sebagai bukti
+        // kepemilikan; record guest (user_id kosong) hanya untuk admin.
+        if (! $user || (int) $order->user_id !== (int) $user->id) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat pesanan ini.');
         }
     }
 
