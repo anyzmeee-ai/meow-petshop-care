@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -69,14 +70,43 @@ class OrderController extends Controller
         ]);
 
         $status = $validated['status'];
-        $updateData = ['status' => $status];
 
-        // Jika pesanan diselesaikan dan belum lunas (misal pesanan COD), otomatis tandai lunas
-        if ($status === 'completed' && $order->payment_status !== 'paid') {
-            $updateData['payment_status'] = 'paid';
+        // Transisi hanya maju; completed/cancelled adalah status akhir
+        // supaya order batal tidak bisa dihidupkan lagi (dan stok tidak
+        // dikembalikan dua kali).
+        $allowedTransitions = [
+            'pending' => ['processing', 'shipping', 'completed', 'cancelled'],
+            'processing' => ['shipping', 'completed', 'cancelled'],
+            'shipping' => ['completed', 'cancelled'],
+            'completed' => [],
+            'cancelled' => [],
+        ];
+
+        if ($status !== $order->status
+            && ! in_array($status, $allowedTransitions[$order->status] ?? [], true)) {
+            return redirect()->back()
+                ->with('status', "Status pesanan #{$order->order_code} tidak dapat diubah dari {$order->status} ke {$status}.");
         }
 
-        $order->update($updateData);
+        DB::transaction(function () use ($order, $status) {
+            $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $updateData = ['status' => $status];
+
+            if ($status === 'cancelled' && $lockedOrder->status !== 'cancelled') {
+                // Kembalikan stok yang dikurangi saat checkout.
+                foreach ($lockedOrder->items()->with('product')->get() as $item) {
+                    $item->product?->increment('stock', $item->quantity);
+                }
+            }
+
+            // Jika pesanan diselesaikan dan belum lunas (misal pesanan COD), otomatis tandai lunas
+            if ($status === 'completed' && $lockedOrder->payment_status !== 'paid') {
+                $updateData['payment_status'] = 'paid';
+            }
+
+            $lockedOrder->update($updateData);
+            $order->refresh();
+        });
 
         $statusLabels = [
             'pending' => 'Menunggu Pembayaran',
@@ -97,9 +127,17 @@ class OrderController extends Controller
      */
     public function verifyPayment(Order $order): RedirectResponse
     {
+        // Hanya bukti yang sedang menunggu verifikasi yang bisa disetujui;
+        // order batal/selesai tidak boleh berubah lagi.
+        if ($order->payment_status !== 'pending_verification'
+            || in_array($order->status, ['completed', 'cancelled'], true)) {
+            return redirect()->back()
+                ->with('status', "Pembayaran pesanan #{$order->order_code} tidak sedang menunggu verifikasi.");
+        }
+
         $order->update([
             'payment_status' => 'paid',
-            'status' => 'processing',
+            'status' => $order->status === 'pending' ? 'processing' : $order->status,
             'payment_notes' => null,
         ]);
 
@@ -112,6 +150,12 @@ class OrderController extends Controller
      */
     public function rejectPayment(Request $request, Order $order): RedirectResponse
     {
+        if ($order->payment_status !== 'pending_verification'
+            || in_array($order->status, ['completed', 'cancelled'], true)) {
+            return redirect()->back()
+                ->with('status', "Pembayaran pesanan #{$order->order_code} tidak sedang menunggu verifikasi.");
+        }
+
         $validated = $request->validate([
             'payment_notes' => 'required|string|max:500',
         ], [

@@ -59,7 +59,14 @@ class BookingPaymentController extends Controller
         $bookingModel = $this->resolveBooking($booking);
         $this->authorizeBookingAccess($bookingModel);
 
-        if ($bookingModel->payment_method === 'pay_on_site' || $bookingModel->payment_method === 'cod') {
+        // Sama seperti order: jangan turunkan booking lunas/selesai/batal
+        // kembali ke pending_verification lewat unggah bukti baru.
+        if ($bookingModel->payment_status === 'paid' || in_array($bookingModel->status, ['completed', 'cancelled'], true)) {
+            return redirect()->route('booking.payment.show', $bookingModel->id)
+                ->with('status', 'Pembayaran reservasi ini sudah selesai atau reservasi sudah ditutup, bukti transfer tidak dapat diubah.');
+        }
+
+        if ($bookingModel->payment_method === 'cod') {
             return redirect()->route('account.orders', ['tab' => 'bookings'])
                 ->with('status', 'Reservasi dengan metode Bayar di Kasir / Tempat tidak memerlukan unggah bukti transfer. Silakan bayar saat anabul tiba di toko.');
         }

@@ -24,9 +24,11 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 Route::get('/', function () {
     $featuredProducts = Product::with('category')
@@ -154,13 +156,24 @@ Route::post('/booking', function (Request $request) use ($getClinicalVetServices
 
     $request->validate([
         'terms_accepted' => 'accepted',
-        'booking_date' => 'nullable|date',
+        'service_type' => 'nullable|in:grooming,vet,hotel,combo,boarding',
+        'booking_date' => 'nullable|date|after_or_equal:today',
+        'booking_slot' => 'nullable|string|max:50',
+        'customer_name' => 'nullable|string|max:100',
+        'owner_name' => 'nullable|string|max:100',
+        'customer_phone' => 'nullable|string|max:20',
+        'owner_phone' => 'nullable|string|max:20',
+        'pet_name' => 'nullable|string|max:100',
+        'pet_weight' => 'nullable|numeric|min:0.1|max:200',
+        'duration_days' => 'nullable|integer|min:1|max:60',
+        'duration_nights' => 'nullable|integer|min:1|max:60',
         'check_out_date' => $isStayService ? 'nullable|date|after:booking_date' : 'nullable|date',
         'pickup_address' => $isPickup ? 'required|string|max:1000' : 'nullable|string|max:1000',
         'pickup_maps_link' => 'nullable|url|max:500',
     ], [
         'terms_accepted.accepted' => 'Anda wajib menyetujui Ketentuan Reservasi MEOW Purwokerto sebelum menyelesaikan reservasi.',
         'terms_accepted.required' => 'Anda wajib menyetujui Ketentuan Reservasi MEOW Purwokerto sebelum menyelesaikan reservasi.',
+        'booking_date.after_or_equal' => 'Tanggal reservasi tidak boleh di masa lalu.',
         'check_out_date.date' => 'Format tanggal check-out tidak valid.',
         'check_out_date.after' => 'Tanggal check-out harus minimal 1 hari setelah tanggal check-in.',
         'pickup_address.required' => 'Alamat lengkap penjemputan wajib diisi jika memilih layanan antar-jemput.',
@@ -250,6 +263,12 @@ Route::post('/booking', function (Request $request) use ($getClinicalVetServices
     $pickupMapsLink = $pickupMapsLink !== '' ? $pickupMapsLink : null;
 
     $package = ServicePackage::find($packageId) ?? ServicePackage::firstOrFail();
+
+    if (! $package->is_active) {
+        throw ValidationException::withMessages([
+            'service_package_id' => 'Paket layanan yang dipilih sedang tidak tersedia. Silakan pilih paket lain.',
+        ]);
+    }
     $deliveryFee = ($serviceMethod === 'pickup_delivery') ? 15000 : 0;
     $durationDays = $durationNights ?? max(1, (int) ($request->input('duration_days', 1)));
 
@@ -259,6 +278,12 @@ Route::post('/booking', function (Request $request) use ($getClinicalVetServices
             ?? ServicePackage::where('service_type', 'grooming')->where('is_active', true)->first();
         $hotelPkg = ServicePackage::find($request->input('hotel_package_id') ?? $request->input('selected_hotel_package'))
             ?? ServicePackage::where('service_type', 'boarding')->where('is_active', true)->first();
+
+        if (($groomingPkg && ! $groomingPkg->is_active) || ($hotelPkg && ! $hotelPkg->is_active)) {
+            throw ValidationException::withMessages([
+                'service_package_id' => 'Paket kombo yang dipilih sedang tidak tersedia. Silakan pilih paket lain.',
+            ]);
+        }
 
         if ($hotelPkg) {
             $package = $hotelPkg;
@@ -322,7 +347,32 @@ Route::post('/booking', function (Request $request) use ($getClinicalVetServices
 
     $bookingCode = 'BK-'.strtoupper(Str::random(6));
 
-    $booking = Booking::create([
+    // Kapasitas slot ditegakkan di server (sebelumnya hanya tampilan):
+    // satu slot jam per tanggal. Kunci cache menahan dua request bersamaan
+    // sampai booking pertama tersimpan, jadi tidak bisa double-booking.
+    $slotValue = trim((string) $request->input('booking_slot', ''));
+    $slotLock = null;
+    if ($slotValue !== '') {
+        $slotLock = Cache::lock('booking-slot:'.$bookingDate.':'.md5($slotValue), 10);
+        $slotLock->block(5);
+
+        $slotTaken = Booking::query()
+            ->where('status', '!=', 'cancelled')
+            ->whereDate('booking_date', $bookingDate)
+            ->where('special_notes', 'like', '%Slot Jam: '.$slotValue.'%')
+            ->exists();
+
+        if ($slotTaken) {
+            $slotLock->release();
+
+            throw ValidationException::withMessages([
+                'booking_slot' => 'Slot '.$slotValue.' pada tanggal tersebut sudah penuh. Silakan pilih slot lain.',
+            ]);
+        }
+    }
+
+    try {
+        $booking = Booking::create([
         'booking_code' => $bookingCode,
         'user_id' => Auth::id(),
         'service_package_id' => $package->id,
@@ -347,7 +397,10 @@ Route::post('/booking', function (Request $request) use ($getClinicalVetServices
         'final_amount' => $finalAmount,
         'payment_status' => 'unpaid',
         'status' => 'pending',
-    ]);
+        ]);
+    } finally {
+        $slotLock?->release();
+    }
 
     if ($paymentMethod !== 'pay_on_site') {
         $redirectUrl = route('bookings.payment', $booking->id);
@@ -378,7 +431,7 @@ Route::post('/booking', function (Request $request) use ($getClinicalVetServices
     }
 
     return back()->with('status', $statusMessage);
-})->name('booking.post');
+})->middleware('throttle:20,1')->name('booking.post');
 
 Route::get('/blog', function () {
     $posts = Post::with('user')
@@ -429,7 +482,7 @@ Route::post('/login', function (Request $request) {
     return back()->withErrors([
         'username' => 'Username/email atau kata sandi tidak cocok dengan data pengguna kami.',
     ])->onlyInput('username');
-})->name('login.post');
+})->middleware('throttle:10,1')->name('login.post');
 
 Route::post('/logout', function (Request $request) {
     Auth::logout();
@@ -448,7 +501,7 @@ Route::post('/register', function (Request $request) {
         'name' => 'required|string|max:100',
         'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email', User::reservedEmailRule()],
         'username' => ['nullable', 'string', 'max:50', 'unique:users,username', User::reservedUsernameRule()],
-        'password' => 'required|string|min:6|confirmed',
+        'password' => 'required|string|min:8|confirmed',
     ]);
 
     $user = User::create([
@@ -463,7 +516,7 @@ Route::post('/register', function (Request $request) {
     $request->session()->regenerate();
 
     return redirect()->route('home')->with('status', 'Pendaftaran berhasil! Selamat datang di MEOW Pet Shop n Care, '.$user->name.'.');
-})->name('register.post');
+})->middleware('throttle:10,1')->name('register.post');
 
 // Pelanggan: Alur Checkout & Customer Portal
 Route::middleware('auth')->group(function () {

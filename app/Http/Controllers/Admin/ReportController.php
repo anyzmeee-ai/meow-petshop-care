@@ -26,10 +26,18 @@ class ReportController extends Controller
         $periodLabel = 'Semua Periode';
 
         if ($startDate && $endDate) {
-            $period = 'custom';
-            $start = Carbon::parse($startDate)->startOfDay();
-            $end = Carbon::parse($endDate)->endOfDay();
-            $periodLabel = $start->translatedFormat('d M Y').' - '.$end->translatedFormat('d M Y');
+            try {
+                $start = Carbon::parse($startDate)->startOfDay();
+                $end = Carbon::parse($endDate)->endOfDay();
+                $period = 'custom';
+                $periodLabel = $start->translatedFormat('d M Y').' - '.$end->translatedFormat('d M Y');
+            } catch (\Throwable) {
+                // Tanggal tidak valid: tampilkan semua periode, jangan 500.
+                $start = null;
+                $end = null;
+                $period = 'all';
+                $periodLabel = 'Semua Waktu Operasional';
+            }
         } elseif ($period === 'today') {
             $start = Carbon::today()->startOfDay();
             $end = Carbon::today()->endOfDay();
@@ -59,7 +67,7 @@ class ReportController extends Controller
 
         $allOrders = (clone $orderQuery)->latest()->get();
         $completedOrders = $allOrders->where('status', 'completed');
-        $productRevenue = (int) $completedOrders->sum('total_amount');
+        $productRevenue = (int) $completedOrders->sum(fn (Order $order): int => (int) ($order->final_amount ?: $order->total_amount));
         $completedOrdersCount = $completedOrders->count();
         $totalOrdersCount = $allOrders->count();
         $pendingOrdersCount = $allOrders->whereIn('status', ['pending', 'processing', 'shipping'])->count();
@@ -78,7 +86,7 @@ class ReportController extends Controller
 
         // If there are few completed in demo, include confirmed/in_progress for potential if completed is 0,
         // but report completed revenue strictly as realized revenue
-        $serviceRevenue = (int) $completedBookings->sum('total_price');
+        $serviceRevenue = (int) $completedBookings->sum(fn (Booking $booking): int => (int) ($booking->final_amount ?: $booking->total_price));
         $completedBookingsCount = $completedBookings->count();
         $totalBookingsCount = $allBookings->count();
         $activeBookingsCount = $allBookings->whereIn('status', ['pending', 'confirmed', 'in_progress'])->count();
@@ -101,16 +109,18 @@ class ReportController extends Controller
         $boardingRevenue = 0;
         foreach ($completedBookings as $b) {
             $type = $b->servicePackage?->service_type ?? 'grooming';
+            $amount = (int) ($b->final_amount ?: $b->total_price);
             if ($type === 'boarding') {
-                $boardingRevenue += $b->total_price;
+                $boardingRevenue += $amount;
             } else {
-                $groomingRevenue += $b->total_price;
+                $groomingRevenue += $amount;
             }
         }
 
         // Top Selling Products (Aggregated from OrderItems)
         $topProductsQuery = OrderItem::selectRaw('product_id, SUM(quantity) as total_qty, SUM(subtotal) as total_sales')
-            ->join('orders', 'orders.id', '=', 'order_items.order_id');
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->where('orders.status', 'completed');
 
         if ($start && $end) {
             $topProductsQuery->whereBetween('orders.created_at', [$start, $end]);
@@ -123,7 +133,8 @@ class ReportController extends Controller
             ->get();
 
         // Top Service Packages
-        $topServicesQuery = Booking::selectRaw('service_package_id, COUNT(*) as booking_count, SUM(total_price) as total_revenue');
+        $topServicesQuery = Booking::selectRaw('service_package_id, COUNT(*) as booking_count, SUM(COALESCE(NULLIF(final_amount, 0), total_price)) as total_revenue')
+            ->where('status', 'completed');
 
         if ($start && $end) {
             $topServicesQuery->whereBetween('created_at', [$start, $end]);

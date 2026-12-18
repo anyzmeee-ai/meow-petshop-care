@@ -74,7 +74,7 @@ class UserController extends Controller
             'name' => 'required|string|max:100',
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email', User::reservedEmailRule()],
             'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username', User::reservedUsernameRule()],
-            'password' => 'required|string|min:6',
+            'password' => 'required|string|min:8',
             'role' => 'required|in:admin,staff,pelanggan',
         ], [
             'name.required' => 'Nama pengguna wajib diisi.',
@@ -120,7 +120,7 @@ class UserController extends Controller
             'name' => 'required|string|max:100',
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email,'.$user->id, User::reservedEmailRule($user->email)],
             'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username,'.$user->id, User::reservedUsernameRule($user->username)],
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:8',
             'role' => 'required|in:admin,staff,pelanggan',
         ], [
             'name.required' => 'Nama pengguna wajib diisi.',

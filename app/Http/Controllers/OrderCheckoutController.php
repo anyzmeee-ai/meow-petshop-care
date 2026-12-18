@@ -100,6 +100,12 @@ class OrderCheckoutController extends Controller
             foreach ($aggregatedQuantities as $productId => $qty) {
                 $product = $products->get((int) $productId);
 
+                if ($product && ! $product->is_active) {
+                    throw ValidationException::withMessages([
+                        'items' => "Produk {$product->name} sedang tidak tersedia. Silakan hapus dari keranjang.",
+                    ]);
+                }
+
                 if (! $product || $product->stock < $qty) {
                     $available = $product ? $product->stock : 0;
                     $productName = $product ? $product->name : 'tersebut';

@@ -83,6 +83,14 @@ class OrderPaymentController extends Controller
                 ->with('status', 'Pesanan COD tidak memerlukan bukti pembayaran.');
         }
 
+        // Bukti hanya boleh diunggah saat pembayaran memang menunggu.
+        // Tanpa penjagaan ini, order yang sudah lunas/selesai/dibatalkan
+        // bisa diturunkan lagi ke pending_verification.
+        if ($orderModel->payment_status === 'paid' || in_array($orderModel->status, ['completed', 'cancelled'], true)) {
+            return redirect()->route('account.orders.show', $orderModel->order_code)
+                ->with('status', 'Pembayaran pesanan ini sudah selesai atau pesanan sudah ditutup, bukti transfer tidak dapat diubah.');
+        }
+
         $request->validate([
             'payment_proof' => 'required|image|mimes:jpeg,jpg,png,webp|max:2048',
         ], [

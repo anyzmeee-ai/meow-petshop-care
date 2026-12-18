@@ -98,6 +98,24 @@ class BookingController extends Controller
         ]);
 
         $status = $validated['status'];
+
+        // Transisi hanya maju; completed/cancelled adalah status akhir.
+        $allowedTransitions = [
+            'pending' => ['confirmed', 'picked_up', 'in_progress', 'delivering', 'completed', 'cancelled'],
+            'confirmed' => ['picked_up', 'in_progress', 'delivering', 'completed', 'cancelled'],
+            'picked_up' => ['in_progress', 'delivering', 'completed', 'cancelled'],
+            'in_progress' => ['delivering', 'completed', 'cancelled'],
+            'delivering' => ['completed', 'cancelled'],
+            'completed' => [],
+            'cancelled' => [],
+        ];
+
+        if ($status !== $booking->status
+            && ! in_array($status, $allowedTransitions[$booking->status] ?? [], true)) {
+            return redirect()->back()
+                ->with('status', "Status reservasi #{$booking->booking_code} tidak dapat diubah dari {$booking->status} ke {$status}.");
+        }
+
         $updateData = ['status' => $status];
 
         // Jika reservasi diselesaikan dan belum lunas, otomatis tandai lunas
@@ -118,9 +136,15 @@ class BookingController extends Controller
      */
     public function verifyPayment(Booking $booking): RedirectResponse
     {
+        if ($booking->payment_status !== 'pending_verification'
+            || in_array($booking->status, ['completed', 'cancelled'], true)) {
+            return redirect()->back()
+                ->with('status', "Pembayaran reservasi #{$booking->booking_code} tidak sedang menunggu verifikasi.");
+        }
+
         $booking->update([
             'payment_status' => 'paid',
-            'status' => 'confirmed',
+            'status' => $booking->status === 'pending' ? 'confirmed' : $booking->status,
             'payment_notes' => null,
         ]);
 
@@ -133,6 +157,12 @@ class BookingController extends Controller
      */
     public function rejectPayment(Request $request, Booking $booking): RedirectResponse
     {
+        if ($booking->payment_status !== 'pending_verification'
+            || in_array($booking->status, ['completed', 'cancelled'], true)) {
+            return redirect()->back()
+                ->with('status', "Pembayaran reservasi #{$booking->booking_code} tidak sedang menunggu verifikasi.");
+        }
+
         $validated = $request->validate([
             'payment_notes' => 'required|string|max:500',
         ], [
