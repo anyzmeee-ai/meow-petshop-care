@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Order;
 use App\Models\Product;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -43,9 +44,13 @@ class AppServiceProvider extends ServiceProvider
 
         // View Composer notifikasi dinamis khusus layout Admin (tidak dijalankan di halaman publik)
         View::composer('layouts.admin', function (ViewInstance $view): void {
-            $pendingVerificationOrdersCount = Order::where('status', '!=', 'cancelled')
-                ->where('payment_status', 'pending_verification')
-                ->count();
+            $isStaff = Auth::check() && Auth::user()->isStaff();
+
+            $pendingVerificationOrdersCount = $isStaff
+                ? 0
+                : Order::where('status', '!=', 'cancelled')
+                    ->where('payment_status', 'pending_verification')
+                    ->count();
 
             $pendingConfirmOrdersCount = Order::where('status', 'pending')
                 ->whereNotIn('payment_status', ['pending_verification', 'paid'])
@@ -53,9 +58,11 @@ class AppServiceProvider extends ServiceProvider
 
             $attentionOrdersCount = $pendingVerificationOrdersCount + $pendingConfirmOrdersCount;
             $pendingBookingsCount = Booking::where('status', 'pending')->count();
-            $lowStockProductsCount = Product::where('is_active', true)
-                ->where('stock', '<', 5)
-                ->count();
+            $lowStockProductsCount = $isStaff
+                ? 0
+                : Product::where('is_active', true)
+                    ->where('stock', '<', 5)
+                    ->count();
 
             $notifications = collect();
 

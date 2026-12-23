@@ -360,9 +360,14 @@
                     </a>
                 </div>
 
-                <!-- Group 3: Produk, Layanan & Blog -->
+                @php
+                    $isStaffSidebar = auth()->check() && auth()->user()->isStaff();
+                @endphp
+
+                @unless($isStaffSidebar)
+                <!-- Group 3: Master Data -->
                 <div class="space-y-1">
-                    <p class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2">Produk & Layanan</p>
+                    <p class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2">Master Data</p>
 
                     <a href="{{ route('admin.products.index') }}" 
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('admin.products*') ? 'bg-[#f97316] text-white font-bold shadow-md shadow-orange-500/20' : 'text-stone-300 hover:bg-stone-800/60 hover:text-white' }}">
@@ -376,6 +381,27 @@
                         <span>Kelola Layanan</span>
                     </a>
 
+                    @if (!auth()->check() || auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin')
+                    <a href="{{ route('admin.customers.index') }}" 
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('admin.customers*') ? 'bg-[#f97316] text-white font-bold shadow-md shadow-orange-500/20' : 'text-stone-300 hover:bg-stone-800/60 hover:text-white' }}">
+                        <i data-lucide="paw-print" class="w-5 h-5"></i>
+                        <span>Pelanggan & Anabul</span>
+                    </a>
+                    @endif
+
+                    @if (!auth()->check() || (auth()->check() && auth()->user()->isSuperAdmin()))
+                    <a href="{{ route('admin.users.index') }}" 
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('admin.users*') ? 'bg-[#f97316] text-white font-bold shadow-md shadow-orange-500/20' : 'text-stone-300 hover:bg-stone-800/60 hover:text-white' }}">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                        <span>Kelola Akun</span>
+                    </a>
+                    @endif
+                </div>
+
+                <!-- Group 4: Konten Website -->
+                <div class="space-y-1">
+                    <p class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2">Konten Website</p>
+
                     <a href="{{ route('admin.blogs.index') }}" 
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('admin.blogs*') ? 'bg-[#f97316] text-white font-bold shadow-md shadow-orange-500/20' : 'text-stone-300 hover:bg-stone-800/60 hover:text-white' }}">
                         <i data-lucide="file-text" class="w-5 h-5"></i>
@@ -383,7 +409,7 @@
                     </a>
                 </div>
 
-                <!-- Group 4: Laporan -->
+                <!-- Group 5: Laporan -->
                 <div class="space-y-1">
                     <p class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2">Laporan</p>
 
@@ -393,23 +419,11 @@
                         <span>Laporan & Omzet</span>
                     </a>
                 </div>
+                @endunless
 
-                <!-- Group 5: Superadmin (Khusus Superadmin) -->
-                @if (!auth()->check() || (auth()->check() && auth()->user()->isSuperAdmin()))
-                <div class="space-y-1">
-                    <p class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2">Superadmin</p>
-
-                    <a href="{{ route('admin.users.index') }}" 
-                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('admin.users*') ? 'bg-[#f97316] text-white font-bold shadow-md shadow-orange-500/20' : 'text-stone-300 hover:bg-stone-800/60 hover:text-white' }}">
-                        <i data-lucide="users" class="w-5 h-5"></i>
-                        <span>Kelola Akun</span>
-                    </a>
-                </div>
-                @endif
-
-                <!-- Group 6: GENERAL (Setting, Mode Gelap/Terang, Lihat Website, Logout) -->
+                <!-- Group 6: Pengaturan & Sistem -->
                 <div class="space-y-1 pt-2 border-t border-stone-800/70">
-                    <p class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2">GENERAL</p>
+                    <p class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-2">Pengaturan & Sistem</p>
 
                     <!-- 1. Pengaturan (Pengaturan Akun: Profil, Biodata, Password) -->
                     <a href="{{ route('admin.settings.index') }}" 

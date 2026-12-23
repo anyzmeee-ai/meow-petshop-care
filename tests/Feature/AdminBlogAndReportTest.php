@@ -159,20 +159,20 @@ class AdminBlogAndReportTest extends TestCase
     }
 
     /**
-     * Test customer data page is removed for admin role.
+     * Test read-only Pelanggan & Anabul directory replaces the removed legacy Data Pelanggan page.
      */
-    public function test_customer_data_page_is_removed_for_admin_role(): void
+    public function test_customer_directory_page_is_available_as_read_only_pelanggan_dan_anabul(): void
     {
-        // 1. Route admin.customers.index does not exist
-        $this->assertFalse(Route::has('admin.customers.index'));
+        $this->assertTrue(Route::has('admin.customers.index'));
 
-        // 2. Accessing /admin/customers gives 404
-        $response = $this->get('/admin/customers');
-        $response->assertStatus(404);
+        $response = $this->get(route('admin.customers.index'));
+        $response->assertStatus(200);
+        $response->assertSee('Pelanggan &amp; Anabul', false);
+        $response->assertSee('Read-Only', false);
 
-        // 3. Admin sidebar does not render "Data Pelanggan" navigation link
         $dashboardResponse = $this->get(route('admin.dashboard'));
         $dashboardResponse->assertStatus(200);
+        $dashboardResponse->assertSee('Pelanggan & Anabul', false);
         $dashboardResponse->assertDontSee('Data Pelanggan', false);
     }
 

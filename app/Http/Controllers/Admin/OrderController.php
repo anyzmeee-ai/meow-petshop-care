@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -40,17 +41,24 @@ class OrderController extends Controller
 
         $orders = $query->paginate(10)->withQueryString();
 
+        $isStaff = Auth::check() && Auth::user()->isStaff();
+
         $totalOrdersCount = Order::count();
         $pendingOrdersCount = Order::where('status', 'pending')->count();
         $processingOrdersCount = Order::whereIn('status', ['processing', 'shipping'])->count();
         $completedOrdersCount = Order::where('status', 'completed')->count();
-        $totalSalesAmount = (int) Order::where('status', 'completed')
-            ->selectRaw('COALESCE(SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END), 0) as total')
-            ->value('total');
-        $pendingVerificationCount = Order::where('payment_status', 'pending_verification')->count();
+        $totalSalesAmount = $isStaff
+            ? null
+            : (int) Order::where('status', 'completed')
+                ->selectRaw('COALESCE(SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END), 0) as total')
+                ->value('total');
+        $pendingVerificationCount = $isStaff
+            ? 0
+            : Order::where('payment_status', 'pending_verification')->count();
 
         return view('pages.admin.orders.index', compact(
             'orders',
+            'isStaff',
             'totalOrdersCount',
             'pendingOrdersCount',
             'processingOrdersCount',

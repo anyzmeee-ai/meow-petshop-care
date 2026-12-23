@@ -5,11 +5,15 @@
 @section('page_subtitle', 'Pantau metrik penjualan produk, antrean booking layanan, dan kapasitas pet hotel hari ini.')
 
 @section('content')
+@php
+    $isStaff = $isStaff ?? (auth()->check() && auth()->user()->isStaff());
+@endphp
 <div class="space-y-8">
 
-    <!-- 4 Key Statistics Cards (Dynamic from Database) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <!-- Key Statistics Cards (Dynamic from Database) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 {{ $isStaff ? 'lg:grid-cols-3' : 'lg:grid-cols-4' }} gap-5">
         
+        @unless($isStaff)
         <!-- Card 1: Omzet Total -->
         <div class="bg-[#FCFAF6] rounded-3xl p-6 border border-[#E2E0D8] shadow-xs hover:shadow-md transition-all group">
             <div class="flex items-center justify-between mb-3.5">
@@ -26,6 +30,7 @@
                 </p>
             </div>
         </div>
+        @endunless
 
         <!-- Card 2: Booking Hari Ini -->
         <div class="bg-[#FCFAF6] rounded-3xl p-6 border border-[#E2E0D8] shadow-xs hover:shadow-md transition-all group">
@@ -86,7 +91,7 @@
     </div>
 
     <!-- Main Content Widgets Grid (3 Columns) -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
         
         <!-- Widget 1: Kapasitas Pet Hotel (Boarding Ber-AC) -->
         @php
@@ -132,15 +137,17 @@
         </div>
 
         <!-- Widget 2: Peringatan Stok Menipis (Dynamic) -->
-        <div class="bg-[#FCFAF6] rounded-3xl p-6 border border-[#E2E0D8] shadow-xs space-y-4">
+        <div class="bg-[#FCFAF6] rounded-3xl p-6 border border-[#E2E0D8] shadow-xs h-full flex flex-col space-y-4">
             <div class="flex items-center justify-between">
                 <h4 class="font-extrabold text-[#2D2E31] text-sm flex items-center gap-2">
                     <i data-lucide="package" class="w-4 h-4 text-[#6A6C70]"></i>
                     <span>Produk Butuh Restock</span>
                 </h4>
+                @unless($isStaff)
                 <a href="{{ route('admin.products.index') }}" class="text-[11px] font-bold text-[#6A6C70] hover:text-[#D95D28] transition-colors">
                     Kelola
                 </a>
+                @endunless
             </div>
 
             <div class="space-y-2.5">
@@ -164,7 +171,7 @@
         </div>
 
         <!-- Widget 3: Jadwal Dokter Jaga Hari Ini -->
-        <div class="bg-[#FCFAF6] rounded-3xl p-6 border border-[#E2E0D8] shadow-xs space-y-4">
+        <div class="bg-[#FCFAF6] rounded-3xl p-6 border border-[#E2E0D8] shadow-xs h-full flex flex-col space-y-4">
             <div class="flex items-center justify-between">
                 <h4 class="font-extrabold text-[#2D2E31] text-sm flex items-center gap-2">
                     <i data-lucide="stethoscope" class="w-4 h-4 text-[#6A6C70]"></i>
@@ -191,8 +198,9 @@
     </div>
 
     <!-- Lower Dashboard Row: 7-Day Revenue Chart & Recent Activities -->
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
 
+        @unless($isStaff)
         <!-- Left (7 cols): Grafik Pendapatan 7 Hari Terakhir -->
         <div class="xl:col-span-7 bg-[#FCFAF6] rounded-3xl p-6 border border-[#E2E0D8] shadow-xs space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -284,9 +292,10 @@
                 <span class="font-semibold text-[#2D2E31] whitespace-nowrap">Status Lunas / Selesai</span>
             </div>
         </div>
+        @endunless
 
-        <!-- Right (5 cols): Daftar Aktivitas Terbaru -->
-        <div class="xl:col-span-5 bg-[#FCFAF6] rounded-3xl p-6 border border-[#E2E0D8] shadow-xs space-y-4">
+        <!-- Right: Daftar Aktivitas Terbaru -->
+        <div class="{{ $isStaff ? 'xl:col-span-12' : 'xl:col-span-5' }} bg-[#FCFAF6] rounded-3xl p-6 border border-[#E2E0D8] shadow-xs h-full flex flex-col space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <div>
                     <h4 class="font-extrabold text-[#2D2E31] text-sm flex items-center gap-2">

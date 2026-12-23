@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
@@ -548,31 +549,35 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         $appTz = config('app.timezone', 'Asia/Jakarta');
         $today = Carbon::now($appTz)->startOfDay();
         $todayDate = $today->toDateString();
+        $isStaff = auth()->check() && auth()->user()->isStaff();
 
-        // Total Pendapatan: seluruh transaksi produk & layanan yang sudah berstatus Lunas (tidak dibatalkan)
-        $paidOrdersTotalRevenue = (int) Order::where('status', '!=', 'cancelled')
-            ->where(function ($query): void {
-                $query->where('payment_status', 'paid')
-                    ->orWhere(function ($q): void {
-                        $q->where('status', 'completed')
-                            ->where('payment_status', '!=', 'rejected');
-                    });
-            })
-            ->selectRaw('COALESCE(SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END), 0) as total')
-            ->value('total');
+        // Total Pendapatan: hanya dihitung & dikirim untuk Admin & Super Admin (disembunyikan dari Staff)
+        $totalRevenue = null;
+        if (! $isStaff) {
+            $paidOrdersTotalRevenue = (int) Order::where('status', '!=', 'cancelled')
+                ->where(function ($query): void {
+                    $query->where('payment_status', 'paid')
+                        ->orWhere(function ($q): void {
+                            $q->where('status', 'completed')
+                                ->where('payment_status', '!=', 'rejected');
+                        });
+                })
+                ->selectRaw('COALESCE(SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END), 0) as total')
+                ->value('total');
 
-        $paidBookingsTotalRevenue = (int) Booking::where('status', '!=', 'cancelled')
-            ->where(function ($query): void {
-                $query->where('payment_status', 'paid')
-                    ->orWhere(function ($q): void {
-                        $q->where('status', 'completed')
-                            ->where('payment_status', '!=', 'rejected');
-                    });
-            })
-            ->selectRaw('COALESCE(SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_price END), 0) as total')
-            ->value('total');
+            $paidBookingsTotalRevenue = (int) Booking::where('status', '!=', 'cancelled')
+                ->where(function ($query): void {
+                    $query->where('payment_status', 'paid')
+                        ->orWhere(function ($q): void {
+                            $q->where('status', 'completed')
+                                ->where('payment_status', '!=', 'rejected');
+                        });
+                })
+                ->selectRaw('COALESCE(SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_price END), 0) as total')
+                ->value('total');
 
-        $totalRevenue = $paidOrdersTotalRevenue + $paidBookingsTotalRevenue;
+            $totalRevenue = $paidOrdersTotalRevenue + $paidBookingsTotalRevenue;
+        }
 
         $todayBookingsCount = Booking::whereDate('booking_date', $todayDate)
             ->where('status', '!=', 'cancelled')
@@ -677,72 +682,78 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         $totalProductsCount = Product::count();
         $totalCustomersCount = User::where('role', 'pelanggan')->count();
 
-        // Grafik Pendapatan Lunas 7 Hari Terakhir (Produk + Layanan)
-        $chartStart = Carbon::now($appTz)->subDays(6)->startOfDay();
-        $chartEnd = Carbon::now($appTz)->endOfDay();
+        // Grafik Pendapatan Lunas 7 Hari Terakhir (hanya untuk Admin & Super Admin)
+        $revenueChartDays = collect();
+        $revenueSevenDayTotal = null;
+        $maxDailyRevenue = null;
 
-        $paidOrdersLast7Days = Order::select('id', 'total_amount', 'final_amount', 'created_at')
-            ->where('status', '!=', 'cancelled')
-            ->where(function ($query): void {
-                $query->where('payment_status', 'paid')
-                    ->orWhere(function ($q): void {
-                        $q->where('status', 'completed')
-                            ->where('payment_status', '!=', 'rejected');
-                    });
-            })
-            ->whereBetween('created_at', [$chartStart, $chartEnd])
-            ->get()
-            ->groupBy(fn (Order $order): string => $order->created_at->timezone($appTz)->toDateString())
-            ->map(fn ($items): int => (int) $items->sum(fn (Order $o): int => $o->final_amount > 0 ? $o->final_amount : $o->total_amount));
+        if (! $isStaff) {
+            $chartStart = Carbon::now($appTz)->subDays(6)->startOfDay();
+            $chartEnd = Carbon::now($appTz)->endOfDay();
 
-        $paidBookingsLast7Days = Booking::select('id', 'total_price', 'final_amount', 'created_at')
-            ->where('status', '!=', 'cancelled')
-            ->where(function ($query): void {
-                $query->where('payment_status', 'paid')
-                    ->orWhere(function ($q): void {
-                        $q->where('status', 'completed')
-                            ->where('payment_status', '!=', 'rejected');
-                    });
-            })
-            ->whereBetween('created_at', [$chartStart, $chartEnd])
-            ->get()
-            ->groupBy(fn (Booking $booking): string => $booking->created_at->timezone($appTz)->toDateString())
-            ->map(fn ($items): int => (int) $items->sum(fn (Booking $b): int => $b->final_amount > 0 ? $b->final_amount : $b->total_price));
+            $paidOrdersLast7Days = Order::select('id', 'total_amount', 'final_amount', 'created_at')
+                ->where('status', '!=', 'cancelled')
+                ->where(function ($query): void {
+                    $query->where('payment_status', 'paid')
+                        ->orWhere(function ($q): void {
+                            $q->where('status', 'completed')
+                                ->where('payment_status', '!=', 'rejected');
+                        });
+                })
+                ->whereBetween('created_at', [$chartStart, $chartEnd])
+                ->get()
+                ->groupBy(fn (Order $order): string => $order->created_at->timezone($appTz)->toDateString())
+                ->map(fn ($items): int => (int) $items->sum(fn (Order $o): int => $o->final_amount > 0 ? $o->final_amount : $o->total_amount));
 
-        $revenueChartDays = collect(range(6, 0))->map(function (int $daysAgo) use ($appTz, $paidOrdersLast7Days, $paidBookingsLast7Days): array {
-            $day = Carbon::now($appTz)->subDays($daysAgo);
-            $dateKey = $day->toDateString();
-            $ordersRevenue = (int) ($paidOrdersLast7Days[$dateKey] ?? 0);
-            $bookingsRevenue = (int) ($paidBookingsLast7Days[$dateKey] ?? 0);
+            $paidBookingsLast7Days = Booking::select('id', 'total_price', 'final_amount', 'created_at')
+                ->where('status', '!=', 'cancelled')
+                ->where(function ($query): void {
+                    $query->where('payment_status', 'paid')
+                        ->orWhere(function ($q): void {
+                            $q->where('status', 'completed')
+                                ->where('payment_status', '!=', 'rejected');
+                        });
+                })
+                ->whereBetween('created_at', [$chartStart, $chartEnd])
+                ->get()
+                ->groupBy(fn (Booking $booking): string => $booking->created_at->timezone($appTz)->toDateString())
+                ->map(fn ($items): int => (int) $items->sum(fn (Booking $b): int => $b->final_amount > 0 ? $b->final_amount : $b->total_price));
 
-            return [
-                'date' => $dateKey,
-                'day_short' => $day->locale('id')->translatedFormat('D'),
-                'date_short' => $day->locale('id')->translatedFormat('d M'),
-                'full_date' => $day->locale('id')->translatedFormat('l, d F Y'),
-                'orders_revenue' => $ordersRevenue,
-                'bookings_revenue' => $bookingsRevenue,
-                'total' => $ordersRevenue + $bookingsRevenue,
-                'is_today' => $daysAgo === 0,
-            ];
-        });
+            $revenueChartDays = collect(range(6, 0))->map(function (int $daysAgo) use ($appTz, $paidOrdersLast7Days, $paidBookingsLast7Days): array {
+                $day = Carbon::now($appTz)->subDays($daysAgo);
+                $dateKey = $day->toDateString();
+                $ordersRevenue = (int) ($paidOrdersLast7Days[$dateKey] ?? 0);
+                $bookingsRevenue = (int) ($paidBookingsLast7Days[$dateKey] ?? 0);
 
-        $revenueSevenDayTotal = (int) $revenueChartDays->sum('total');
-        $maxDailyRevenue = (int) max(1, (int) $revenueChartDays->max('total'));
-        $revenueChartDays = $revenueChartDays->map(function (array $day) use ($maxDailyRevenue): array {
-            $day['height_percent'] = $day['total'] > 0
-                ? max(10, (int) round(($day['total'] / $maxDailyRevenue) * 100))
-                : 0;
+                return [
+                    'date' => $dateKey,
+                    'day_short' => $day->locale('id')->translatedFormat('D'),
+                    'date_short' => $day->locale('id')->translatedFormat('d M'),
+                    'full_date' => $day->locale('id')->translatedFormat('l, d F Y'),
+                    'orders_revenue' => $ordersRevenue,
+                    'bookings_revenue' => $bookingsRevenue,
+                    'total' => $ordersRevenue + $bookingsRevenue,
+                    'is_today' => $daysAgo === 0,
+                ];
+            });
 
-            return $day;
-        })->values();
+            $revenueSevenDayTotal = (int) $revenueChartDays->sum('total');
+            $maxDailyRevenue = (int) max(1, (int) $revenueChartDays->max('total'));
+            $revenueChartDays = $revenueChartDays->map(function (array $day) use ($maxDailyRevenue): array {
+                $day['height_percent'] = $day['total'] > 0
+                    ? max(10, (int) round(($day['total'] / $maxDailyRevenue) * 100))
+                    : 0;
+
+                return $day;
+            })->values();
+        }
 
         // Daftar 5 Aktivitas Terbaru (Gabungan Order Produk & Booking Layanan)
         $latestOrders = Order::select('id', 'order_code', 'customer_name', 'status', 'payment_status', 'total_amount', 'final_amount', 'created_at')
             ->latest()
             ->take(5)
             ->get()
-            ->map(function (Order $order) use ($appTz): array {
+            ->map(function (Order $order) use ($appTz, $isStaff): array {
                 $statusMeta = match ($order->status) {
                     'completed' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
                     'processing' => ['label' => 'Sedang Diproses', 'class' => 'bg-blue-50 text-blue-700 border-blue-200'],
@@ -756,7 +767,9 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
                     'type_label' => 'Produk',
                     'code' => '#'.$order->order_code,
                     'customer_name' => $order->customer_name,
-                    'subtitle' => 'Pesanan Produk • Rp '.number_format($order->final_amount ?: $order->total_amount, 0, ',', '.'),
+                    'subtitle' => $isStaff
+                        ? 'Pesanan Produk'
+                        : 'Pesanan Produk • Rp '.number_format($order->final_amount ?: $order->total_amount, 0, ',', '.'),
                     'status_label' => $statusMeta['label'],
                     'status_class' => $statusMeta['class'],
                     'created_at' => $order->created_at,
@@ -802,6 +815,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
             ->values();
 
         return view('pages.admin.dashboard', compact(
+            'isStaff',
             'totalRevenue',
             'todayBookingsCount',
             'pendingBookingsCount',
@@ -827,8 +841,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     // Operasional Toko: Transaksi Produk
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
-    Route::post('/orders/{order}/verify-payment', [AdminOrderController::class, 'verifyPayment'])->name('orders.verify-payment');
-    Route::post('/orders/{order}/reject-payment', [AdminOrderController::class, 'rejectPayment'])->name('orders.reject-payment');
+    Route::post('/orders/{order}/verify-payment', [AdminOrderController::class, 'verifyPayment'])
+        ->middleware('admin.only')
+        ->name('orders.verify-payment');
+    Route::post('/orders/{order}/reject-payment', [AdminOrderController::class, 'rejectPayment'])
+        ->middleware('admin.only')
+        ->name('orders.reject-payment');
 
     // Operasional Toko: Transaksi Layanan
     Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
@@ -836,27 +854,33 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::post('/bookings/{booking}/verify-payment', [AdminBookingController::class, 'verifyPayment'])->name('bookings.verify-payment');
     Route::post('/bookings/{booking}/reject-payment', [AdminBookingController::class, 'rejectPayment'])->name('bookings.reject-payment');
 
-    // Produk & Layanan: CRUD Katalog Produk
-    Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
-    Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
-    Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
-    Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
+    // Khusus Admin & Super Admin (Staff diblokir 403)
+    Route::middleware('admin.only')->group(function () {
+        // Master Data: CRUD Katalog Produk
+        Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+        Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
+        Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
+        Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
 
-    // Produk & Layanan: CRUD Kelola Layanan
-    Route::get('/services', [AdminServicePackageController::class, 'index'])->name('services.index');
-    Route::post('/services', [AdminServicePackageController::class, 'store'])->name('services.store');
-    Route::put('/services/{service}', [AdminServicePackageController::class, 'update'])->name('services.update');
-    Route::delete('/services/{service}', [AdminServicePackageController::class, 'destroy'])->name('services.destroy');
+        // Master Data: CRUD Kelola Layanan
+        Route::get('/services', [AdminServicePackageController::class, 'index'])->name('services.index');
+        Route::post('/services', [AdminServicePackageController::class, 'store'])->name('services.store');
+        Route::put('/services/{service}', [AdminServicePackageController::class, 'update'])->name('services.update');
+        Route::delete('/services/{service}', [AdminServicePackageController::class, 'destroy'])->name('services.destroy');
 
-    // Laporan & Rekap Omzet
-    Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+        // Master Data: Pelanggan & Anabul (Read-only)
+        Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
 
-    // Konten & Edukasi: CRUD Kelola Blog
-    Route::get('/blogs', [AdminBlogController::class, 'index'])->name('blogs.index');
-    Route::post('/blogs', [AdminBlogController::class, 'store'])->name('blogs.store');
-    Route::put('/blogs/{post}', [AdminBlogController::class, 'update'])->name('blogs.update');
-    Route::delete('/blogs/{post}', [AdminBlogController::class, 'destroy'])->name('blogs.destroy');
-    Route::patch('/blogs/{post}/status', [AdminBlogController::class, 'toggleStatus'])->name('blogs.update-status');
+        // Laporan & Rekap Omzet
+        Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+
+        // Konten Website: CRUD Kelola Blog
+        Route::get('/blogs', [AdminBlogController::class, 'index'])->name('blogs.index');
+        Route::post('/blogs', [AdminBlogController::class, 'store'])->name('blogs.store');
+        Route::put('/blogs/{post}', [AdminBlogController::class, 'update'])->name('blogs.update');
+        Route::delete('/blogs/{post}', [AdminBlogController::class, 'destroy'])->name('blogs.destroy');
+        Route::patch('/blogs/{post}/status', [AdminBlogController::class, 'toggleStatus'])->name('blogs.update-status');
+    });
 
     // Superadmin: Kelola Akun Pengguna
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');

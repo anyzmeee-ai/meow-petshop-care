@@ -78,11 +78,6 @@
                                 Admin Toko
                             </span>
                         @endif
-
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            Aktif
-                        </span>
                     </div>
                 </div>
 

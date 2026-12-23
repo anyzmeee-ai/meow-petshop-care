@@ -5,6 +5,9 @@
 @section('page_subtitle', 'Pantau pesanan produk masuk, verifikasi status pembayaran, kurir antar, dan riwayat pesanan pelanggan.')
 
 @section('content')
+@php
+    $isStaff = $isStaff ?? (auth()->check() && auth()->user()->isStaff());
+@endphp
 <div class="space-y-6">
 
     <!-- Flash Status Notification -->
@@ -23,7 +26,7 @@
     @endif
 
     <!-- Alert: Pembayaran Menunggu Verifikasi -->
-    @if($pendingVerificationCount > 0)
+    @if(!$isStaff && $pendingVerificationCount > 0)
     <div class="p-4 rounded-3xl bg-amber-50 border border-amber-200/90 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-700 shrink-0 font-black">
@@ -44,8 +47,8 @@
     </div>
     @endif
 
-    <!-- 4 Quick Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Quick Stat Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 {{ $isStaff ? 'lg:grid-cols-3' : 'lg:grid-cols-4' }} gap-4">
         <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
             <div>
                 <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Total Transaksi</span>
@@ -79,6 +82,7 @@
             </div>
         </div>
 
+        @unless($isStaff)
         <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
             <div>
                 <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Omzet Selesai</span>
@@ -89,6 +93,7 @@
                 <i data-lucide="banknote" class="w-5 h-5"></i>
             </div>
         </div>
+        @endunless
     </div>
 
     <!-- Main Table Container -->
@@ -103,6 +108,7 @@
                class="px-3 py-1.5 rounded-xl transition-colors shrink-0 {{ !request('payment_status') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                 Semua Pembayaran
             </a>
+            @unless($isStaff)
             <a href="{{ route('admin.orders.index', array_merge(request()->except('payment_status', 'page'), ['payment_status' => 'pending_verification'])) }}" 
                class="px-3 py-1.5 rounded-xl transition-colors shrink-0 flex items-center gap-1.5 {{ request('payment_status') === 'pending_verification' ? 'bg-amber-500 text-white font-bold shadow-xs' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200' }}">
                 <span class="w-2 h-2 rounded-full bg-amber-400 {{ $pendingVerificationCount > 0 ? 'animate-ping' : '' }}"></span>
@@ -111,6 +117,7 @@
                 <span class="px-1.5 py-0.2 rounded-full text-[10px] font-black {{ request('payment_status') === 'pending_verification' ? 'bg-white text-amber-700' : 'bg-amber-500 text-white' }}">{{ $pendingVerificationCount }}</span>
                 @endif
             </a>
+            @endunless
             <a href="{{ route('admin.orders.index', array_merge(request()->except('payment_status', 'page'), ['payment_status' => 'paid'])) }}" 
                class="px-3 py-1.5 rounded-xl transition-colors shrink-0 {{ request('payment_status') === 'paid' ? 'bg-emerald-600 text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                 Lunas / Terverifikasi
@@ -486,6 +493,7 @@
                 </div>
             </div>
 
+            @unless($isStaff)
             <!-- Quick Action Verification Buttons -->
             <div id="modal_payment_action_card" class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
                 <span class="font-bold text-stone-700 uppercase tracking-wider text-[11px] block">
@@ -538,6 +546,7 @@
                     </div>
                 </form>
             </div>
+            @endunless
 
             <!-- Items Table Breakdown -->
             <div>
@@ -608,14 +617,20 @@
 
     function toggleRejectForm() {
         const form = document.getElementById('rejectPaymentForm');
-        form.classList.toggle('hidden');
+        if (form) form.classList.toggle('hidden');
     }
 
     function openOrderDetailModal(order) {
         document.getElementById('updateOrderStatusForm').action = '/admin/orders/' + order.id + '/status';
-        document.getElementById('verifyPaymentForm').action = '/admin/orders/' + order.id + '/verify-payment';
-        document.getElementById('rejectPaymentForm').action = '/admin/orders/' + order.id + '/reject-payment';
-        document.getElementById('rejectPaymentForm').classList.add('hidden');
+        const verifyForm = document.getElementById('verifyPaymentForm');
+        const rejectForm = document.getElementById('rejectPaymentForm');
+        if (verifyForm) {
+            verifyForm.action = '/admin/orders/' + order.id + '/verify-payment';
+        }
+        if (rejectForm) {
+            rejectForm.action = '/admin/orders/' + order.id + '/reject-payment';
+            rejectForm.classList.add('hidden');
+        }
 
         document.getElementById('modal_order_code_badge').innerText = '#' + order.order_code;
         document.getElementById('modal_customer_name').innerText = order.customer_name;
@@ -687,13 +702,17 @@
             document.getElementById('modal_rejection_notes_box').classList.add('hidden');
         }
 
-        // Action Buttons / Paid Notice
-        if (order.payment_status === 'paid') {
-            document.getElementById('modal_paid_notice').classList.remove('hidden');
-            document.getElementById('modal_action_buttons_container').classList.add('hidden');
-        } else {
-            document.getElementById('modal_paid_notice').classList.add('hidden');
-            document.getElementById('modal_action_buttons_container').classList.remove('hidden');
+        // Action Buttons / Paid Notice (Admin & Super Admin only)
+        const paidNotice = document.getElementById('modal_paid_notice');
+        const actionBtns = document.getElementById('modal_action_buttons_container');
+        if (paidNotice && actionBtns) {
+            if (order.payment_status === 'paid') {
+                paidNotice.classList.remove('hidden');
+                actionBtns.classList.add('hidden');
+            } else {
+                paidNotice.classList.add('hidden');
+                actionBtns.classList.remove('hidden');
+            }
         }
 
         // Render Items

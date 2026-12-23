@@ -673,6 +673,29 @@ class AdminDashboardTest extends TestCase
         $cleanDashboard->assertDontSee('#BK-1042', false);
         $cleanDashboard->assertSee('<span>Pengaturan</span>', false);
         $cleanDashboard->assertDontSee('<span>Setting</span>', false);
+        $cleanDashboard->assertSeeInOrder([
+            'Utama',
+            'Dashboard Utama',
+            'Operasional Toko',
+            'Transaksi Produk',
+            'Transaksi Layanan',
+            'Master Data',
+            'Katalog Produk',
+            'Kelola Layanan',
+            'Pelanggan & Anabul',
+            'Konten Website',
+            'Kelola Blog',
+            'Laporan',
+            'Laporan & Omzet',
+            'Pengaturan & Sistem',
+            'Pengaturan',
+            'Mode Gelap',
+            'Lihat Website',
+            'Logout',
+        ], false);
+        $cleanDashboard->assertDontSee('>Produk & Layanan</p>', false);
+        $cleanDashboard->assertDontSee('>GENERAL</p>', false);
+        $cleanDashboard->assertDontSee('>Superadmin</p>', false);
         $cleanDashboard->assertSee("if (localStorage.getItem('admin_theme') === 'dark')", false);
         $cleanDashboard->assertSee('color-scheme: dark;', false);
         $cleanDashboard->assertSee('lg:inset-auto lg:sticky lg:top-0 lg:shrink-0', false);

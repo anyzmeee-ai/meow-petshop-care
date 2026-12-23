@@ -50,8 +50,10 @@ class AdminUserManagementTest extends TestCase
         $response = $this->actingAs($superadmin)->get(route('admin.dashboard'));
 
         $response->assertStatus(200);
-        $response->assertSee('Superadmin', false);
+        $response->assertSee('Master Data', false);
+        $response->assertSee('Kelola Akun', false);
         $response->assertSee(route('admin.users.index'), false);
+        $response->assertDontSee('>Superadmin</p>', false);
     }
 
     /**
