@@ -34,11 +34,46 @@
         </div>
     @endif
 
+    @php
+        $activeTab = $activeTab ?? 'account';
+        $isSuperAdmin = $isSuperAdmin ?? ($user?->isSuperAdmin() ?? false);
+    @endphp
+
+    <!-- Tab Navigation -->
+    <div class="flex flex-wrap items-center gap-2 bg-[#FCFAF6] p-2 rounded-2xl border border-[#E2E0D8] shadow-xs w-fit">
+        <a href="{{ route('admin.settings.index', ['tab' => 'account']) }}"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap {{ $activeTab === 'account' ? 'bg-[#f97316] text-white shadow-sm' : 'text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#EFEFEA]' }}">
+            <i data-lucide="user-circle" class="w-4 h-4"></i>
+            <span>Akun Saya</span>
+        </a>
+
+        @if($isSuperAdmin)
+            <a href="{{ route('admin.settings.index', ['tab' => 'store']) }}"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap {{ $activeTab === 'store' ? 'bg-[#f97316] text-white shadow-sm' : 'text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#EFEFEA]' }}">
+                <i data-lucide="store" class="w-4 h-4"></i>
+                <span>Profil & Toko</span>
+            </a>
+
+            <a href="{{ route('admin.settings.index', ['tab' => 'payment']) }}"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap {{ $activeTab === 'payment' ? 'bg-[#f97316] text-white shadow-sm' : 'text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#EFEFEA]' }}">
+                <i data-lucide="credit-card" class="w-4 h-4"></i>
+                <span>Pembayaran</span>
+            </a>
+
+            <a href="{{ route('admin.settings.index', ['tab' => 'shipping']) }}"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap {{ $activeTab === 'shipping' ? 'bg-[#f97316] text-white shadow-sm' : 'text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#EFEFEA]' }}">
+                <i data-lucide="truck" class="w-4 h-4"></i>
+                <span>Pengiriman & Layanan</span>
+            </a>
+        @endif
+    </div>
+
+    @if($activeTab === 'account')
     <!-- Two-Column Layout -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         
         <!-- Left Column: Foto Profil & Info Cepat (Col Span 4) -->
-        <div class="lg:col-span-4 space-y-6">
+        <div class="lg:col-span-4 flex flex-col gap-6">
             
             <!-- Card 1: Avatar Profile Card -->
             <div class="bg-[#FCFAF6] rounded-3xl p-6 sm:p-7 border border-[#E2E0D8] shadow-xs text-center space-y-5">
@@ -110,13 +145,13 @@
                         </form>
                     @endif
 
-                    <p class="text-[10px] text-[#8C8E92] mt-1">Format: JPG, PNG, WEBP (Maksimal 3MB)</p>
+                    <p class="text-[10px] text-[#8C8E92] mt-1">Format: JPG, PNG, WEBP (Maksimal 2MB)</p>
                 </div>
 
             </div>
 
             <!-- Card 2: Ringkasan Akun & Keamanan -->
-            <div class="bg-[#FCFAF6] rounded-3xl p-6 border border-[#E2E0D8] shadow-xs space-y-4 text-xs">
+            <div class="bg-[#FCFAF6] rounded-3xl p-6 border border-[#E2E0D8] shadow-xs space-y-4 text-xs flex-1">
                 <h4 class="font-extrabold text-sm text-[#2D2E31] flex items-center gap-2">
                     <i data-lucide="shield-check" class="w-4 h-4 text-[#D95D28]"></i>
                     <span>Informasi Akun</span>
@@ -147,7 +182,7 @@
         </div>
 
         <!-- Right Column: Form Biodata & Ganti Password (Col Span 8) -->
-        <div class="lg:col-span-8 space-y-8">
+        <div class="lg:col-span-8 flex flex-col gap-6">
             
             <!-- SECTION 1: Biodata Akun -->
             <div class="bg-[#FCFAF6] rounded-3xl p-6 sm:p-8 border border-[#E2E0D8] shadow-xs space-y-6">
@@ -157,7 +192,7 @@
                     </div>
                     <div>
                         <h3 class="font-bold text-base text-[#2D2E31]">Biodata & Data Diri Akun</h3>
-                        <p class="text-xs text-[#6A6C70]">Perbarui nama lengkap, username, email, dan nomor telepon kontak Anda.</p>
+                        <p class="text-xs text-[#6A6C70]">Perbarui nama lengkap, email, dan nomor telepon kontak Anda.</p>
                     </div>
                 </div>
 
@@ -177,23 +212,30 @@
                                    value="{{ old('name', $user->name) }}" 
                                    required 
                                    placeholder="Contoh: Admin Toko MEOW"
-                                   class="w-full px-4 py-3 rounded-2xl border border-[#E2E0D8] bg-[#F7F6F2] text-xs sm:text-sm font-medium text-[#2D2E31] focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
+                                   class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
                         </div>
 
-                        <!-- Username -->
+                        <!-- Username (Locked) -->
                         <div>
                             <label for="username" class="block font-bold text-xs text-[#2D2E31] mb-2">
                                 Username Login
                             </label>
                             <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#8C8E92] font-semibold text-xs sm:text-sm">@</span>
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-semibold text-xs sm:text-sm">@</span>
                                 <input type="text" 
                                        id="username" 
-                                       name="username" 
-                                       value="{{ old('username', $user->username) }}" 
-                                       placeholder="username_admin"
-                                       class="w-full pl-8 pr-4 py-3 rounded-2xl border border-[#E2E0D8] bg-[#F7F6F2] text-xs sm:text-sm font-medium text-[#2D2E31] focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
+                                       value="{{ $user->username ?? '-' }}" 
+                                       readonly
+                                       disabled
+                                       class="w-full pl-8 pr-10 py-3 rounded-2xl border border-slate-200 bg-slate-100 text-slate-500 cursor-not-allowed text-xs sm:text-sm font-medium outline-none">
+                                <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 pointer-events-none" title="Username terkunci">
+                                    <i data-lucide="lock" class="w-4 h-4"></i>
+                                </span>
                             </div>
+                            <p class="mt-1.5 text-[11px] text-slate-500 flex items-center gap-1">
+                                <i data-lucide="info" class="w-3 h-3 shrink-0"></i>
+                                <span>Username bersifat permanen dan tidak dapat diubah.</span>
+                            </p>
                         </div>
 
                         <!-- Email -->
@@ -207,20 +249,20 @@
                                    value="{{ old('email', $user->email) }}" 
                                    required 
                                    placeholder="admin@meowpetshop.com"
-                                   class="w-full px-4 py-3 rounded-2xl border border-[#E2E0D8] bg-[#F7F6F2] text-xs sm:text-sm font-medium text-[#2D2E31] focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
+                                   class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
                         </div>
 
-                        <!-- Nomor Telepon / WA -->
+                        <!-- Nomor Telepon / WA Pribadi -->
                         <div>
                             <label for="phone" class="block font-bold text-xs text-[#2D2E31] mb-2">
-                                Nomor WhatsApp / Telepon
+                                Nomor Telepon / WA Pribadi
                             </label>
                             <input type="text" 
                                    id="phone" 
                                    name="phone" 
                                    value="{{ old('phone', $user->phone) }}" 
-                                   placeholder="{{ config('store.phone_display') }}"
-                                   class="w-full px-4 py-3 rounded-2xl border border-[#E2E0D8] bg-[#F7F6F2] text-xs sm:text-sm font-medium text-[#2D2E31] focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
+                                   placeholder="Contoh: 081234567890"
+                                   class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
                         </div>
                     </div>
 
@@ -261,7 +303,7 @@
                                    name="current_password" 
                                    required 
                                    placeholder="Masukkan kata sandi lama Anda"
-                                   class="w-full px-4 py-3 pr-11 rounded-2xl border border-[#E2E0D8] bg-[#F7F6F2] text-xs sm:text-sm font-medium text-[#2D2E31] focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
+                                   class="w-full px-4 py-3 pr-11 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
                             <button type="button" 
                                     onclick="togglePasswordVisibility('current_password', this)"
                                     class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#8C8E92] hover:text-[#2D2E31] cursor-pointer">
@@ -281,8 +323,9 @@
                                        id="password" 
                                        name="password" 
                                        required 
-                                       placeholder="Minimal 6 karakter"
-                                       class="w-full px-4 py-3 pr-11 rounded-2xl border border-[#E2E0D8] bg-[#F7F6F2] text-xs sm:text-sm font-medium text-[#2D2E31] focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
+                                       minlength="8"
+                                       placeholder="Minimal 8 karakter"
+                                       class="w-full px-4 py-3 pr-11 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
                                 <button type="button" 
                                         onclick="togglePasswordVisibility('password', this)"
                                         class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#8C8E92] hover:text-[#2D2E31] cursor-pointer">
@@ -302,7 +345,7 @@
                                        name="password_confirmation" 
                                        required 
                                        placeholder="Ulangi kata sandi baru"
-                                       class="w-full px-4 py-3 pr-11 rounded-2xl border border-[#E2E0D8] bg-[#F7F6F2] text-xs sm:text-sm font-medium text-[#2D2E31] focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
+                                       class="w-full px-4 py-3 pr-11 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none transition-all">
                                 <button type="button" 
                                         onclick="togglePasswordVisibility('password_confirmation', this)"
                                         class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#8C8E92] hover:text-[#2D2E31] cursor-pointer">
@@ -325,6 +368,9 @@
         </div>
 
     </div>
+    @elseif($isSuperAdmin)
+        @include('pages.admin._store_settings_tabs', ['activeTab' => $activeTab, 'storeSettings' => $storeSettings ?? []])
+    @endif
 
 </div>
 

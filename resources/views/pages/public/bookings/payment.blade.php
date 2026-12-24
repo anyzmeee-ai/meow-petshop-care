@@ -170,17 +170,20 @@
                     </div>
 
                     <div class="flex flex-col items-center justify-center p-6 rounded-2xl bg-stone-50 border border-stone-200/80 text-center space-y-3">
+                        @php
+                            $bookingQrisImage = asset(store_setting('payment_qris_image') ?: 'images/qris.jpg');
+                        @endphp
                         <div class="bg-white p-3 rounded-2xl shadow-sm border border-stone-200 inline-block max-w-[280px] w-full">
-                            <img src="{{ asset('images/qris.jpg') }}" 
+                            <img src="{{ $bookingQrisImage }}" 
                                  alt="QRIS MEOW Pet Shop" 
                                  class="w-full h-auto object-contain mx-auto rounded-xl">
                         </div>
                         <div>
-                            <h4 class="font-bold text-stone-800 text-sm">MEOW PET SHOP N CARE PURWOKERTO</h4>
+                            <h4 class="font-bold text-stone-800 text-sm">{{ strtoupper(config('store.name', 'MEOW PET SHOP N CARE PURWOKERTO')) }}</h4>
                             <p class="text-[11px] text-stone-400 font-mono mt-0.5">NMID: ID1020261104889</p>
                         </div>
 
-                        <a href="{{ asset('images/qris.jpg') }}" download="QRIS-MEOW-Petshop.jpg" target="_blank"
+                        <a href="{{ $bookingQrisImage }}" download="QRIS-MEOW-Petshop.jpg" target="_blank"
                            class="inline-flex items-center gap-1.5 text-xs font-bold text-[#ea580c] hover:underline pt-1">
                             <i data-lucide="download" class="w-3.5 h-3.5"></i>
                             <span>Unduh Gambar QRIS</span>

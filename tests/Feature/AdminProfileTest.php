@@ -25,6 +25,14 @@ class AdminProfileTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Pengaturan Akun', false);
         $response->assertSee('Biodata & Data Diri Akun', false);
+        $response->assertSee('Perbarui nama lengkap, email, dan nomor telepon kontak Anda.', false);
+        $response->assertSee('Username bersifat permanen dan tidak dapat diubah.', false);
+        $response->assertSee('bg-slate-100 text-slate-500 cursor-not-allowed', false);
+        $response->assertSee('Nomor Telepon / WA Pribadi', false);
+        $response->assertSee('Maksimal 2MB', false);
+        $response->assertDontSee('Maksimal 3MB', false);
+        $response->assertSee('Minimal 8 karakter', false);
+        $response->assertDontSee('Minimal 6 karakter', false);
         $response->assertSee('Keamanan & Ganti Kata Sandi', false);
         $response->assertSee('Admin MEOW Test', false);
     }
@@ -37,6 +45,7 @@ class AdminProfileTest extends TestCase
             'role' => 'admin',
             'name' => 'Nama Lama',
             'email' => 'lama@meow.test',
+            'username' => 'admin_lama',
         ]);
 
         $file = UploadedFile::fake()->image('avatar.jpg', 200, 200);
@@ -56,10 +65,33 @@ class AdminProfileTest extends TestCase
         $admin->refresh();
         $this->assertSame('Nama Baru Admin', $admin->name);
         $this->assertSame('baru@meow.test', $admin->email);
-        $this->assertSame('admin_baru', $admin->username);
+        $this->assertSame('admin_lama', $admin->username);
         $this->assertSame('081234567890', $admin->phone);
         $this->assertSame('Manajer Operasional Toko', $admin->bio);
         $this->assertNotNull($admin->avatar);
+    }
+
+    public function test_admin_profile_rejects_avatar_over_2mb_and_password_under_8_chars(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'password' => Hash::make('old-password-123'),
+        ]);
+
+        $oversizedAvatar = UploadedFile::fake()->image('avatar-big.jpg', 200, 200)->size(2500);
+        $this->actingAs($admin)->put(route('admin.settings.profile'), [
+            'name' => $admin->name,
+            'email' => $admin->email,
+            'avatar_file' => $oversizedAvatar,
+        ])->assertSessionHasErrors('avatar_file');
+
+        $this->actingAs($admin)->put(route('admin.settings.password'), [
+            'current_password' => 'old-password-123',
+            'password' => '1234567',
+            'password_confirmation' => '1234567',
+        ])->assertSessionHasErrors('password');
     }
 
     public function test_admin_can_update_password(): void

@@ -91,6 +91,8 @@
                         $selectedDelivery = old('delivery_method', 'delivery');
                         $isDelivery = $selectedDelivery === 'delivery';
                         $isPickup = $selectedDelivery === 'pickup';
+                        $flatShippingFee = max(0, (int) store_setting('shipping_flat_fee', 15000));
+                        $shippingCoverageArea = store_setting('shipping_coverage_area', 'Purwokerto Timur, Barat, Utara, Selatan, dan sekitarnya');
                     @endphp
                     <div class="mb-5">
                         <label class="block text-xs font-bold text-stone-700 mb-2">Metode Pengiriman <span class="text-rose-500">*</span></label>
@@ -105,7 +107,7 @@
                                 <div class="flex-1 pr-7">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <span class="text-sm font-bold text-[#1c1917]">Kurir Antar Toko</span>
-                                        <span class="text-xs font-bold text-[#ea580c]">+Rp 15.000</span>
+                                        <span class="text-xs font-bold text-[#ea580c]">+Rp {{ number_format($flatShippingFee, 0, ',', '.') }}</span>
                                     </div>
                                     <p class="text-xs text-stone-500 mt-0.5">Dikirim langsung kurir {{ config('store.name') }}</p>
                                 </div>
@@ -130,7 +132,7 @@
 
                         <p id="delivery-coverage-note" class="text-xs text-slate-500 flex items-start gap-1.5 mt-2 {{ $isPickup ? 'hidden' : '' }}">
                             <i data-lucide="info" class="w-3.5 h-3.5 text-orange-500 shrink-0 mt-0.5"></i>
-                            <span>Tarif flat Rp 15.000 berlaku untuk area dalam kota Purwokerto (Timur, Barat, Utara, Selatan, dan sekitarnya). Untuk lokasi di luar jangkauan lokal, admin akan mengonfirmasi penyesuaian ongkir via WhatsApp.</span>
+                            <span>Tarif flat Rp {{ number_format($flatShippingFee, 0, ',', '.') }} berlaku untuk area {{ $shippingCoverageArea }}. Untuk lokasi di luar jangkauan lokal, admin akan mengonfirmasi penyesuaian ongkir via WhatsApp.</span>
                         </p>
                     </div>
 
@@ -346,7 +348,7 @@
                         </div>
                         <div class="flex justify-between text-stone-600">
                             <span>Biaya Pengiriman</span>
-                            <span id="checkout-shipping" class="font-semibold text-[#ea580c]">Rp 15.000</span>
+                            <span id="checkout-shipping" class="font-semibold text-[#ea580c]">Rp {{ number_format($flatShippingFee, 0, ',', '.') }}</span>
                         </div>
                         <div class="flex justify-between text-base font-bold text-[#1c1917] pt-3 border-t border-stone-200">
                             <span>Total Pembayaran</span>
@@ -405,7 +407,8 @@
         return 'Rp ' + Number(amount).toLocaleString('id-ID');
     }
 
-    let shippingCost = 15000;
+    const FLAT_SHIPPING_FEE = @json($flatShippingFee);
+    let shippingCost = FLAT_SHIPPING_FEE;
     const CHECKOUT_WA_NUMBER = @json(config('store.whatsapp_number'));
     const CHECKOUT_STORE_NAME = @json(config('store.name'));
     const HAS_SSR_CHECKOUT_CART = @json(($ssrTotalItems ?? 0) > 0);
@@ -709,7 +712,7 @@
                 shippingLabel.classList.add('text-emerald-600');
             }
         } else {
-            shippingCost = 15000;
+            shippingCost = FLAT_SHIPPING_FEE;
             if (addressContainer) {
                 addressContainer.classList.remove('hidden');
             }

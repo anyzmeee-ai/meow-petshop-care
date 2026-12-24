@@ -13,6 +13,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE users MODIFY role ENUM('superadmin', 'admin', 'staff', 'pelanggan') NOT NULL DEFAULT 'pelanggan'");
+        }
+
         DB::table('users')
             ->where('username', 'superadmin')
             ->orWhere('email', 'superadmin@meowpetshop.com')
@@ -28,5 +32,9 @@ return new class extends Migration
                     ->orWhere('email', 'superadmin@meowpetshop.com');
             })
             ->update(['role' => 'admin']);
+
+        if (DB::getDriverName() === 'mysql' && DB::table('users')->where('role', 'superadmin')->doesntExist()) {
+            DB::statement("ALTER TABLE users MODIFY role ENUM('admin', 'staff', 'pelanggan') NOT NULL DEFAULT 'pelanggan'");
+        }
     }
 };

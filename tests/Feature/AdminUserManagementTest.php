@@ -30,6 +30,10 @@ class AdminUserManagementTest extends TestCase
         $response->assertSee('Total Akun', false);
         $response->assertSee('Tambah Akun Baru', false);
         $response->assertSee('Super Administrator', false);
+        $response->assertSee('overflow-x-auto', false);
+        $response->assertSee('max-w-[220px] truncate', false);
+        $response->assertSee('whitespace-nowrap', false);
+        $response->assertSee('WIB', false);
     }
 
     /**
@@ -50,8 +54,13 @@ class AdminUserManagementTest extends TestCase
         $response = $this->actingAs($superadmin)->get(route('admin.dashboard'));
 
         $response->assertStatus(200);
-        $response->assertSee('Master Data', false);
-        $response->assertSee('Kelola Akun', false);
+        $response->assertSeeInOrder([
+            'Master Data',
+            'Pelanggan & Anabul',
+            'Pengaturan & Sistem',
+            'Kelola Akun',
+            'Pengaturan',
+        ], false);
         $response->assertSee(route('admin.users.index'), false);
         $response->assertDontSee('>Superadmin</p>', false);
     }

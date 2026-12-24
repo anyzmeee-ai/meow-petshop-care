@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Booking;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
@@ -19,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        require_once app_path('Support/helpers.php');
     }
 
     /**
@@ -28,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Carbon::setLocale(config('app.locale', 'id'));
+
+        Setting::syncToConfig();
 
         if (request()->isSecure() || request()->header('x-forwarded-proto') === 'https') {
             URL::forceScheme('https');
@@ -58,10 +61,11 @@ class AppServiceProvider extends ServiceProvider
 
             $attentionOrdersCount = $pendingVerificationOrdersCount + $pendingConfirmOrdersCount;
             $pendingBookingsCount = Booking::where('status', 'pending')->count();
+            $lowStockThreshold = max(1, (int) store_setting('low_stock_threshold', 5));
             $lowStockProductsCount = $isStaff
                 ? 0
                 : Product::where('is_active', true)
-                    ->where('stock', '<', 5)
+                    ->where('stock', '<', $lowStockThreshold)
                     ->count();
 
             $notifications = collect();
@@ -111,7 +115,7 @@ class AppServiceProvider extends ServiceProvider
                     'icon' => 'package',
                     'icon_class' => 'bg-rose-50 text-rose-700',
                     'title' => 'Stok Produk Menipis',
-                    'subtitle' => "{$lowStockProductsCount} produk aktif memiliki stok kurang dari 5 pcs.",
+                    'subtitle' => "{$lowStockProductsCount} produk aktif memiliki stok kurang dari {$lowStockThreshold} pcs.",
                     'target_label' => 'Buka Katalog Produk →',
                     'count' => $lowStockProductsCount,
                     'url' => route('admin.products.index'),

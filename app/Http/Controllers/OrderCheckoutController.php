@@ -125,12 +125,14 @@ class OrderCheckoutController extends Controller
                 ];
             }
 
-            $shippingCost = ($validated['delivery_method'] === 'delivery') ? 15000 : 0;
+            $shippingFee = max(0, (int) store_setting('shipping_flat_fee', 15000));
+            $shippingCost = ($validated['delivery_method'] === 'delivery') ? $shippingFee : 0;
             $totalAmount = $subtotal + $shippingCost;
 
-            // Generate 3 digit unique code (100-999) for manual transfer & QRIS
+            // Generate 3 digit unique code (100-999) for manual transfer & QRIS when enabled
             $paymentMethod = $validated['payment_method'];
-            $uniqueCode = in_array($paymentMethod, ['qris', 'bank_transfer', 'transfer']) ? random_int(100, 999) : 0;
+            $useUniqueCode = (string) store_setting('payment_unique_code_enabled', '1') === '1';
+            $uniqueCode = ($useUniqueCode && in_array($paymentMethod, ['qris', 'bank_transfer', 'transfer'])) ? random_int(100, 999) : 0;
             $finalAmount = $totalAmount + $uniqueCode;
             $orderCode = 'ORD-'.date('ymd').strtoupper(Str::random(4));
 

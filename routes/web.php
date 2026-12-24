@@ -374,30 +374,30 @@ Route::post('/booking', function (Request $request) use ($getClinicalVetServices
 
     try {
         $booking = Booking::create([
-        'booking_code' => $bookingCode,
-        'user_id' => Auth::id(),
-        'service_package_id' => $package->id,
-        'customer_name' => $customerName,
-        'customer_phone' => $customerPhone,
-        'pet_name' => $petName,
-        'pet_type' => $petType,
-        'pet_weight' => $petWeight,
-        'special_notes' => $specialNotes,
-        'booking_date' => $bookingDate,
-        'check_out_date' => $checkOutDate,
-        'session_time' => $sessionTime,
-        'duration_days' => $durationDays,
-        'duration_nights' => $durationNights,
-        'service_method' => $serviceMethod,
-        'pickup_address' => $pickupAddress,
-        'pickup_maps_link' => $pickupMapsLink,
-        'delivery_fee' => $deliveryFee,
-        'total_price' => $totalPrice,
-        'payment_method' => $paymentMethod,
-        'unique_code' => $uniqueCode,
-        'final_amount' => $finalAmount,
-        'payment_status' => 'unpaid',
-        'status' => 'pending',
+            'booking_code' => $bookingCode,
+            'user_id' => Auth::id(),
+            'service_package_id' => $package->id,
+            'customer_name' => $customerName,
+            'customer_phone' => $customerPhone,
+            'pet_name' => $petName,
+            'pet_type' => $petType,
+            'pet_weight' => $petWeight,
+            'special_notes' => $specialNotes,
+            'booking_date' => $bookingDate,
+            'check_out_date' => $checkOutDate,
+            'session_time' => $sessionTime,
+            'duration_days' => $durationDays,
+            'duration_nights' => $durationNights,
+            'service_method' => $serviceMethod,
+            'pickup_address' => $pickupAddress,
+            'pickup_maps_link' => $pickupMapsLink,
+            'delivery_fee' => $deliveryFee,
+            'total_price' => $totalPrice,
+            'payment_method' => $paymentMethod,
+            'unique_code' => $uniqueCode,
+            'final_amount' => $finalAmount,
+            'payment_status' => 'unpaid',
+            'status' => 'pending',
         ]);
     } finally {
         $slotLock?->release();
@@ -674,8 +674,9 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         $totalOrdersCount = Order::count();
         $pendingOrdersCount = Order::whereIn('status', ['pending', 'processing'])->count();
 
+        $lowStockThreshold = max(1, (int) store_setting('low_stock_threshold', 5));
         $lowStockProducts = Product::with('category')
-            ->where('stock', '<', 5)
+            ->where('stock', '<', $lowStockThreshold)
             ->where('is_active', true)
             ->get();
 
@@ -829,6 +830,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
             'totalOrdersCount',
             'pendingOrdersCount',
             'lowStockProducts',
+            'lowStockThreshold',
             'totalProductsCount',
             'totalCustomersCount',
             'revenueChartDays',
@@ -893,6 +895,13 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::put('/settings/profile', [AdminProfileController::class, 'updateProfile'])->name('settings.profile');
     Route::put('/settings/password', [AdminProfileController::class, 'updatePassword'])->name('settings.password');
     Route::delete('/settings/avatar', [AdminProfileController::class, 'deleteAvatar'])->name('settings.avatar.delete');
+
+    // Pengaturan Toko Dinamis (Khusus Super Admin)
+    Route::middleware('superadmin')->prefix('settings/store')->name('settings.store.')->group(function () {
+        Route::put('/profile', [AdminProfileController::class, 'updateStoreProfile'])->name('profile');
+        Route::put('/payment', [AdminProfileController::class, 'updateStorePayment'])->name('payment');
+        Route::put('/shipping', [AdminProfileController::class, 'updateStoreShipping'])->name('shipping');
+    });
 });
 
 // Shortcut Route: /superadmin (Protected by AdminMiddleware)

@@ -77,7 +77,7 @@
                 @if(isset($lowStockProducts) && $lowStockProducts->count() > 0)
                     <p class="text-xs text-amber-700 font-medium flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                        <span>Stok &lt; 5 pcs (perlu restock)</span>
+                        <span>Stok &lt; {{ $lowStockThreshold ?? 5 }} pcs (perlu restock)</span>
                     </p>
                 @else
                     <p class="text-xs text-[#6A6C70] font-medium flex items-center gap-1.5">
