@@ -21,6 +21,15 @@ class GoogleAuthTest extends TestCase
         $response->assertSee('Masuk dengan Google', false);
     }
 
+    public function test_register_page_displays_google_sign_up_button(): void
+    {
+        $response = $this->get(route('register'));
+
+        $response->assertStatus(200);
+        $response->assertSee(route('google.login'), false);
+        $response->assertSee('Daftar dengan Google', false);
+    }
+
     public function test_google_redirect_returns_redirect_response(): void
     {
         $response = $this->get(route('google.login'));

@@ -211,7 +211,7 @@
 
         @media (min-width: 1024px) {
             html.admin-sidebar-collapsed #admin-sidebar {
-                margin-left: -18rem;
+                margin-left: -16rem;
                 transform: translateX(-100%);
                 pointer-events: none;
             }
@@ -312,14 +312,14 @@
 
         <!-- Sidebar Navigation (Collapsible on Desktop & Mobile) -->
         <aside id="admin-sidebar" 
-               class="fixed inset-y-0 left-0 z-50 w-72 h-dvh lg:h-screen bg-[#131b2e] text-white flex flex-col overflow-hidden transition-[margin,transform] duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:inset-auto lg:sticky lg:top-0 lg:shrink-0 shadow-2xl lg:shadow-none border-r border-stone-800 print:hidden">
+               class="fixed inset-y-0 left-0 z-50 w-64 h-dvh lg:h-screen bg-[#131b2e] text-white flex flex-col overflow-hidden transition-[margin,transform] duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:inset-auto lg:sticky lg:top-0 lg:shrink-0 shadow-2xl lg:shadow-none border-r border-stone-800 print:hidden">
             
             <!-- Brand Logo & Header with Brand Orange Background -->
             <div class="relative h-20 flex items-center justify-center px-4 sm:px-5 bg-gradient-to-r from-[#ea580c] via-[#f97316] to-[#ea580c] border-b border-orange-600/40 shadow-xs shrink-0">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center group" title="MEOW Pet Shop n Care Purwokerto">
                     <img src="{{ asset('images/logo-horizontal.png') }}" 
                          alt="MEOW Pet Shop n Care Purwokerto" 
-                         class="h-11 sm:h-12 w-auto max-w-[205px] object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-xs">
+                         class="h-10 sm:h-11 w-auto max-w-[185px] object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-xs">
                 </a>
                 <button type="button"
                         onclick="toggleSidebar()"
@@ -330,7 +330,7 @@
             </div>
 
             <!-- Navigation Links -->
-            <div class="admin-sidebar-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-6 space-y-6 text-sm">
+            <div class="admin-sidebar-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-4 space-y-4 text-sm">
                 
                 <!-- Group 1: Ringkasan Utama -->
                 <div class="space-y-1">
@@ -433,21 +433,7 @@
                         <span>Pengaturan</span>
                     </a>
 
-                    <!-- 2. Ganti Mode Gelap/Terang -->
-                    <button type="button" 
-                            onclick="toggleThemeMode()" 
-                            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-stone-300 hover:bg-stone-800/60 hover:text-white transition-all text-left cursor-pointer group"
-                            title="Ganti Mode Tampilan (Gelap / Terang)">
-                        <span class="flex items-center gap-3">
-                            <i id="theme-icon" data-lucide="moon" class="w-5 h-5 text-stone-400 group-hover:text-[#f97316] transition-colors"></i>
-                            <span id="theme-label">Mode Gelap</span>
-                        </span>
-                        <span id="theme-switch" class="w-9 h-5 bg-stone-700 rounded-full flex items-center p-0.5 transition-colors">
-                            <span id="theme-knob" class="w-4 h-4 bg-stone-300 rounded-full transition-transform duration-200"></span>
-                        </span>
-                    </button>
-
-                    <!-- 3. Lihat Website -->
+                    <!-- 2. Lihat Website -->
                     <a href="{{ route('home') }}" 
                        target="_blank" 
                        class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-stone-300 hover:bg-stone-800/60 hover:text-white transition-all group"
@@ -503,8 +489,18 @@
                     </div>
                 </div>
 
-                <!-- Right: Notifications & Profile -->
-                <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Right: Theme Toggle, Notifications & Profile -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5">
+
+                    <!-- Dark / Light Mode Toggle -->
+                    <button type="button"
+                            id="theme-toggle-btn"
+                            onclick="toggleThemeMode()"
+                            aria-label="Ganti ke Mode Gelap"
+                            title="Ganti ke Mode Gelap"
+                            class="p-2.5 rounded-xl text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#E5E4DE] transition-colors cursor-pointer">
+                        <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+                    </button>
                     
                     <!-- Dynamic Notification Bell Dropdown -->
                     @php
@@ -751,35 +747,23 @@
             const root = document.documentElement;
             const body = document.body;
             const themeIcon = document.getElementById('theme-icon');
-            const themeLabel = document.getElementById('theme-label');
-            const themeKnob = document.getElementById('theme-knob');
-            const themeSwitch = document.getElementById('theme-switch');
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
 
             if (theme === 'dark') {
                 root.classList.add('dark', 'admin-dark-theme');
                 body.classList.add('admin-dark-theme');
-                if (themeLabel) themeLabel.textContent = 'Mode Terang';
                 if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
-                if (themeKnob) {
-                    themeKnob.classList.add('translate-x-4', 'bg-[#f97316]');
-                    themeKnob.classList.remove('bg-stone-300');
-                }
-                if (themeSwitch) {
-                    themeSwitch.classList.add('bg-orange-950');
-                    themeSwitch.classList.remove('bg-stone-700');
+                if (themeToggleBtn) {
+                    themeToggleBtn.setAttribute('aria-label', 'Ganti ke Mode Terang');
+                    themeToggleBtn.setAttribute('title', 'Ganti ke Mode Terang');
                 }
             } else {
                 root.classList.remove('dark', 'admin-dark-theme');
                 body.classList.remove('admin-dark-theme');
-                if (themeLabel) themeLabel.textContent = 'Mode Gelap';
                 if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');
-                if (themeKnob) {
-                    themeKnob.classList.remove('translate-x-4', 'bg-[#f97316]');
-                    themeKnob.classList.add('bg-stone-300');
-                }
-                if (themeSwitch) {
-                    themeSwitch.classList.remove('bg-orange-950');
-                    themeSwitch.classList.add('bg-stone-700');
+                if (themeToggleBtn) {
+                    themeToggleBtn.setAttribute('aria-label', 'Ganti ke Mode Gelap');
+                    themeToggleBtn.setAttribute('title', 'Ganti ke Mode Gelap');
                 }
             }
             if (window.lucide) {

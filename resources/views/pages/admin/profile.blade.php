@@ -160,7 +160,7 @@
                 <div class="space-y-3 divide-y divide-[#EAE8E1]">
                     <div class="pt-1 flex items-center justify-between text-[#6A6C70]">
                         <span>ID Pengguna</span>
-                        <span class="font-bold text-[#2D2E31]">#USR-{{ str_pad($user->id, 4, '0', STR_PAD_LEFT) }}</span>
+                        <span class="font-bold text-[#2D2E31]">{{ $user->formatted_id }}</span>
                     </div>
                     <div class="pt-2.5 flex items-center justify-between text-[#6A6C70]">
                         <span>Terdaftar Sejak</span>

@@ -30,6 +30,8 @@ class AdminUserManagementTest extends TestCase
         $response->assertSee('Total Akun', false);
         $response->assertSee('Tambah Akun Baru', false);
         $response->assertSee('Super Administrator', false);
+        $response->assertSee('ID Akun: '.$superadmin->formatted_id, false);
+        $response->assertSee('id="theme-toggle-btn"', false);
         $response->assertSee('overflow-x-auto', false);
         $response->assertSee('max-w-[220px] truncate', false);
         $response->assertSee('whitespace-nowrap', false);

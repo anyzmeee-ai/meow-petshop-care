@@ -689,9 +689,9 @@ class AdminDashboardTest extends TestCase
             'Laporan & Omzet',
             'Pengaturan & Sistem',
             'Pengaturan',
-            'Mode Gelap',
             'Lihat Website',
             'Logout',
+            'id="theme-toggle-btn"',
         ], false);
         $cleanDashboard->assertDontSee('>Produk & Layanan</p>', false);
         $cleanDashboard->assertDontSee('>GENERAL</p>', false);

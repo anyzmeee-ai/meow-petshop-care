@@ -332,12 +332,6 @@
                                             <i data-lucide="x" class="w-2.5 h-2.5 shrink-0"></i> Ditolak
                                         </span>
                                     @endif
-
-                                    @if($order->payment_proof)
-                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap" title="Ada foto bukti transfer">
-                                            <i data-lucide="image" class="w-3 h-3 shrink-0"></i> Bukti
-                                        </span>
-                                    @endif
                                 </div>
                             </div>
                         </td>
@@ -376,11 +370,11 @@
 </div>
 
 <!-- MODAL: Detail Transaksi & Update Status -->
-<div id="orderDetailModal" class="fixed inset-0 z-50 hidden bg-[#131b2e]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-stone-200 overflow-hidden my-8">
+<div id="orderDetailModal" class="fixed inset-0 z-50 hidden bg-[#131b2e]/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-stone-200 overflow-hidden">
         
         <!-- Modal Header -->
-        <div class="p-6 border-b border-stone-100 flex items-center justify-between bg-stone-50/50">
+        <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between bg-stone-50/50 shrink-0">
             <div>
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-stone-400 uppercase tracking-wider">Rincian Transaksi</span>
@@ -388,14 +382,14 @@
                         #ORD-XXXXXX
                     </span>
                 </div>
-                <h3 class="font-black text-lg text-[#131b2e] mt-1" id="modal_customer_name">-</h3>
+                <h3 class="font-black text-base sm:text-lg text-[#131b2e] mt-0.5" id="modal_customer_name">-</h3>
             </div>
-            <button type="button" onclick="closeOrderDetailModal()" class="text-stone-400 hover:text-stone-600 p-1">
+            <button type="button" onclick="closeOrderDetailModal()" class="text-stone-400 hover:text-stone-600 p-1 cursor-pointer">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
 
-        <div class="p-6 space-y-6">
+        <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
             
             <!-- Customer & Delivery Info Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-stone-50 border border-stone-100 text-xs">
@@ -463,11 +457,11 @@
                     <span class="text-stone-600 font-bold block text-[11px] mb-2 flex items-center gap-1.5">
                         <i data-lucide="image" class="w-3.5 h-3.5 text-stone-500"></i> Struk / Bukti Pembayaran Pelanggan:
                     </span>
-                    <div id="modal_proof_available" class="hidden flex items-start gap-4">
-                        <a id="modal_proof_lightbox_link" href="#" target="_blank" class="block relative group overflow-hidden rounded-2xl border-2 border-amber-300 w-28 h-28 bg-stone-100 shrink-0 shadow-xs">
-                            <img id="modal_payment_proof_img" src="" alt="Bukti Pembayaran" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    <div id="modal_proof_available" class="hidden flex items-start gap-3">
+                        <a id="modal_proof_lightbox_link" href="#" target="_blank" class="block relative group overflow-hidden rounded-xl border border-amber-300 w-20 h-20 bg-white p-1 shrink-0 shadow-xs">
+                            <img id="modal_payment_proof_img" src="" alt="Bukti Pembayaran" class="w-full h-full object-contain group-hover:scale-105 transition-transform">
                             <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
-                                <i data-lucide="maximize-2" class="w-5 h-5"></i>
+                                <i data-lucide="maximize-2" class="w-4 h-4"></i>
                             </div>
                         </a>
                         <div class="space-y-1.5 pt-1">

@@ -31,6 +31,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function getFormattedIdAttribute(): string
+    {
+        return '#USR-'.str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
+    }
+
     public function getAvatarUrlAttribute(): string
     {
         if (! empty($this->avatar)) {

@@ -134,25 +134,25 @@
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
                     <tr class="bg-stone-50/80 text-stone-500 uppercase tracking-wider font-extrabold text-[11px] border-b border-stone-200/80">
-                        <th class="py-3.5 px-3 lg:px-4 whitespace-nowrap">Pengguna</th>
-                        <th class="py-3.5 px-3 lg:px-4 whitespace-nowrap">Email & Kontak</th>
-                        <th class="py-3.5 px-3 lg:px-4 whitespace-nowrap">Hak Akses / Peran</th>
-                        <th class="py-3.5 px-3 lg:px-4 whitespace-nowrap">Terdaftar Pada</th>
-                        <th class="py-3.5 px-3 lg:px-4 text-right whitespace-nowrap">Aksi</th>
+                        <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Pengguna</th>
+                        <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Email & Kontak</th>
+                        <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Hak Akses / Peran</th>
+                        <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Terdaftar Pada</th>
+                        <th class="py-3 px-2.5 lg:px-3 text-right whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
                     @forelse($users as $user)
                     <tr class="hover:bg-stone-50/60 transition-colors {{ auth()->check() && auth()->id() === $user->id ? 'bg-orange-50/30' : '' }}">
                         <!-- User Name & Avatar -->
-                        <td class="py-3.5 px-3 lg:px-4">
+                        <td class="py-3 px-2.5 lg:px-3">
                             <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 rounded-2xl flex items-center justify-center font-bold text-xs shrink-0 shadow-xs {{ $user->isSuperAdmin() ? 'bg-gradient-to-tr from-amber-500 to-orange-400 text-white' : ($user->role === 'admin' ? 'bg-gradient-to-tr from-blue-600 to-indigo-500 text-white' : ($user->role === 'staff' ? 'bg-gradient-to-tr from-emerald-600 to-teal-500 text-white' : 'bg-stone-200 text-stone-700')) }}">
+                                <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-[11px] shrink-0 shadow-xs {{ $user->isSuperAdmin() ? 'bg-gradient-to-tr from-amber-500 to-orange-400 text-white' : ($user->role === 'admin' ? 'bg-gradient-to-tr from-blue-600 to-indigo-500 text-white' : ($user->role === 'staff' ? 'bg-gradient-to-tr from-emerald-600 to-teal-500 text-white' : 'bg-stone-200 text-stone-700')) }}">
                                     {{ strtoupper(substr($user->name, 0, 2)) }}
                                 </div>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5">
-                                        <p class="font-extrabold text-[#131b2e] max-w-[180px] truncate text-xs sm:text-sm" title="{{ $user->name }}">{{ $user->name }}</p>
+                                        <p class="font-extrabold text-[#131b2e] max-w-[145px] truncate text-xs sm:text-sm" title="{{ $user->name }}">{{ $user->name }}</p>
                                         @if(auth()->check() && auth()->id() === $user->id)
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-100 text-orange-700 border border-orange-200 whitespace-nowrap shrink-0">Anda</span>
                                         @endif
@@ -163,18 +163,18 @@
                         </td>
 
                         <!-- Email & Verification -->
-                        <td class="py-3.5 px-3 lg:px-4">
+                        <td class="py-3 px-2.5 lg:px-3">
                             <div class="flex items-center gap-1.5 min-w-0">
                                 <span class="font-medium text-stone-700 max-w-[220px] truncate" title="{{ $user->email }}">{{ $user->email }}</span>
                                 @if($user->email_verified_at)
                                     <span title="Email Terverifikasi" class="text-emerald-500 shrink-0"><i data-lucide="check-check" class="w-3.5 h-3.5 inline"></i></span>
                                 @endif
                             </div>
-                            <span class="text-[10px] text-stone-400 block mt-0.5 whitespace-nowrap">ID Akun: #{{ $user->id }}</span>
+                            <span class="text-[10px] text-stone-400 font-mono block mt-0.5 whitespace-nowrap">ID Akun: {{ $user->formatted_id }}</span>
                         </td>
 
                         <!-- Role Badge -->
-                        <td class="py-3.5 px-3 lg:px-4 whitespace-nowrap">
+                        <td class="py-3 px-2.5 lg:px-3 whitespace-nowrap">
                             @if($user->isSuperAdmin())
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-gradient-to-r from-amber-50 to-orange-50 text-amber-700 border border-amber-300 shadow-2xs whitespace-nowrap">
                                     <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>
@@ -199,14 +199,14 @@
                         </td>
 
                         <!-- Joined Date -->
-                        <td class="py-3.5 px-3 lg:px-4 whitespace-nowrap">
+                        <td class="py-3 px-2.5 lg:px-3 whitespace-nowrap">
                             <span class="text-stone-700 font-semibold block whitespace-nowrap">{{ $user->created_at ? $user->created_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y') : '-' }}</span>
                             <span class="text-[10px] text-stone-400 whitespace-nowrap">{{ $user->created_at ? $user->created_at->timezone('Asia/Jakarta')->translatedFormat('H:i').' WIB' : '' }}</span>
                         </td>
 
                         <!-- Actions -->
-                        <td class="py-3.5 px-3 lg:px-4 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center justify-end gap-1 whitespace-nowrap">
+                        <td class="py-3 px-2.5 lg:px-3 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center justify-end gap-0.5 whitespace-nowrap">
                                 <!-- Edit Button -->
                                 <button type="button" 
                                         onclick="openEditModal({{ json_encode([
@@ -217,24 +217,24 @@
                                             'role' => $user->role,
                                             'is_superadmin' => $user->isSuperAdmin()
                                         ]) }})"
-                                        class="p-2 rounded-xl text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                                        class="p-1.5 rounded-xl text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                                         title="Edit Akun">
                                     <i data-lucide="pencil" class="w-4 h-4"></i>
                                 </button>
 
                                 <!-- Delete Button -->
                                 @if(auth()->check() && auth()->id() === $user->id)
-                                    <span class="p-2 text-stone-300 cursor-not-allowed shrink-0 whitespace-nowrap" title="Akun Anda yang sedang aktif tidak dapat dihapus">
+                                    <span class="p-1.5 text-stone-300 cursor-not-allowed shrink-0 whitespace-nowrap" title="Akun Anda yang sedang aktif tidak dapat dihapus">
                                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                                     </span>
                                 @elseif($user->username === 'superadmin' || $user->email === 'superadmin@meowpetshop.com')
-                                    <span class="p-2 text-stone-300 cursor-not-allowed shrink-0 whitespace-nowrap" title="Akun Superadmin Utama terlindungi">
+                                    <span class="p-1.5 text-stone-300 cursor-not-allowed shrink-0 whitespace-nowrap" title="Akun Superadmin Utama terlindungi">
                                         <i data-lucide="shield-alert" class="w-4 h-4"></i>
                                     </span>
                                 @else
                                     <button type="button" 
                                             onclick="openDeleteModal('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ $user->role }}')"
-                                            class="p-2 rounded-xl text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                                            class="p-1.5 rounded-xl text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                                             title="Hapus Akun">
                                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                                     </button>
