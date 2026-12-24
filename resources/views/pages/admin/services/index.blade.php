@@ -43,7 +43,7 @@
             <div>
                 <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Total Layanan</span>
                 <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalServices }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Paket terdaftar di sistem</span>
+                <span class="text-[11px] text-stone-500 font-medium">{{ $activeCount }} aktif & dapat dipesan</span>
             </div>
             <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
                 <i data-lucide="sparkles" class="w-5 h-5"></i>
@@ -63,23 +63,23 @@
 
         <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
             <div>
+                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Dokter Hewan</span>
+                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $vetCount ?? 0 }}</span>
+                <span class="text-[11px] text-stone-500 font-medium">Klinik, vaksinasi & lab</span>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="stethoscope" class="w-5 h-5"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
+            <div>
                 <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Pet Hotel / Boarding</span>
                 <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $boardingCount }}</span>
                 <span class="text-[11px] text-stone-500 font-medium">Penitipan ber-AC 24 jam</span>
             </div>
             <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
                 <i data-lucide="home" class="w-5 h-5"></i>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Layanan Aktif</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $activeCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Dapat dipesan pelanggan</span>
-            </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="check-circle" class="w-5 h-5"></i>
             </div>
         </div>
     </div>
@@ -103,6 +103,7 @@
                         class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
                     <option value="">Semua Kategori Layanan</option>
                     <option value="grooming" {{ request('service_type') === 'grooming' ? 'selected' : '' }}>Grooming Salon</option>
+                    <option value="vet" {{ request('service_type') === 'vet' ? 'selected' : '' }}>Dokter Hewan & Vaksinasi</option>
                     <option value="boarding" {{ request('service_type') === 'boarding' ? 'selected' : '' }}>Pet Hotel / Penitipan</option>
                 </select>
 
@@ -143,9 +144,11 @@
                         <td class="py-4 px-6">
                             <div class="flex items-center gap-3">
                                 <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0
-                                    {{ $service->service_type === 'grooming' ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600' }}">
+                                    {{ $service->service_type === 'grooming' ? 'bg-blue-50 text-blue-600' : ($service->service_type === 'vet' ? 'bg-emerald-50 text-emerald-600' : 'bg-purple-50 text-purple-600') }}">
                                     @if($service->service_type === 'grooming')
                                         <i data-lucide="scissors" class="w-4 h-4"></i>
+                                    @elseif($service->service_type === 'vet')
+                                        <i data-lucide="stethoscope" class="w-4 h-4"></i>
                                     @else
                                         <i data-lucide="home" class="w-4 h-4"></i>
                                     @endif
@@ -158,13 +161,17 @@
                         </td>
 
                         <!-- Service Type Badge -->
-                        <td class="py-4 px-4">
+                        <td class="py-4 px-4 whitespace-nowrap">
                             @if($service->service_type === 'grooming')
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
                                     Grooming Salon
                                 </span>
+                            @elseif($service->service_type === 'vet')
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                    Dokter Hewan & Vaksinasi
+                                </span>
                             @else
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">
                                     Pet Hotel / Penitipan
                                 </span>
                             @endif
@@ -277,6 +284,7 @@
                     <select name="service_type" required
                             class="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#f97316] focus:outline-none">
                         <option value="grooming">Grooming & Salon Anabul</option>
+                        <option value="vet">Dokter Hewan & Vaksinasi</option>
                         <option value="boarding">Pet Hotel & Penitipan Anabul</option>
                     </select>
                 </div>
@@ -363,6 +371,7 @@
                     <select name="service_type" id="edit_service_type" required
                             class="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#f97316] focus:outline-none">
                         <option value="grooming">Grooming & Salon Anabul</option>
+                        <option value="vet">Dokter Hewan & Vaksinasi</option>
                         <option value="boarding">Pet Hotel & Penitipan Anabul</option>
                     </select>
                 </div>

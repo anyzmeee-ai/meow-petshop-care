@@ -426,6 +426,42 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Fasilitas terpisah khusus anjing ras kecil (Pomeranian, Poodle, Shih Tzu), jalan-jalan santai pagi & sore hari, dan kandang nyaman.',
                 'is_active' => true,
             ],
+            [
+                'name' => 'Konsultasi & Pemeriksaan Umum',
+                'slug' => 'vet-konsultasi',
+                'service_type' => 'vet',
+                'price' => 50000,
+                'duration_label' => 'Per Sesi / Kunjungan',
+                'description' => 'Pemeriksaan fisik lengkap oleh dokter hewan, pengecekan suhu, auskultasi, dan konsultasi gejala kesehatan anabul.',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Vaksinasi Lengkap',
+                'slug' => 'vet-vaksinasi',
+                'service_type' => 'vet',
+                'price' => 125000,
+                'duration_label' => 'Per Dosis / Sesi',
+                'description' => 'Program vaksinasi berkala kucing (F3/F4) atau anjing lengkap dengan pemeriksaan kesehatan pra-vaksin & buku vaksin.',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Sterilisasi / Tindakan Medis',
+                'slug' => 'vet-sterilisasi',
+                'service_type' => 'vet',
+                'price' => 350000,
+                'duration_label' => 'Mulai dari / Tindakan',
+                'description' => 'Layanan sterilisasi jantan/betina, penanganan luka, jahit luka, dan tindakan bedah minor oleh tim dokter hewan.',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Cek Darah & Lab',
+                'slug' => 'vet-lab',
+                'service_type' => 'vet',
+                'price' => 150000,
+                'duration_label' => 'Per Pemeriksaan',
+                'description' => 'Pemeriksaan hematologi darah, tes kit virus cepat (Panleukopenia/Parvo/FIV), serta cek mikroskopik jamur & parasit.',
+                'is_active' => true,
+            ],
         ];
 
         $servicePackages = [];

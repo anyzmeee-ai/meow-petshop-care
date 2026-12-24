@@ -172,7 +172,11 @@ class ReportController extends Controller
                 'id' => 'bkg-'.$booking->id,
                 'date' => $booking->created_at,
                 'code' => $booking->booking_code,
-                'category' => $booking->servicePackage?->service_type === 'boarding' ? 'Pet Hotel' : 'Grooming',
+                'category' => match ($booking->servicePackage?->service_type) {
+                    'boarding' => 'Pet Hotel',
+                    'vet' => 'Dokter Hewan',
+                    default => 'Grooming',
+                },
                 'customer_name' => $booking->customer_name,
                 'customer_phone' => $booking->customer_phone,
                 'details' => ($booking->servicePackage?->name ?? 'Layanan').' (Anabul: '.$booking->pet_name.')',

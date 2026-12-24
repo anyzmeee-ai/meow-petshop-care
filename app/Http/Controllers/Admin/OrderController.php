@@ -17,29 +17,61 @@ class OrderController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Order::with('items.product')->latest();
+        $query = Order::with('items.product');
 
-        if ($search = $request->input('search')) {
-            $query->where(function ($q) use ($search) {
+        if ($search = trim((string) $request->input('search', ''))) {
+            $query->where(function ($q) use ($search): void {
                 $q->where('order_code', 'like', "%{$search}%")
                     ->orWhere('customer_name', 'like', "%{$search}%")
                     ->orWhere('customer_phone', 'like', "%{$search}%");
             });
         }
 
-        if ($status = $request->input('status')) {
+        $allowedStatuses = ['pending', 'processing', 'shipping', 'completed', 'cancelled'];
+        if (in_array($status = (string) $request->input('status', ''), $allowedStatuses, true)) {
             $query->where('status', $status);
         }
 
-        if ($paymentStatus = $request->input('payment_status')) {
+        $allowedPaymentStatuses = ['unpaid', 'pending_verification', 'paid', 'rejected'];
+        if (in_array($paymentStatus = (string) $request->input('payment_status', ''), $allowedPaymentStatuses, true)) {
             $query->where('payment_status', $paymentStatus);
         }
 
-        if ($delivery = $request->input('delivery_method')) {
+        $allowedDeliveries = ['pickup', 'delivery'];
+        if (in_array($delivery = (string) $request->input('delivery_method', ''), $allowedDeliveries, true)) {
             $query->where('delivery_method', $delivery);
         }
 
-        $orders = $query->paginate(10)->withQueryString();
+        $paymentMethod = (string) $request->input('payment_method', '');
+        if ($paymentMethod === 'bank_transfer') {
+            $query->whereIn('payment_method', ['bank_transfer', 'transfer']);
+        } elseif (in_array($paymentMethod, ['qris', 'cod'], true)) {
+            $query->where('payment_method', $paymentMethod);
+        }
+
+        $dateFrom = (string) $request->input('date_from', '');
+        if ($dateFrom !== '' && strtotime($dateFrom) !== false && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom)) {
+            $query->whereDate('created_at', '>=', $dateFrom);
+        }
+
+        $dateTo = (string) $request->input('date_to', '');
+        if ($dateTo !== '' && strtotime($dateTo) !== false && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo)) {
+            $query->whereDate('created_at', '<=', $dateTo);
+        }
+
+        $sort = (string) $request->input('sort', 'latest');
+        match ($sort) {
+            'oldest' => $query->orderBy('created_at')->orderBy('id'),
+            'total_desc' => $query->orderByRaw('CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END DESC')->orderByDesc('id'),
+            'total_asc' => $query->orderByRaw('CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END ASC')->orderBy('id'),
+            default => $query->orderByDesc('created_at')->orderByDesc('id'),
+        };
+
+        $allowedPerPage = [10, 25, 50];
+        $requestedPerPage = (int) $request->input('per_page', 10);
+        $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 10;
+
+        $orders = $query->paginate($perPage)->withQueryString();
 
         $isStaff = Auth::check() && Auth::user()->isStaff();
 

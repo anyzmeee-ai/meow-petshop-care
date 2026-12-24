@@ -498,8 +498,9 @@
                             onclick="toggleThemeMode()"
                             aria-label="Ganti ke Mode Gelap"
                             title="Ganti ke Mode Gelap"
-                            class="p-2.5 rounded-xl text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#E5E4DE] transition-colors cursor-pointer">
-                        <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+                            class="p-2.5 rounded-xl text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#E5E4DE] transition-colors cursor-pointer flex items-center justify-center">
+                        <span id="theme-icon-sun"><i data-lucide="sun" class="w-5 h-5"></i></span>
+                        <span id="theme-icon-moon" class="hidden"><i data-lucide="moon" class="w-5 h-5"></i></span>
                     </button>
                     
                     <!-- Dynamic Notification Bell Dropdown -->
@@ -746,13 +747,15 @@
         function applyTheme(theme) {
             const root = document.documentElement;
             const body = document.body;
-            const themeIcon = document.getElementById('theme-icon');
             const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const sunIcon = document.getElementById('theme-icon-sun');
+            const moonIcon = document.getElementById('theme-icon-moon');
 
             if (theme === 'dark') {
                 root.classList.add('dark', 'admin-dark-theme');
                 body.classList.add('admin-dark-theme');
-                if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+                if (sunIcon) sunIcon.classList.add('hidden');
+                if (moonIcon) moonIcon.classList.remove('hidden');
                 if (themeToggleBtn) {
                     themeToggleBtn.setAttribute('aria-label', 'Ganti ke Mode Terang');
                     themeToggleBtn.setAttribute('title', 'Ganti ke Mode Terang');
@@ -760,14 +763,12 @@
             } else {
                 root.classList.remove('dark', 'admin-dark-theme');
                 body.classList.remove('admin-dark-theme');
-                if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');
+                if (sunIcon) sunIcon.classList.remove('hidden');
+                if (moonIcon) moonIcon.classList.add('hidden');
                 if (themeToggleBtn) {
                     themeToggleBtn.setAttribute('aria-label', 'Ganti ke Mode Gelap');
                     themeToggleBtn.setAttribute('title', 'Ganti ke Mode Gelap');
                 }
-            }
-            if (window.lucide) {
-                lucide.createIcons();
             }
         }
     </script>

@@ -25,7 +25,7 @@ class ServicePackageController extends Controller
             });
         }
 
-        if ($type = $request->input('service_type')) {
+        if (in_array($type = (string) $request->input('service_type', ''), ['grooming', 'boarding', 'vet'], true)) {
             $query->where('service_type', $type);
         }
 
@@ -34,6 +34,7 @@ class ServicePackageController extends Controller
         $totalServices = ServicePackage::count();
         $groomingCount = ServicePackage::where('service_type', 'grooming')->count();
         $boardingCount = ServicePackage::where('service_type', 'boarding')->count();
+        $vetCount = ServicePackage::where('service_type', 'vet')->count();
         $activeCount = ServicePackage::where('is_active', true)->count();
 
         return view('pages.admin.services.index', compact(
@@ -41,6 +42,7 @@ class ServicePackageController extends Controller
             'totalServices',
             'groomingCount',
             'boardingCount',
+            'vetCount',
             'activeCount'
         ));
     }
@@ -52,7 +54,7 @@ class ServicePackageController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'service_type' => 'required|in:grooming,boarding',
+            'service_type' => 'required|in:grooming,boarding,vet',
             'price' => 'required|integer|min:0',
             'description' => 'nullable|string',
             'duration_label' => 'nullable|string|max:50',
@@ -67,13 +69,19 @@ class ServicePackageController extends Controller
             $counter++;
         }
 
+        $defaultDuration = match ($validated['service_type']) {
+            'boarding' => 'Per Malam',
+            'vet' => 'Per Sesi / Kunjungan',
+            default => '60 Menit',
+        };
+
         $service = ServicePackage::create([
             'name' => $validated['name'],
             'slug' => $slug,
             'service_type' => $validated['service_type'],
             'price' => $validated['price'],
             'description' => $validated['description'] ?? 'Layanan terpadu berkualitas MEOW Pet Shop n Care.',
-            'duration_label' => $validated['duration_label'] ?? ($validated['service_type'] === 'boarding' ? 'Per Malam' : '60 Menit'),
+            'duration_label' => $validated['duration_label'] ?? $defaultDuration,
             'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
         ]);
 
@@ -88,7 +96,7 @@ class ServicePackageController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'service_type' => 'required|in:grooming,boarding',
+            'service_type' => 'required|in:grooming,boarding,vet',
             'price' => 'required|integer|min:0',
             'description' => 'nullable|string',
             'duration_label' => 'nullable|string|max:50',

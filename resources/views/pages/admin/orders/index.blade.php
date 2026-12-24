@@ -62,7 +62,7 @@
 
         <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
             <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Menunggu Bayar</span>
+                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Menunggu Konfirmasi</span>
                 <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $pendingOrdersCount }}</span>
                 <span class="text-[11px] text-stone-500 font-medium">Perlu konfirmasi admin</span>
             </div>
@@ -98,84 +98,114 @@
 
     <!-- Main Table Container -->
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
-        
-        <!-- Quick Payment Status Pills / Tabs -->
-        <div class="px-5 sm:px-6 py-3 border-b border-stone-100 flex items-center gap-2 overflow-x-auto text-xs font-semibold bg-stone-50/40">
-            <span class="text-stone-400 text-[11px] uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
-                <i data-lucide="filter" class="w-3 h-3"></i> Filter Pembayaran:
-            </span>
-            <a href="{{ route('admin.orders.index', array_merge(request()->except('payment_status', 'page'))) }}" 
-               class="px-3 py-1.5 rounded-xl transition-colors shrink-0 {{ !request('payment_status') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
-                Semua Pembayaran
-            </a>
-            @unless($isStaff)
-            <a href="{{ route('admin.orders.index', array_merge(request()->except('payment_status', 'page'), ['payment_status' => 'pending_verification'])) }}" 
-               class="px-3 py-1.5 rounded-xl transition-colors shrink-0 flex items-center gap-1.5 {{ request('payment_status') === 'pending_verification' ? 'bg-amber-500 text-white font-bold shadow-xs' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200' }}">
-                <span class="w-2 h-2 rounded-full bg-amber-400 {{ $pendingVerificationCount > 0 ? 'animate-ping' : '' }}"></span>
-                Menunggu Verifikasi
-                @if($pendingVerificationCount > 0)
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-black {{ request('payment_status') === 'pending_verification' ? 'bg-white text-amber-700' : 'bg-amber-500 text-white' }}">{{ $pendingVerificationCount }}</span>
-                @endif
-            </a>
-            @endunless
-            <a href="{{ route('admin.orders.index', array_merge(request()->except('payment_status', 'page'), ['payment_status' => 'paid'])) }}" 
-               class="px-3 py-1.5 rounded-xl transition-colors shrink-0 {{ request('payment_status') === 'paid' ? 'bg-emerald-600 text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
-                Lunas / Terverifikasi
-            </a>
-            <a href="{{ route('admin.orders.index', array_merge(request()->except('payment_status', 'page'), ['payment_status' => 'unpaid'])) }}" 
-               class="px-3 py-1.5 rounded-xl transition-colors shrink-0 {{ request('payment_status') === 'unpaid' ? 'bg-stone-700 text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
-                Belum Bayar
-            </a>
-            <a href="{{ route('admin.orders.index', array_merge(request()->except('payment_status', 'page'), ['payment_status' => 'rejected'])) }}" 
-               class="px-3 py-1.5 rounded-xl transition-colors shrink-0 {{ request('payment_status') === 'rejected' ? 'bg-rose-600 text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
-                Ditolak
-            </a>
-        </div>
 
         <!-- Filter and Search Header -->
-        <div class="p-5 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            
-            <form method="GET" action="{{ route('admin.orders.index') }}" class="flex flex-wrap items-center gap-2.5 flex-1">
+        @php
+            $hasActiveFilters = request('search')
+                || request('status')
+                || request('delivery_method')
+                || request('payment_status')
+                || request('payment_method')
+                || request('date_from')
+                || request('date_to')
+                || (request('sort') && request('sort') !== 'latest')
+                || (request('per_page') && (int) request('per_page') !== 10);
+        @endphp
+        <div class="p-4 sm:p-5 border-b border-stone-100 space-y-3">
+            <form method="GET" action="{{ route('admin.orders.index') }}" class="space-y-3">
                 @if(request('payment_status'))
                 <input type="hidden" name="payment_status" value="{{ request('payment_status') }}">
                 @endif
 
-                <!-- Search -->
-                <div class="relative w-full sm:w-64">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Kode Order, nama, no HP..."
-                           class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
-                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+                <!-- Baris 1: Pencarian, Filter Status, Pengiriman, Metode Bayar & Urutkan -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Search -->
+                    <div class="relative w-full sm:w-60">
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Kode Order, nama, no HP..."
+                               class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+                    </div>
+
+                    <!-- Status Filter -->
+                    <select name="status" onchange="this.form.submit()"
+                            class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Status Pesanan</option>
+                        <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Konfirmasi</option>
+                        <option value="processing" {{ request('status') === 'processing' ? 'selected' : '' }}>Sedang Diproses</option>
+                        <option value="shipping" {{ request('status') === 'shipping' ? 'selected' : '' }}>Dalam Pengiriman</option>
+                        <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
+                        <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
+                    </select>
+
+                    <!-- Delivery Method Filter -->
+                    <select name="delivery_method" onchange="this.form.submit()"
+                            class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Pengiriman</option>
+                        <option value="pickup" {{ request('delivery_method') === 'pickup' ? 'selected' : '' }}>Ambil di Toko</option>
+                        <option value="delivery" {{ request('delivery_method') === 'delivery' ? 'selected' : '' }}>Kurir Antar (Delivery)</option>
+                    </select>
+
+                    <!-- Payment Method Filter -->
+                    <select name="payment_method" onchange="this.form.submit()"
+                            class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Metode Bayar</option>
+                        <option value="qris" {{ request('payment_method') === 'qris' ? 'selected' : '' }}>QRIS (Toko)</option>
+                        <option value="bank_transfer" {{ request('payment_method') === 'bank_transfer' ? 'selected' : '' }}>Transfer Bank</option>
+                        <option value="cod" {{ request('payment_method') === 'cod' ? 'selected' : '' }}>Bayar di Tempat (COD)</option>
+                    </select>
+
+                    <!-- Sort Filter -->
+                    <select name="sort" onchange="this.form.submit()"
+                            aria-label="Urutkan pesanan"
+                            class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
+                        <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Urutkan: Terlama</option>
+                        <option value="total_desc" {{ request('sort') === 'total_desc' ? 'selected' : '' }}>Total Tertinggi</option>
+                        <option value="total_asc" {{ request('sort') === 'total_asc' ? 'selected' : '' }}>Total Terendah</option>
+                    </select>
                 </div>
 
-                <!-- Status Filter -->
-                <select name="status" onchange="this.form.submit()"
-                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                    <option value="">Semua Status Pesanan</option>
-                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Bayar</option>
-                    <option value="processing" {{ request('status') === 'processing' ? 'selected' : '' }}>Sedang Diproses</option>
-                    <option value="shipping" {{ request('status') === 'shipping' ? 'selected' : '' }}>Dalam Pengiriman</option>
-                    <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai / Lunas</option>
-                    <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
-                </select>
+                <!-- Baris 2: Rentang Tanggal, Per Halaman, Tombol Terapkan/Reset & Info Total -->
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1.5 text-xs text-stone-500">
+                            <span class="font-medium shrink-0">Tanggal:</span>
+                            <input type="date" name="date_from" value="{{ request('date_from') }}"
+                                   onchange="this.form.submit()"
+                                   aria-label="Dari tanggal"
+                                   class="px-2.5 py-1.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            <span class="text-stone-400">s/d</span>
+                            <input type="date" name="date_to" value="{{ request('date_to') }}"
+                                   onchange="this.form.submit()"
+                                   aria-label="Sampai tanggal"
+                                   class="px-2.5 py-1.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        </div>
 
-                <!-- Delivery Method Filter -->
-                <select name="delivery_method" onchange="this.form.submit()"
-                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                    <option value="">Semua Pengiriman</option>
-                    <option value="pickup" {{ request('delivery_method') === 'pickup' ? 'selected' : '' }}>Ambil di Toko</option>
-                    <option value="delivery" {{ request('delivery_method') === 'delivery' ? 'selected' : '' }}>Kurir Antar (Delivery)</option>
-                </select>
+                        <select name="per_page" onchange="this.form.submit()"
+                                aria-label="Jumlah baris per halaman"
+                                class="px-2.5 py-1.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            <option value="10" {{ (int) request('per_page', 10) === 10 ? 'selected' : '' }}>10 / halaman</option>
+                            <option value="25" {{ (int) request('per_page') === 25 ? 'selected' : '' }}>25 / halaman</option>
+                            <option value="50" {{ (int) request('per_page') === 50 ? 'selected' : '' }}>50 / halaman</option>
+                        </select>
 
-                @if(request('search') || request('status') || request('delivery_method') || request('payment_status'))
-                <a href="{{ route('admin.orders.index') }}" class="px-3 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 flex items-center gap-1">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
-                </a>
-                @endif
+                        <button type="submit"
+                                class="px-3 py-1.5 rounded-xl bg-[#131b2e] hover:bg-stone-800 text-white text-xs font-bold transition-colors cursor-pointer">
+                            Terapkan
+                        </button>
+
+                        @if($hasActiveFilters)
+                        <a href="{{ route('admin.orders.index') }}" class="px-2.5 py-1.5 text-xs font-semibold text-rose-500 hover:text-rose-700 flex items-center gap-1 whitespace-nowrap">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                        </a>
+                        @endif
+                    </div>
+
+                    <div class="text-xs text-stone-400 font-medium whitespace-nowrap">
+                        Menampilkan <strong class="text-stone-700">{{ $orders->total() }}</strong> total transaksi
+                    </div>
+                </div>
             </form>
-
-            <div class="text-xs text-stone-400 font-medium self-end lg:self-center">
-                Menampilkan <strong class="text-stone-700">{{ $orders->total() }}</strong> total transaksi
-            </div>
         </div>
 
         <!-- Orders Table -->
@@ -293,7 +323,7 @@
                                 <!-- Order Process Status -->
                                 @if($order->status === 'completed')
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-                                        Selesai / Lunas
+                                        Selesai
                                     </span>
                                 @elseif($order->status === 'processing')
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
@@ -305,7 +335,7 @@
                                     </span>
                                 @elseif($order->status === 'pending')
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
-                                        {{ $order->payment_method === 'cod' ? 'Pesanan Masuk (COD)' : 'Menunggu Bayar' }}
+                                        {{ $order->payment_method === 'cod' ? 'Pesanan Masuk (COD)' : 'Menunggu Konfirmasi' }}
                                     </span>
                                 @else
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
@@ -585,10 +615,10 @@
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <select name="status" id="modal_select_status" required
                             class="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 text-xs font-semibold text-[#131b2e] focus:ring-2 focus:ring-[#f97316] focus:outline-none">
-                        <option value="pending">Menunggu Pembayaran (Pending)</option>
+                        <option value="pending">Menunggu Konfirmasi (Pending)</option>
                         <option value="processing">Sedang Diproses & Disiapkan (Processing)</option>
                         <option value="shipping">Dalam Pengiriman Kurir (Shipping)</option>
-                        <option value="completed">Selesai / Lunas (Completed)</option>
+                        <option value="completed">Selesai (Completed)</option>
                         <option value="cancelled">Batalkan Pesanan (Cancelled)</option>
                     </select>
 

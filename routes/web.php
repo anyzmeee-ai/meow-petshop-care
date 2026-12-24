@@ -188,7 +188,21 @@ Route::post('/booking', function (Request $request) use ($getClinicalVetServices
 
     if ($serviceType === 'vet') {
         $vetKey = (string) ($request->input('selected_vet_package') ?? $packageId ?? '');
-        if ($vetKey !== '' && $clinicalVetMap->has($vetKey)) {
+        $dbVetPackage = null;
+        if (is_numeric($vetKey)) {
+            $dbVetPackage = ServicePackage::where('service_type', 'vet')->find((int) $vetKey);
+        } elseif ($vetKey !== '') {
+            $dbVetPackage = ServicePackage::where('service_type', 'vet')->where('slug', $vetKey)->first();
+        }
+
+        if ($dbVetPackage !== null) {
+            $packageId = $dbVetPackage->id;
+            $selectedVetOption = [
+                'id' => $dbVetPackage->slug,
+                'name' => $dbVetPackage->name,
+                'price' => (int) $dbVetPackage->price,
+            ];
+        } elseif ($vetKey !== '' && $clinicalVetMap->has($vetKey)) {
             $selectedVetOption = $clinicalVetMap->get($vetKey);
             $packageId = ServicePackage::where('is_active', true)->value('id') ?? ServicePackage::first()?->id;
         }
