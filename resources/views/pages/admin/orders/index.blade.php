@@ -25,6 +25,24 @@
     </div>
     @endif
 
+    @if($errors->any())
+    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start justify-between gap-3 shadow-xs">
+        <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-rose-100 flex items-center justify-center text-rose-600 shrink-0">
+                <i data-lucide="alert-circle" class="w-5 h-5"></i>
+            </div>
+            <ul class="text-xs sm:text-sm font-semibold space-y-0.5 list-disc list-inside">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-rose-400 hover:text-rose-600 p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+    @endif
+
     <!-- Alert: Pembayaran Menunggu Verifikasi -->
     @if(!$isStaff && $pendingVerificationCount > 0)
     <div class="p-4 rounded-3xl bg-amber-50 border border-amber-200/90 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
@@ -201,8 +219,18 @@
                         @endif
                     </div>
 
-                    <div class="text-xs text-stone-400 font-medium whitespace-nowrap">
-                        Menampilkan <strong class="text-stone-700">{{ $orders->total() }}</strong> total transaksi
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="text-xs text-stone-400 font-medium whitespace-nowrap">
+                            Menampilkan <strong class="text-stone-700">{{ $orders->total() }}</strong> total transaksi
+                        </span>
+                        @unless($isStaff)
+                        <button type="button"
+                                onclick="openCreateOrderModal()"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold transition-colors shadow-xs whitespace-nowrap cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Tambah Pesanan Manual</span>
+                        </button>
+                        @endunless
                     </div>
                 </div>
             </form>
@@ -771,4 +799,278 @@
         document.getElementById('orderDetailModal').classList.add('hidden');
     }
 </script>
+
+@unless($isStaff)
+<!-- Modal: Tambah Pesanan Manual (Walk-in / WhatsApp) -->
+<div id="createOrderModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-stone-200 overflow-hidden">
+        <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between shrink-0">
+            <div>
+                <h3 class="text-base font-extrabold text-[#131b2e]">Tambah Pesanan Manual</h3>
+                <p class="text-[11px] text-stone-500">Catat pembelian walk-in di kasir atau order masuk via WhatsApp.</p>
+            </div>
+            <button type="button" onclick="closeCreateOrderModal()" class="p-1.5 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <form method="POST" action="{{ route('admin.orders.store') }}" class="flex flex-col flex-1 min-h-0">
+            @csrf
+            <input type="hidden" name="_manual_order" value="1">
+
+            <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1 min-h-0 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="mo_customer_name" class="block font-bold text-stone-700 mb-1">Nama Pelanggan <span class="text-rose-500">*</span></label>
+                        <input type="text" id="mo_customer_name" name="customer_name" required maxlength="100"
+                               value="{{ old('_manual_order') ? old('customer_name') : '' }}"
+                               placeholder="Contoh: Budi Santoso"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                    </div>
+                    <div>
+                        <label for="mo_customer_phone" class="block font-bold text-stone-700 mb-1">No. WhatsApp / HP <span class="text-rose-500">*</span></label>
+                        <input type="text" id="mo_customer_phone" name="customer_phone" required maxlength="25"
+                               value="{{ old('_manual_order') ? old('customer_phone') : '' }}"
+                               placeholder="0812xxxxxxxx"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="mo_delivery_method" class="block font-bold text-stone-700 mb-1">Metode Pengiriman <span class="text-rose-500">*</span></label>
+                        <select id="mo_delivery_method" name="delivery_method" onchange="toggleManualOrderDelivery()"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            <option value="pickup" {{ (old('_manual_order') ? old('delivery_method', 'pickup') : 'pickup') === 'pickup' ? 'selected' : '' }}>Ambil di Toko (Gratis)</option>
+                            <option value="delivery" {{ (old('_manual_order') ? old('delivery_method') : '') === 'delivery' ? 'selected' : '' }}>Kurir Antar (+Rp {{ number_format($flatShippingFee, 0, ',', '.') }})</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="mo_payment_method" class="block font-bold text-stone-700 mb-1">Metode Pembayaran <span class="text-rose-500">*</span></label>
+                        <select id="mo_payment_method" name="payment_method"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            <option value="cod" {{ (old('_manual_order') ? old('payment_method', 'cod') : 'cod') === 'cod' ? 'selected' : '' }}>Tunai / COD / Kasir</option>
+                            <option value="qris" {{ (old('_manual_order') ? old('payment_method') : '') === 'qris' ? 'selected' : '' }}>QRIS (Toko)</option>
+                            <option value="bank_transfer" {{ (old('_manual_order') ? old('payment_method') : '') === 'bank_transfer' ? 'selected' : '' }}>Transfer Bank</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="mo_shipping_address_wrapper" class="hidden">
+                    <label for="mo_shipping_address" class="block font-bold text-stone-700 mb-1">Alamat Pengiriman <span class="text-rose-500">*</span></label>
+                    <textarea id="mo_shipping_address" name="shipping_address" rows="2" maxlength="1000"
+                              placeholder="Tulis alamat lengkap pengiriman..."
+                              class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">{{ old('_manual_order') ? old('shipping_address') : '' }}</textarea>
+                </div>
+
+                <div>
+                    <label for="mo_shipping_notes" class="block font-bold text-stone-700 mb-1">Catatan (Opsional)</label>
+                    <input type="text" id="mo_shipping_notes" name="shipping_notes" maxlength="500"
+                           value="{{ old('_manual_order') ? old('shipping_notes') : '' }}"
+                           placeholder="Contoh: Order via WA, titip satpam, dll."
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                </div>
+
+                <!-- Produk -->
+                <div class="pt-2 border-t border-stone-100 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-stone-700 uppercase tracking-wider text-[11px]">Daftar Produk <span class="text-rose-500">*</span></span>
+                        <button type="button" onclick="addManualOrderItemRow()"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-[#f97316] border border-orange-200 font-bold text-[11px] transition-colors cursor-pointer">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Tambah Item</span>
+                        </button>
+                    </div>
+                    <div id="mo_items_container" class="space-y-2"></div>
+                </div>
+
+                <!-- Ringkasan Estimasi -->
+                <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-1.5">
+                    <div class="flex items-center justify-between text-stone-600">
+                        <span>Subtotal Produk</span>
+                        <span class="font-bold text-stone-800" id="mo_preview_subtotal">Rp 0</span>
+                    </div>
+                    <div class="flex items-center justify-between text-stone-600">
+                        <span>Biaya Kirim</span>
+                        <span class="font-bold text-stone-800" id="mo_preview_shipping">Rp 0</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-1.5 border-t border-amber-200/80 text-sm font-black text-[#131b2e]">
+                        <span>Total Tagihan</span>
+                        <span class="text-[#f97316]" id="mo_preview_total">Rp 0</span>
+                    </div>
+                </div>
+
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 cursor-pointer">
+                    <input type="checkbox" name="mark_paid_completed" value="1"
+                           {{ old('_manual_order') && old('mark_paid_completed') ? 'checked' : '' }}
+                           class="mt-0.5 rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500">
+                    <span class="text-[11px] text-emerald-900 font-semibold leading-relaxed">
+                        Tandai langsung <strong>Lunas &amp; Selesai</strong> (cocok untuk transaksi walk-in yang langsung dibayar di kasir).
+                    </span>
+                </label>
+            </div>
+
+            <div class="px-6 py-4 border-t border-stone-100 bg-stone-50/60 flex items-center justify-end gap-2.5 shrink-0">
+                <button type="button" onclick="closeCreateOrderModal()"
+                        class="px-4 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 font-bold text-xs transition-colors cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit"
+                        class="px-5 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs transition-colors shadow-xs cursor-pointer">
+                    Simpan Pesanan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const manualOrderProducts = @json($products);
+    const manualOrderFlatShipping = {{ (int) $flatShippingFee }};
+    let manualOrderRowIndex = 0;
+
+    function formatRupiahManual(amount) {
+        return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+    }
+
+    function openCreateOrderModal() {
+        const modal = document.getElementById('createOrderModal');
+        if (!modal) return;
+        const container = document.getElementById('mo_items_container');
+        if (container && container.children.length === 0) {
+            addManualOrderItemRow();
+        }
+        toggleManualOrderDelivery();
+        recalcManualOrderTotal();
+        modal.classList.remove('hidden');
+        if (window.createLucideIcons) window.createLucideIcons();
+    }
+
+    function closeCreateOrderModal() {
+        const modal = document.getElementById('createOrderModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function toggleManualOrderDelivery() {
+        const method = document.getElementById('mo_delivery_method')?.value || 'pickup';
+        const wrapper = document.getElementById('mo_shipping_address_wrapper');
+        const addressInput = document.getElementById('mo_shipping_address');
+        if (!wrapper || !addressInput) return;
+
+        if (method === 'delivery') {
+            wrapper.classList.remove('hidden');
+            addressInput.required = true;
+        } else {
+            wrapper.classList.add('hidden');
+            addressInput.required = false;
+        }
+        recalcManualOrderTotal();
+    }
+
+    function addManualOrderItemRow(selectedProductId = '', qtyValue = 1) {
+        const container = document.getElementById('mo_items_container');
+        if (!container) return;
+
+        const idx = manualOrderRowIndex++;
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 manual-order-item-row';
+
+        const select = document.createElement('select');
+        select.name = `items[${idx}][product_id]`;
+        select.required = true;
+        select.className = 'flex-1 min-w-0 px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white';
+        select.addEventListener('change', recalcManualOrderTotal);
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '-- Pilih Produk --';
+        select.appendChild(defaultOpt);
+
+        manualOrderProducts.forEach(function (product) {
+            const opt = document.createElement('option');
+            opt.value = String(product.id);
+            opt.dataset.price = String(product.price);
+            if (Number(product.stock) <= 0) {
+                opt.disabled = true;
+            }
+            if (String(product.id) === String(selectedProductId)) {
+                opt.selected = true;
+            }
+            const stockNote = Number(product.stock) <= 0 ? 'Habis' : 'Stok ' + product.stock;
+            opt.textContent = `${product.name} — ${formatRupiahManual(product.price)} (${stockNote})`;
+            select.appendChild(opt);
+        });
+
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'number';
+        qtyInput.name = `items[${idx}][quantity]`;
+        qtyInput.required = true;
+        qtyInput.min = '1';
+        qtyInput.max = '999';
+        qtyInput.value = String(qtyValue);
+        qtyInput.className = 'w-20 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-center font-bold text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white';
+        qtyInput.addEventListener('input', recalcManualOrderTotal);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.title = 'Hapus baris';
+        removeBtn.className = 'p-2 rounded-xl border border-stone-200 text-stone-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition-colors cursor-pointer shrink-0';
+        removeBtn.innerHTML = '<i data-lucide="trash-2" class="w-4 h-4"></i>';
+        removeBtn.addEventListener('click', function () {
+            removeManualOrderItemRow(removeBtn);
+        });
+
+        row.appendChild(select);
+        row.appendChild(qtyInput);
+        row.appendChild(removeBtn);
+
+        container.appendChild(row);
+        recalcManualOrderTotal();
+        if (window.createLucideIcons) window.createLucideIcons();
+    }
+
+    function removeManualOrderItemRow(button) {
+        const container = document.getElementById('mo_items_container');
+        if (!container) return;
+        const rows = container.querySelectorAll('.manual-order-item-row');
+        if (rows.length <= 1) {
+            return;
+        }
+        button.closest('.manual-order-item-row')?.remove();
+        recalcManualOrderTotal();
+    }
+
+    function recalcManualOrderTotal() {
+        let subtotal = 0;
+        document.querySelectorAll('#mo_items_container .manual-order-item-row').forEach(function (row) {
+            const select = row.querySelector('select');
+            const qtyInput = row.querySelector('input[type="number"]');
+            if (!select || !qtyInput) return;
+            const option = select.options[select.selectedIndex];
+            const price = Number(option?.dataset?.price || 0);
+            const qty = Math.max(0, Number(qtyInput.value || 0));
+            subtotal += price * qty;
+        });
+
+        const method = document.getElementById('mo_delivery_method')?.value || 'pickup';
+        const shipping = method === 'delivery' ? manualOrderFlatShipping : 0;
+
+        document.getElementById('mo_preview_subtotal').innerText = formatRupiahManual(subtotal);
+        document.getElementById('mo_preview_shipping').innerText = formatRupiahManual(shipping);
+        document.getElementById('mo_preview_total').innerText = formatRupiahManual(subtotal + shipping);
+    }
+
+    @if(old('_manual_order') && $errors->any())
+    document.addEventListener('DOMContentLoaded', function () {
+        const oldItems = @json(array_values((array) old('items', [])));
+        if (oldItems.length > 0) {
+            oldItems.forEach(function (item) {
+                addManualOrderItemRow(item.product_id || '', item.quantity || 1);
+            });
+        }
+        openCreateOrderModal();
+    });
+    @endif
+</script>
+@endunless
 @endsection

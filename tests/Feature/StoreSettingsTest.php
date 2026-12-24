@@ -88,13 +88,10 @@ class StoreSettingsTest extends TestCase
             'whatsapp_number' => '0812-3456-7899',
             'phone_display' => '0812-3456-7899',
             'maps_url' => 'https://maps.google.com/?q=-7.42,109.23',
-            'store_lat' => '-7.4200',
-            'store_lng' => '109.2300',
             'open_hours' => 'Setiap Hari 08.00 - 21.00 WIB',
             'store_is_open' => '1',
             'lead_vet_name' => 'drh. Budi Santoso',
             'lead_vet_hours' => 'Praktik: 10.00 - 18.00 WIB',
-            'hotel_rooms_list' => 'V-01, V-02, STD-01',
             'low_stock_threshold' => '8',
         ]);
 
@@ -105,7 +102,6 @@ class StoreSettingsTest extends TestCase
         $this->assertSame('MEOW Pet Care Baru', store_setting('name'));
         $this->assertSame('6281234567899', store_setting('whatsapp_number'));
         $this->assertSame('BS', config('store.lead_vet_initials'));
-        $this->assertCount(3, config('store.hotel_rooms'));
         $this->assertSame(8, config('store.low_stock_threshold'));
 
         $category = Category::create(['name' => 'Pakan', 'slug' => 'pakan']);
@@ -124,7 +120,6 @@ class StoreSettingsTest extends TestCase
             ->assertOk()
             ->assertSee('drh. Budi Santoso')
             ->assertSee('BS')
-            ->assertSee('/ 3 Kamar')
             ->assertSee('Stok < 8 pcs (perlu restock)');
 
         $this->get(route('home'))

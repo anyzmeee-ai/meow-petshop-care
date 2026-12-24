@@ -29,6 +29,7 @@ class Booking extends Model
         'booking_code',
         'user_id',
         'service_package_id',
+        'hotel_room_id',
         'customer_name',
         'customer_phone',
         'pet_name',
@@ -90,6 +91,11 @@ class Booking extends Model
     public function servicePackage(): BelongsTo
     {
         return $this->belongsTo(ServicePackage::class);
+    }
+
+    public function hotelRoom(): BelongsTo
+    {
+        return $this->belongsTo(HotelRoom::class);
     }
 
     public function getFormattedTotalPriceAttribute(): string

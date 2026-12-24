@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Booking;
 use App\Models\Category;
+use App\Models\HotelRoom;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -429,14 +430,19 @@ class AdminDashboardTest extends TestCase
         Order::query()->delete();
         Booking::query()->delete();
 
-        // 0. Guard against division-by-zero when hotel_rooms config is empty
+        // 0. Guard against division-by-zero when hotel_rooms table and config are empty
         $defaultRooms = config('store.hotel_rooms');
+        $savedDbRooms = HotelRoom::all()->map(static fn ($room): array => $room->only(['code', 'label', 'tier', 'status', 'notes']))->all();
+        HotelRoom::query()->delete();
         config(['store.hotel_rooms' => []]);
         $zeroCapDashboard = $this->actingAs($this->adminUser)->get(route('admin.dashboard'));
         $zeroCapDashboard->assertOk();
         $zeroCapDashboard->assertSee('0 / 0 Kamar', false);
         $zeroCapDashboard->assertSee('0% Terisi', false);
         config(['store.hotel_rooms' => $defaultRooms]);
+        foreach ($savedDbRooms as $roomData) {
+            HotelRoom::create($roomData);
+        }
 
         // 1. Empty state: 0 occupancy, 0 vet patients, lead vet drh. Ratih Pangestika (RP), no hardcoded dummy values
         $emptyDashboard = $this->actingAs($this->adminUser)->get(route('admin.dashboard'));

@@ -163,8 +163,6 @@ class Setting extends Model
             'open_hours',
             'open_hours_time',
             'maps_url',
-            'store_lat',
-            'store_lng',
             'lead_vet_name',
             'lead_vet_hours',
         ];
@@ -192,13 +190,6 @@ class Setting extends Model
 
         if (array_key_exists('store_is_open', $settings) && $settings['store_is_open'] !== null && $settings['store_is_open'] !== '') {
             config(['store.is_open' => $settings['store_is_open'] === '1']);
-        }
-
-        if (! empty($settings['hotel_rooms_list'])) {
-            $parsedRooms = self::parseHotelRooms((string) $settings['hotel_rooms_list']);
-            if ($parsedRooms !== []) {
-                config(['store.hotel_rooms' => $parsedRooms]);
-            }
         }
 
         if (isset($settings['low_stock_threshold']) && is_numeric($settings['low_stock_threshold'])) {

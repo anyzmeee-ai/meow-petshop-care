@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -88,6 +92,13 @@ class OrderController extends Controller
             ? 0
             : Order::where('payment_status', 'pending_verification')->count();
 
+        $products = $isStaff
+            ? collect()
+            : Product::where('is_active', true)->orderBy('name')->get(['id', 'name', 'price', 'stock']);
+        $flatShippingFee = $isStaff
+            ? 0
+            : max(0, (int) store_setting('shipping_flat_fee', 15000));
+
         return view('pages.admin.orders.index', compact(
             'orders',
             'isStaff',
@@ -96,8 +107,128 @@ class OrderController extends Controller
             'processingOrdersCount',
             'completedOrdersCount',
             'totalSalesAmount',
-            'pendingVerificationCount'
+            'pendingVerificationCount',
+            'products',
+            'flatShippingFee'
         ));
+    }
+
+    /**
+     * Store a manual walk-in or WhatsApp order created by Admin/Super Admin.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'customer_name' => 'required|string|max:100',
+            'customer_phone' => 'required|string|max:25',
+            'delivery_method' => 'required|in:pickup,delivery',
+            'shipping_address' => 'required_if:delivery_method,delivery|nullable|string|max:1000',
+            'shipping_notes' => 'nullable|string|max:500',
+            'payment_method' => 'required|in:cod,qris,bank_transfer',
+            'mark_paid_completed' => 'nullable|boolean',
+            'items' => 'required|array|min:1',
+            'items.*.product_id' => 'required|integer|exists:products,id',
+            'items.*.quantity' => 'required|integer|min:1|max:999',
+        ], [
+            'customer_name.required' => 'Nama pelanggan wajib diisi.',
+            'customer_phone.required' => 'Nomor WhatsApp / telepon pelanggan wajib diisi.',
+            'shipping_address.required_if' => 'Alamat pengiriman wajib diisi jika memilih Kurir Antar.',
+            'items.required' => 'Minimal satu produk harus dipilih.',
+            'items.min' => 'Minimal satu produk harus dipilih.',
+            'items.*.product_id.required' => 'Produk pada setiap baris wajib dipilih.',
+            'items.*.product_id.exists' => 'Produk yang dipilih tidak ditemukan.',
+            'items.*.quantity.min' => 'Jumlah produk minimal 1.',
+        ]);
+
+        /** @var array<int, int> $consolidatedItems */
+        $consolidatedItems = [];
+        foreach ($validated['items'] as $row) {
+            $productId = (int) $row['product_id'];
+            $qty = (int) $row['quantity'];
+            $consolidatedItems[$productId] = ($consolidatedItems[$productId] ?? 0) + $qty;
+        }
+        ksort($consolidatedItems);
+
+        $markPaidCompleted = $request->boolean('mark_paid_completed');
+        $flatShippingFee = max(0, (int) store_setting('shipping_flat_fee', 15000));
+        $shippingCost = $validated['delivery_method'] === 'delivery' ? $flatShippingFee : 0;
+
+        $order = DB::transaction(function () use ($validated, $consolidatedItems, $markPaidCompleted, $shippingCost): Order {
+            $subtotal = 0;
+            $preparedItems = [];
+
+            foreach ($consolidatedItems as $productId => $qty) {
+                $product = Product::query()->whereKey($productId)->lockForUpdate()->first();
+                if (! $product || ! $product->is_active) {
+                    throw ValidationException::withMessages([
+                        'items' => 'Salah satu produk yang dipilih sudah tidak aktif atau tidak ditemukan.',
+                    ]);
+                }
+
+                if ($product->stock < $qty) {
+                    throw ValidationException::withMessages([
+                        'items' => "Stok produk \"{$product->name}\" tidak mencukupi (sisa {$product->stock}, diminta {$qty}).",
+                    ]);
+                }
+
+                $unitPrice = (int) $product->price;
+                $lineSubtotal = $unitPrice * $qty;
+                $subtotal += $lineSubtotal;
+
+                $preparedItems[] = [
+                    'product' => $product,
+                    'quantity' => $qty,
+                    'unit_price' => $unitPrice,
+                    'subtotal' => $lineSubtotal,
+                ];
+            }
+
+            $totalAmount = $subtotal + $shippingCost;
+
+            do {
+                $orderCode = 'ORD-'.now()->format('ymd').strtoupper(Str::random(4));
+            } while (Order::where('order_code', $orderCode)->exists());
+
+            $shippingAddress = $validated['delivery_method'] === 'delivery'
+                ? trim((string) ($validated['shipping_address'] ?? ''))
+                : null;
+            $shippingNotes = trim((string) ($validated['shipping_notes'] ?? ''));
+
+            $createdOrder = Order::create([
+                'order_code' => $orderCode,
+                'user_id' => null,
+                'customer_name' => trim($validated['customer_name']),
+                'customer_phone' => trim($validated['customer_phone']),
+                'delivery_method' => $validated['delivery_method'],
+                'shipping_address' => $shippingAddress !== '' ? $shippingAddress : null,
+                'shipping_maps_link' => null,
+                'shipping_notes' => $shippingNotes !== '' ? $shippingNotes : null,
+                'shipping_cost' => $shippingCost,
+                'total_amount' => $totalAmount,
+                'unique_code' => 0,
+                'final_amount' => $totalAmount,
+                'payment_method' => $validated['payment_method'],
+                'payment_proof' => null,
+                'payment_status' => $markPaidCompleted ? 'paid' : 'unpaid',
+                'status' => $markPaidCompleted ? 'completed' : 'pending',
+            ]);
+
+            foreach ($preparedItems as $item) {
+                OrderItem::create([
+                    'order_id' => $createdOrder->id,
+                    'product_id' => $item['product']->id,
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $item['unit_price'],
+                    'subtotal' => $item['subtotal'],
+                ]);
+                $item['product']->decrement('stock', $item['quantity']);
+            }
+
+            return $createdOrder;
+        });
+
+        return redirect()->route('admin.orders.index')
+            ->with('status', "Pesanan manual #{$order->order_code} berhasil dibuat.");
     }
 
     /**

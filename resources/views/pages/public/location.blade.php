@@ -4,17 +4,20 @@
 @section('meta_description', 'Alamat lengkap, peta Google Maps, nomor WhatsApp, dan jam buka ' . config('store.name') . ' di ' . config('store.address_full') . '. Buka ' . config('store.open_hours') . '.')
 
 @section('content')
+    @php
+        $loc = $locationContent ?? \App\Support\WebsiteContent::location();
+    @endphp
 
     <!-- Hero / Header Banner -->
     <section class="bg-gradient-to-b from-orange-100/50 via-[#faf8ff] to-[#faf8ff] py-12 lg:py-16 border-b border-orange-100/80 overflow-hidden">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4 reveal-on-scroll">
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#131b2e] tracking-tight leading-tight">
-                Kunjungi MEOW Pet Shop n Care <br class="hidden sm:inline">
-                <span class="text-[#f97316]">Pusat Kota Purwokerto</span>
+                {{ $loc['hero_title'] }} <br class="hidden sm:inline">
+                <span class="text-[#f97316]">{{ $loc['hero_highlight'] }}</span>
             </h1>
 
             <p class="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-                Toko dan klinik hewan kami beralamat di {{ config('store.address') }}. Lokasi sangat strategis di pusat kota, mudah diakses, berfasilitas parkir luas, ber-AC sejuk, dan siap melayani kebutuhan anabul Anda ({{ config('store.open_hours') }}).
+                {{ $loc['hero_description'] }}
             </p>
         </div>
     </section>
@@ -97,26 +100,16 @@
                         <div class="w-12 h-12 rounded-2xl bg-orange-100 text-[#f97316] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-[#f97316] group-hover:text-white group-hover:rotate-3 transition-all duration-300 shadow-xs">
                             <i data-lucide="car" class="w-6 h-6"></i>
                         </div>
-                        <span class="text-[11px] font-bold uppercase text-[#9d4300] tracking-wider block">KENYAMANAN KUNJUNGAN</span>
-                        <h3 class="text-lg font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors">Fasilitas Toko</h3>
+                        <span class="text-[11px] font-bold uppercase text-[#9d4300] tracking-wider block">{{ $loc['facilities_eyebrow'] }}</span>
+                        <h3 class="text-lg font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors">{{ $loc['facilities_title'] }}</h3>
                         
                         <ul class="space-y-2 text-xs text-stone-600">
+                            @foreach ($loc['facilities_items'] as $facility)
                             <li class="flex items-center gap-2">
                                 <i data-lucide="check" class="w-3.5 h-3.5 text-[#f97316] shrink-0"></i>
-                                <span>Area Parkir Mobil & Motor (Gratis)</span>
+                                <span>{{ $facility }}</span>
                             </li>
-                            <li class="flex items-center gap-2">
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-[#f97316] shrink-0"></i>
-                                <span>Ruang Tunggu Sejuk Ber-AC</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-[#f97316] shrink-0"></i>
-                                <span>Pembayaran QRIS, Debit & Transfer</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-[#f97316] shrink-0"></i>
-                                <span>Aman & Ramah untuk Anabul Penakut</span>
-                            </li>
+                            @endforeach
                         </ul>
                     </div>
                 </div>
@@ -131,14 +124,14 @@
             
             <div class="reveal-on-scroll w-full rounded-3xl overflow-hidden border-2 border-stone-200 shadow-xl bg-stone-100 relative h-[480px] sm:h-[580px] lg:h-[640px]">
                 <iframe 
-                    src="https://maps.google.com/maps?q=H6HV%2BW6+Purwokerto+Lor,+Kabupaten+Banyumas,+Jawa+Tengah&t=&z=16&ie=UTF8&iwloc=&output=embed" 
+                    src="{{ $loc['map_embed_url'] }}" 
                     width="100%" 
                     height="100%" 
                     style="border:0;" 
                     allowfullscreen="" 
                     loading="lazy" 
                     referrerpolicy="no-referrer-when-downgrade"
-                    title="Peta Lokasi MEOW Pet Shop n Care Purwokerto">
+                    title="Peta Lokasi {{ config('store.name') }}">
                 </iframe>
                 
                 <!-- Open in Maps di Pojok Kiri Atas (Style Web MEOW Pet Shop) -->
@@ -154,7 +147,7 @@
                     </div>
                     
                     <div class="mt-3 pt-2.5 border-t border-stone-100">
-                        <a href="https://maps.google.com/?q=H6HV%2BW6+Purwokerto+Lor,+Kabupaten+Banyumas,+Jawa+Tengah" 
+                        <a href="{{ $loc['map_link_url'] }}" 
                            target="_blank" 
                            rel="noopener noreferrer" 
                            class="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold shadow-xs hover:shadow-md active:scale-95 transition-all group"
@@ -175,59 +168,28 @@
             
             <div class="text-center max-w-3xl mx-auto space-y-3 mb-14 reveal-on-scroll">
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-[#131b2e] tracking-tight">
-                    Jangkauan Pengantaran & Delivery Cepat
+                    {{ $loc['delivery_title'] }}
                 </h2>
                 <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
-                    Tidak sempat datang ke toko? Kurir kami siap mengantarkan pakan karungan, pasir wangi, obat kutu/jamur, dan aksesoris langsung ke depan pintu Anda.
+                    {{ $loc['delivery_subtitle'] }}
                 </p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                
-                <div class="reveal-on-scroll reveal-delay-1 hover-lift p-6 rounded-3xl bg-[#faf8ff] hover:bg-white border border-stone-200 shadow-xs hover:border-orange-300 hover:shadow-xl group transition-all duration-300 space-y-3">
+                @foreach ($loc['delivery_areas'] as $aIdx => $area)
+                <div class="reveal-on-scroll reveal-delay-{{ ($aIdx % 4) + 1 }} hover-lift p-6 rounded-3xl bg-[#faf8ff] hover:bg-white border border-stone-200 shadow-xs hover:border-orange-300 hover:shadow-xl group transition-all duration-300 space-y-3">
                     <div class="w-10 h-10 rounded-xl bg-orange-100 text-[#f97316] flex items-center justify-center font-bold text-sm group-hover:scale-110 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300 shadow-xs">
-                        01
+                        {{ sprintf('%02d', $aIdx + 1) }}
                     </div>
-                    <h3 class="font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors">Purwokerto Utara</h3>
+                    <h3 class="font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors">{{ $area['name'] }}</h3>
                     <p class="text-xs text-stone-600 leading-relaxed">
-                        Bancarkembar, Grendeng, Karangwangkal, Pabuaran, Sumampir, Bobosan.
+                        {{ $area['coverage'] }}
                     </p>
-                    <span class="inline-block text-[11px] font-bold text-[#f97316] bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100">Estimasi Tiba: 30-45 Menit</span>
+                    @if (! empty($area['estimate']))
+                    <span class="inline-block text-[11px] font-bold text-[#f97316] bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100">{{ $area['estimate'] }}</span>
+                    @endif
                 </div>
-
-                <div class="reveal-on-scroll reveal-delay-2 hover-lift p-6 rounded-3xl bg-[#faf8ff] hover:bg-white border border-stone-200 shadow-xs hover:border-orange-300 hover:shadow-xl group transition-all duration-300 space-y-3">
-                    <div class="w-10 h-10 rounded-xl bg-orange-100 text-[#f97316] flex items-center justify-center font-bold text-sm group-hover:scale-110 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300 shadow-xs">
-                        02
-                    </div>
-                    <h3 class="font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors">Purwokerto Timur</h3>
-                    <p class="text-xs text-stone-600 leading-relaxed">
-                        Arcawinangun, Kranji, Mersi, Purwokerto Wetan, Purwokerto Lor, Sokanegara.
-                    </p>
-                    <span class="inline-block text-[11px] font-bold text-[#f97316] bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100">Estimasi Tiba: 30-60 Menit</span>
-                </div>
-
-                <div class="reveal-on-scroll reveal-delay-3 hover-lift p-6 rounded-3xl bg-[#faf8ff] hover:bg-white border border-stone-200 shadow-xs hover:border-orange-300 hover:shadow-xl group transition-all duration-300 space-y-3">
-                    <div class="w-10 h-10 rounded-xl bg-orange-100 text-[#f97316] flex items-center justify-center font-bold text-sm group-hover:scale-110 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300 shadow-xs">
-                        03
-                    </div>
-                    <h3 class="font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors">Purwokerto Barat & Selatan</h3>
-                    <p class="text-xs text-stone-600 leading-relaxed">
-                        Kedungwuluh, Kober, Pasirmuncang, Berkoh, Karangklesem, Karangpucung, Tanjung, Teluk.
-                    </p>
-                    <span class="inline-block text-[11px] font-bold text-[#f97316] bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100">Estimasi Tiba: 45-60 Menit</span>
-                </div>
-
-                <div class="reveal-on-scroll reveal-delay-4 hover-lift p-6 rounded-3xl bg-[#faf8ff] hover:bg-white border border-stone-200 shadow-xs hover:border-orange-300 hover:shadow-xl group transition-all duration-300 space-y-3">
-                    <div class="w-10 h-10 rounded-xl bg-orange-100 text-[#f97316] flex items-center justify-center font-bold text-sm group-hover:scale-110 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300 shadow-xs">
-                        04
-                    </div>
-                    <h3 class="font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors">Area Penyangga</h3>
-                    <p class="text-xs text-stone-600 leading-relaxed">
-                        Sokaraja, Baturraden, Sumbang, Karanglewas, Patikraja, Kembaran.
-                    </p>
-                    <span class="inline-block text-[11px] font-bold text-[#f97316] bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100">Jadwal Pengiriman Harian</span>
-                </div>
-
+                @endforeach
             </div>
 
         </div>
@@ -239,45 +201,25 @@
             
             <div class="text-center max-w-3xl mx-auto space-y-3 mb-14 reveal-on-scroll">
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-[#131b2e] tracking-tight">
-                    Tampak Bangunan & Interior Toko Kami
+                    {{ $loc['gallery_title'] }}
                 </h2>
                 <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
-                    Lihat suasana nyata MEOW Pet Shop n Care Purwokerto sebelum berkunjung langsung.
+                    {{ $loc['gallery_subtitle'] }}
                 </p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                
-                <div class="reveal-on-scroll reveal-delay-1 hover-lift rounded-3xl overflow-hidden border border-stone-200 shadow-xs hover:border-orange-300 hover:shadow-xl group relative h-72 transition-all duration-300">
-                    <img src="{{ asset('images/store-banner.jpg') }}" alt="Tampak Depan Plang Toko MEOW Purwokerto" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
+                @foreach ($loc['gallery'] as $gIdx => $photo)
+                <div class="reveal-on-scroll reveal-delay-{{ ($gIdx % 3) + 1 }} hover-lift rounded-3xl overflow-hidden border border-stone-200 shadow-xs hover:border-orange-300 hover:shadow-xl group relative h-72 transition-all duration-300">
+                    <img src="{{ \App\Support\WebsiteContent::imageUrl($photo['image']) }}" alt="{{ $photo['title'] }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-5">
                         <div class="transform group-hover:-translate-y-1 transition-transform duration-300">
-                            <p class="text-sm font-bold text-white">Tampak Depan & Plang Toko</p>
-                            <p class="text-xs text-stone-200">{{ config('store.address') }}</p>
+                            <p class="text-sm font-bold text-white">{{ $photo['title'] }}</p>
+                            <p class="text-xs text-stone-200">{{ $photo['subtitle'] }}</p>
                         </div>
                     </div>
                 </div>
-
-                <div class="reveal-on-scroll reveal-delay-2 hover-lift rounded-3xl overflow-hidden border border-stone-200 shadow-xs hover:border-orange-300 hover:shadow-xl group relative h-72 transition-all duration-300">
-                    <img src="{{ asset('images/store-interior.jpg') }}" alt="Supermarket Pet Food & Aksesoris" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-5">
-                        <div class="transform group-hover:-translate-y-1 transition-transform duration-300">
-                            <p class="text-sm font-bold text-white">Area Toko & Pakan Lengkap</p>
-                            <p class="text-xs text-stone-200">Ruangan ber-AC sejuk & bersih</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="reveal-on-scroll reveal-delay-3 hover-lift rounded-3xl overflow-hidden border border-stone-200 shadow-xs hover:border-orange-300 hover:shadow-xl group relative h-72 transition-all duration-300">
-                    <img src="{{ asset('images/vet-examination.jpg') }}" alt="Klinik Dokter Hewan Purwokerto" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-5">
-                        <div class="transform group-hover:-translate-y-1 transition-transform duration-300">
-                            <p class="text-sm font-bold text-white">Ruang Klinik & Rawat Dokter</p>
-                            <p class="text-xs text-stone-200">Peralatan medis steril & nyaman</p>
-                        </div>
-                    </div>
-                </div>
-
+                @endforeach
             </div>
         </div>
     </section>
@@ -286,17 +228,17 @@
     <section class="py-16 bg-gradient-to-r from-orange-500 via-[#f97316] to-amber-600 text-white">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6 reveal-on-scroll">
             <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                Ada Pertanyaan Seputar Lokasi atau Produk?
+                {{ $loc['cta_title'] }}
             </h2>
             <p class="text-orange-100 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-                Staf ramah kami siap membantu menjawab pertanyaan Anda melalui WhatsApp ({{ config('store.open_hours') }}).
+                {{ $loc['cta_description'] }}
             </p>
             <div class="pt-2">
                 <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20Purwokerto,%20saya%20ingin%20tanya%20info%20toko"
                    target="_blank"
                    class="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-white hover:bg-stone-100 text-stone-900 font-extrabold text-sm sm:text-base shadow-xl hover:shadow-2xl hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-300">
                     <i data-lucide="message-circle" class="w-5 h-5 text-[#f97316]"></i>
-                    <span>Hubungi WhatsApp Sekarang ({{ config('store.phone_display') }})</span>
+                    <span>{{ $loc['cta_button_label'] }}</span>
                 </a>
             </div>
         </div>

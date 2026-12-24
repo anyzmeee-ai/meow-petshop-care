@@ -70,20 +70,6 @@
                            class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none">
                 </div>
 
-                <div>
-                    <label for="store_lat" class="block font-bold text-xs text-[#2D2E31] mb-2">Latitude Toko</label>
-                    <input type="text" id="store_lat" name="store_lat" value="{{ old('store_lat', $storeSettings['store_lat']) }}"
-                           placeholder="-7.4243"
-                           class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none">
-                </div>
-
-                <div>
-                    <label for="store_lng" class="block font-bold text-xs text-[#2D2E31] mb-2">Longitude Toko</label>
-                    <input type="text" id="store_lng" name="store_lng" value="{{ old('store_lng', $storeSettings['store_lng']) }}"
-                           placeholder="109.2391"
-                           class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none">
-                </div>
-
                 <div class="sm:col-span-2 p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex items-center justify-between gap-4">
                     <div>
                         <p class="font-bold text-xs text-[#2D2E31]">Status Toko Buka / Tutup</p>
@@ -111,12 +97,9 @@
                            class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none">
                 </div>
 
-                <div class="sm:col-span-2">
-                    <label for="hotel_rooms_list" class="block font-bold text-xs text-[#2D2E31] mb-2">Daftar & Kapasitas Kamar Hotel <span class="text-red-500">*</span></label>
-                    <input type="text" id="hotel_rooms_list" name="hotel_rooms_list" value="{{ old('hotel_rooms_list', $storeSettings['hotel_rooms_list']) }}" required
-                           placeholder="V-01, V-02, V-03, V-04, V-05, STD-01, STD-02, STD-03, STD-04, STD-05"
-                           class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#D95D28]/20 focus:border-[#D95D28] outline-none">
-                    <p class="mt-1.5 text-[11px] text-slate-500">Pisahkan kode kamar dengan koma. Kode berawalan <code class="font-mono">V-</code> dihitung sebagai VIP.</p>
+                <div class="sm:col-span-2 p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 text-sky-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span>Daftar & kapasitas kamar hotel kini dikelola secara terstruktur di menu <strong>Master Data → Kamar Hotel</strong>.</span>
+                    <a href="{{ route('admin.hotel-rooms.index') }}" class="font-bold text-[#D95D28] hover:underline whitespace-nowrap shrink-0">Kelola Kamar →</a>
                 </div>
 
                 <div>

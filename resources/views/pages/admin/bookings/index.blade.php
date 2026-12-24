@@ -5,6 +5,9 @@
 @section('page_subtitle', 'Pantau jadwal reservasi grooming, konsultasi dokter hewan, dan penitipan hotel anabul.')
 
 @section('content')
+@php
+    $isStaff = $isStaff ?? (auth()->check() && auth()->user()->isStaff());
+@endphp
 <div class="space-y-6">
 
     <!-- Flash Status Notification -->
@@ -17,6 +20,24 @@
             <p class="text-xs sm:text-sm font-semibold">{{ session('status') }}</p>
         </div>
         <button type="button" onclick="this.parentElement.remove()" class="text-stone-400 hover:text-stone-600 p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+    @endif
+
+    @if($errors->any())
+    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start justify-between gap-3 shadow-xs">
+        <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-rose-100 flex items-center justify-center text-rose-600 shrink-0">
+                <i data-lucide="alert-circle" class="w-5 h-5"></i>
+            </div>
+            <ul class="text-xs sm:text-sm font-semibold space-y-0.5 list-disc list-inside">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-rose-400 hover:text-rose-600 p-1">
             <i data-lucide="x" class="w-4 h-4"></i>
         </button>
     </div>
@@ -171,8 +192,18 @@
                 @endif
             </form>
 
-            <div class="text-xs text-stone-400 font-medium self-end lg:self-center">
-                Total <strong class="text-stone-700">{{ $bookings->total() }}</strong> reservasi
+            <div class="flex flex-wrap items-center gap-3 self-end lg:self-center">
+                <span class="text-xs text-stone-400 font-medium whitespace-nowrap">
+                    Total <strong class="text-stone-700">{{ $bookings->total() }}</strong> reservasi
+                </span>
+                @unless($isStaff)
+                <button type="button"
+                        onclick="openCreateBookingModal()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold transition-colors shadow-xs whitespace-nowrap cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Tambah Reservasi Manual</span>
+                </button>
+                @endunless
             </div>
         </div>
 
@@ -273,6 +304,12 @@
                                     @if($booking->duration_days > 1)
                                         ({{ $booking->duration_days }} Hari)
                                     @endif
+                                </span>
+                            @endif
+                            @if($booking->hotelRoom)
+                                <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                                    <i data-lucide="hotel" class="w-3 h-3 shrink-0"></i>
+                                    Kamar {{ $booking->hotelRoom->code }}
                                 </span>
                             @endif
                         </td>
@@ -607,10 +644,24 @@
             </div>
 
             <!-- Status Form -->
-            <form id="updateBookingStatusForm" method="POST" class="pt-4 border-t border-stone-100">
+            <form id="updateBookingStatusForm" method="POST" class="pt-4 border-t border-stone-100 space-y-3">
                 @csrf
                 @method('PATCH')
+
+                <div id="b_hotel_room_wrapper" class="hidden">
+                    <label for="b_select_hotel_room" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
+                        Tetapkan Kamar Hotel (Opsional)
+                    </label>
+                    <select name="hotel_room_id" id="b_select_hotel_room"
+                            class="w-full px-4 py-2.5 rounded-xl border border-amber-200 bg-amber-50/40 text-xs font-semibold text-[#131b2e] focus:ring-2 focus:ring-[#f97316] focus:outline-none">
+                        <option value="">— Belum ditentukan / Lepas kamar —</option>
+                        @foreach ($hotelRooms ?? [] as $room)
+                            <option value="{{ $room->id }}">{{ $room->code }} — {{ $room->label }} ({{ strtoupper($room->tier) }})</option>
+                        @endforeach
+                    </select>
+                </div>
                 
+                <div>
                 <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
                     Update Status Reservasi
                 </label>
@@ -631,6 +682,7 @@
                         <i data-lucide="check" class="w-4 h-4"></i>
                         Simpan Status
                     </button>
+                </div>
                 </div>
             </form>
 
@@ -791,8 +843,23 @@
         }
         document.getElementById('b_wa_btn').href = 'https://wa.me/' + cleanPhone + '?text=Halo%20kak%20' + encodeURIComponent(b.customer_name) + ',%20terkait%20jadwal%20booking%20%23' + b.booking_code + '%20di%20MEOW%20Petshop.';
 
-        // Set status dropdown
+        // Set status dropdown & hotel room selector
         document.getElementById('b_select_status').value = b.status;
+        const roomWrapper = document.getElementById('b_hotel_room_wrapper');
+        const roomSelect = document.getElementById('b_select_hotel_room');
+        const pkgType = b.service_package ? String(b.service_package.service_type || '') : '';
+        const isStayBooking = ['boarding', 'hotel', 'combo'].includes(pkgType) || !!b.check_out_date || !!b.hotel_room_id || String(b.special_notes || '').includes('Paket Kombo:');
+        if (roomWrapper && roomSelect) {
+            if (isStayBooking) {
+                roomWrapper.classList.remove('hidden');
+                roomSelect.disabled = false;
+                roomSelect.value = b.hotel_room_id ? String(b.hotel_room_id) : '';
+            } else {
+                roomWrapper.classList.add('hidden');
+                roomSelect.disabled = true;
+                roomSelect.value = '';
+            }
+        }
 
         document.getElementById('bookingDetailModal').classList.remove('hidden');
         if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -802,4 +869,330 @@
         document.getElementById('bookingDetailModal').classList.add('hidden');
     }
 </script>
+
+@unless($isStaff)
+<!-- Modal: Tambah Reservasi Manual (Walk-in / WhatsApp) -->
+<div id="createBookingModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-stone-200 overflow-hidden">
+        <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between shrink-0">
+            <div>
+                <h3 class="text-base font-extrabold text-[#131b2e]">Tambah Reservasi Manual</h3>
+                <p class="text-[11px] text-stone-500">Catat jadwal grooming, dokter hewan, atau penitipan hotel dari walk-in / WA.</p>
+            </div>
+            <button type="button" onclick="closeCreateBookingModal()" class="p-1.5 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <form method="POST" action="{{ route('admin.bookings.store') }}" class="flex flex-col flex-1 min-h-0">
+            @csrf
+            <input type="hidden" name="_manual_booking" value="1">
+
+            <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1 min-h-0 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="mb_customer_name" class="block font-bold text-stone-700 mb-1">Nama Pemilik <span class="text-rose-500">*</span></label>
+                        <input type="text" id="mb_customer_name" name="customer_name" required maxlength="100"
+                               value="{{ old('_manual_booking') ? old('customer_name') : '' }}"
+                               placeholder="Contoh: Siti Aminah"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                    </div>
+                    <div>
+                        <label for="mb_customer_phone" class="block font-bold text-stone-700 mb-1">No. WhatsApp / HP <span class="text-rose-500">*</span></label>
+                        <input type="text" id="mb_customer_phone" name="customer_phone" required maxlength="25"
+                               value="{{ old('_manual_booking') ? old('customer_phone') : '' }}"
+                               placeholder="0812xxxxxxxx"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label for="mb_pet_name" class="block font-bold text-stone-700 mb-1">Nama Anabul <span class="text-rose-500">*</span></label>
+                        <input type="text" id="mb_pet_name" name="pet_name" required maxlength="100"
+                               value="{{ old('_manual_booking') ? old('pet_name') : '' }}"
+                               placeholder="Mochi"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                    </div>
+                    <div>
+                        <label for="mb_pet_type" class="block font-bold text-stone-700 mb-1">Jenis Hewan <span class="text-rose-500">*</span></label>
+                        <select id="mb_pet_type" name="pet_type"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            <option value="kucing" {{ (old('_manual_booking') ? old('pet_type', 'kucing') : 'kucing') === 'kucing' ? 'selected' : '' }}>Kucing</option>
+                            <option value="anjing" {{ (old('_manual_booking') ? old('pet_type') : '') === 'anjing' ? 'selected' : '' }}>Anjing</option>
+                            <option value="lainnya" {{ (old('_manual_booking') ? old('pet_type') : '') === 'lainnya' ? 'selected' : '' }}>Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="mb_pet_weight" class="block font-bold text-stone-700 mb-1">Berat (kg)</label>
+                        <input type="number" id="mb_pet_weight" name="pet_weight" step="0.1" min="0.1" max="200"
+                               value="{{ old('_manual_booking') ? old('pet_weight') : '' }}"
+                               placeholder="3.5"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="mb_service_package_id" class="block font-bold text-stone-700 mb-1">Paket Layanan <span class="text-rose-500">*</span></label>
+                    <select id="mb_service_package_id" name="service_package_id" required onchange="syncManualBookingFields()"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">-- Pilih Paket Layanan --</option>
+                        @foreach($servicePackages as $pkg)
+                            @php
+                                $typeLabel = match($pkg->service_type) {
+                                    'grooming' => 'Grooming',
+                                    'vet' => 'Dokter Hewan',
+                                    'boarding', 'hotel' => 'Pet Hotel',
+                                    default => ucfirst($pkg->service_type),
+                                };
+                            @endphp
+                            <option value="{{ $pkg->id }}"
+                                    data-type="{{ $pkg->service_type }}"
+                                    data-price="{{ (int) $pkg->price }}"
+                                    {{ (old('_manual_booking') && (string) old('service_package_id') === (string) $pkg->id) ? 'selected' : '' }}>
+                                [{{ $typeLabel }}] {{ $pkg->name }} — Rp {{ number_format($pkg->price, 0, ',', '.') }}{{ in_array($pkg->service_type, ['boarding', 'hotel'], true) ? ' / malam' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="mb_booking_date" class="block font-bold text-stone-700 mb-1">Tanggal Jadwal / Check-in <span class="text-rose-500">*</span></label>
+                        <input type="date" id="mb_booking_date" name="booking_date" required onchange="recalcManualBookingTotal()"
+                               value="{{ old('_manual_booking') ? old('booking_date', now()->toDateString()) : now()->toDateString() }}"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                    </div>
+                    <div>
+                        <label for="mb_session_time" class="block font-bold text-stone-700 mb-1">Sesi Kedatangan <span class="text-rose-500">*</span></label>
+                        <select id="mb_session_time" name="session_time"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            <option value="pagi" {{ (old('_manual_booking') ? old('session_time', 'pagi') : 'pagi') === 'pagi' ? 'selected' : '' }}>Pagi</option>
+                            <option value="siang" {{ (old('_manual_booking') ? old('session_time') : '') === 'siang' ? 'selected' : '' }}>Siang</option>
+                            <option value="sore" {{ (old('_manual_booking') ? old('session_time') : '') === 'sore' ? 'selected' : '' }}>Sore</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Khusus Boarding / Pet Hotel -->
+                <div id="mb_stay_fields" class="hidden">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3.5 rounded-2xl bg-amber-50/40 border border-amber-200/80">
+                        <div>
+                            <label for="mb_check_out_date" class="block font-bold text-stone-700 mb-1">Tanggal Check-out</label>
+                            <input type="date" id="mb_check_out_date" name="check_out_date" onchange="recalcManualBookingTotal()"
+                                   value="{{ old('_manual_booking') ? old('check_out_date') : '' }}"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316]">
+                            <p class="text-[10px] text-stone-500 mt-1">Kosongkan untuk default 1 malam.</p>
+                        </div>
+                        <div>
+                            <label for="mb_hotel_room_id" class="block font-bold text-stone-700 mb-1">Pilih Kamar Hotel</label>
+                            <select id="mb_hotel_room_id" name="hotel_room_id"
+                                    class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316]">
+                                <option value="">-- Belum Ditetapkan --</option>
+                                @foreach($hotelRooms as $room)
+                                    <option value="{{ $room->id }}" {{ (old('_manual_booking') && (string) old('hotel_room_id') === (string) $room->id) ? 'selected' : '' }}>
+                                        {{ $room->code }} — {{ $room->label }} ({{ strtoupper($room->tier) }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="mb_service_method" class="block font-bold text-stone-700 mb-1">Metode Layanan <span class="text-rose-500">*</span></label>
+                        <select id="mb_service_method" name="service_method" onchange="syncManualBookingFields()"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            <option value="walk_in" {{ (old('_manual_booking') ? old('service_method', 'walk_in') : 'walk_in') === 'walk_in' ? 'selected' : '' }}>Datang ke Toko (Gratis)</option>
+                            <option value="pickup_delivery" {{ (old('_manual_booking') ? old('service_method') : '') === 'pickup_delivery' ? 'selected' : '' }}>Antar-Jemput (+Rp {{ number_format($flatDeliveryFee, 0, ',', '.') }})</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="mb_payment_method" class="block font-bold text-stone-700 mb-1">Metode Pembayaran <span class="text-rose-500">*</span></label>
+                        <select id="mb_payment_method" name="payment_method"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            <option value="pay_on_site" {{ (old('_manual_booking') ? old('payment_method', 'pay_on_site') : 'pay_on_site') === 'pay_on_site' ? 'selected' : '' }}>Bayar di Kasir</option>
+                            <option value="qris" {{ (old('_manual_booking') ? old('payment_method') : '') === 'qris' ? 'selected' : '' }}>QRIS (Toko)</option>
+                            <option value="bank_transfer" {{ (old('_manual_booking') ? old('payment_method') : '') === 'bank_transfer' ? 'selected' : '' }}>Transfer Bank</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="mb_pickup_address_wrapper" class="hidden">
+                    <label for="mb_pickup_address" class="block font-bold text-stone-700 mb-1">Alamat Penjemputan <span class="text-rose-500">*</span></label>
+                    <textarea id="mb_pickup_address" name="pickup_address" rows="2" maxlength="1000"
+                              placeholder="Tulis alamat lengkap penjemputan & patokan..."
+                              class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">{{ old('_manual_booking') ? old('pickup_address') : '' }}</textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="mb_status" class="block font-bold text-stone-700 mb-1">Status Awal <span class="text-rose-500">*</span></label>
+                        <select id="mb_status" name="status" onchange="syncManualBookingPaymentStatus()"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            <option value="pending" {{ (old('_manual_booking') ? old('status', 'pending') : 'pending') === 'pending' ? 'selected' : '' }}>Menunggu Konfirmasi</option>
+                            <option value="confirmed" {{ (old('_manual_booking') ? old('status') : '') === 'confirmed' ? 'selected' : '' }}>Dikonfirmasi</option>
+                            <option value="completed" {{ (old('_manual_booking') ? old('status') : '') === 'completed' ? 'selected' : '' }}>Selesai (Otomatis Lunas)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="mb_payment_status" class="block font-bold text-stone-700 mb-1">Status Pembayaran</label>
+                        <select id="mb_payment_status" name="payment_status"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            <option value="unpaid" {{ (old('_manual_booking') ? old('payment_status', 'unpaid') : 'unpaid') === 'unpaid' ? 'selected' : '' }}>Belum Lunas</option>
+                            <option value="paid" {{ (old('_manual_booking') ? old('payment_status') : '') === 'paid' ? 'selected' : '' }}>Lunas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="mb_special_notes" class="block font-bold text-stone-700 mb-1">Catatan Khusus (Opsional)</label>
+                    <input type="text" id="mb_special_notes" name="special_notes" maxlength="1000"
+                           value="{{ old('_manual_booking') ? old('special_notes') : '' }}"
+                           placeholder="Contoh: Riwayat alergi, booking via WA, dll."
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-1.5">
+                    <div class="flex items-center justify-between text-stone-600">
+                        <span id="mb_preview_service_label">Biaya Layanan</span>
+                        <span class="font-bold text-stone-800" id="mb_preview_service">Rp 0</span>
+                    </div>
+                    <div class="flex items-center justify-between text-stone-600">
+                        <span>Biaya Antar-Jemput</span>
+                        <span class="font-bold text-stone-800" id="mb_preview_delivery">Rp 0</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-1.5 border-t border-amber-200/80 text-sm font-black text-[#131b2e]">
+                        <span>Total Biaya</span>
+                        <span class="text-[#f97316]" id="mb_preview_total">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-stone-100 bg-stone-50/60 flex items-center justify-end gap-2.5 shrink-0">
+                <button type="button" onclick="closeCreateBookingModal()"
+                        class="px-4 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 font-bold text-xs transition-colors cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit"
+                        class="px-5 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs transition-colors shadow-xs cursor-pointer">
+                    Simpan Reservasi
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const manualBookingFlatDelivery = {{ (int) $flatDeliveryFee }};
+
+    function openCreateBookingModal() {
+        const modal = document.getElementById('createBookingModal');
+        if (!modal) return;
+        syncManualBookingFields();
+        syncManualBookingPaymentStatus();
+        modal.classList.remove('hidden');
+        if (window.createLucideIcons) window.createLucideIcons();
+    }
+
+    function closeCreateBookingModal() {
+        const modal = document.getElementById('createBookingModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function syncManualBookingFields() {
+        const pkgSelect = document.getElementById('mb_service_package_id');
+        const selectedOption = pkgSelect ? pkgSelect.options[pkgSelect.selectedIndex] : null;
+        const serviceType = selectedOption?.dataset?.type || '';
+        const isStay = ['boarding', 'hotel', 'combo'].includes(serviceType);
+
+        const stayFields = document.getElementById('mb_stay_fields');
+        const checkOutInput = document.getElementById('mb_check_out_date');
+        const roomSelect = document.getElementById('mb_hotel_room_id');
+        if (stayFields) {
+            if (isStay) {
+                stayFields.classList.remove('hidden');
+                if (checkOutInput) checkOutInput.disabled = false;
+                if (roomSelect) roomSelect.disabled = false;
+            } else {
+                stayFields.classList.add('hidden');
+                if (checkOutInput) {
+                    checkOutInput.disabled = true;
+                    checkOutInput.value = '';
+                }
+                if (roomSelect) {
+                    roomSelect.disabled = true;
+                    roomSelect.value = '';
+                }
+            }
+        }
+
+        const method = document.getElementById('mb_service_method')?.value || 'walk_in';
+        const pickupWrapper = document.getElementById('mb_pickup_address_wrapper');
+        const pickupAddress = document.getElementById('mb_pickup_address');
+        if (pickupWrapper && pickupAddress) {
+            if (method === 'pickup_delivery') {
+                pickupWrapper.classList.remove('hidden');
+                pickupAddress.required = true;
+            } else {
+                pickupWrapper.classList.add('hidden');
+                pickupAddress.required = false;
+            }
+        }
+
+        recalcManualBookingTotal();
+    }
+
+    function syncManualBookingPaymentStatus() {
+        const status = document.getElementById('mb_status')?.value || 'pending';
+        const paymentSelect = document.getElementById('mb_payment_status');
+        if (!paymentSelect) return;
+        if (status === 'completed') {
+            paymentSelect.value = 'paid';
+        }
+    }
+
+    function recalcManualBookingTotal() {
+        const pkgSelect = document.getElementById('mb_service_package_id');
+        const selectedOption = pkgSelect ? pkgSelect.options[pkgSelect.selectedIndex] : null;
+        const unitPrice = Number(selectedOption?.dataset?.price || 0);
+        const serviceType = selectedOption?.dataset?.type || '';
+        const isStay = ['boarding', 'hotel', 'combo'].includes(serviceType);
+
+        let nights = 1;
+        if (isStay) {
+            const checkInVal = document.getElementById('mb_booking_date')?.value;
+            const checkOutVal = document.getElementById('mb_check_out_date')?.value;
+            if (checkInVal && checkOutVal) {
+                const start = new Date(checkInVal + 'T00:00:00');
+                const end = new Date(checkOutVal + 'T00:00:00');
+                const diffDays = Math.round((end - start) / 86400000);
+                nights = diffDays > 0 ? diffDays : 1;
+            }
+        }
+
+        const serviceTotal = unitPrice * (isStay ? nights : 1);
+        const method = document.getElementById('mb_service_method')?.value || 'walk_in';
+        const deliveryFee = method === 'pickup_delivery' ? manualBookingFlatDelivery : 0;
+
+        const labelEl = document.getElementById('mb_preview_service_label');
+        if (labelEl) {
+            labelEl.innerText = isStay && unitPrice > 0
+                ? 'Biaya Layanan (' + nights + ' malam)'
+                : 'Biaya Layanan';
+        }
+
+        document.getElementById('mb_preview_service').innerText = formatRupiahBooking(serviceTotal);
+        document.getElementById('mb_preview_delivery').innerText = formatRupiahBooking(deliveryFee);
+        document.getElementById('mb_preview_total').innerText = formatRupiahBooking(serviceTotal + deliveryFee);
+    }
+
+    @if(old('_manual_booking') && $errors->any())
+    document.addEventListener('DOMContentLoaded', function () {
+        openCreateBookingModal();
+    });
+    @endif
+</script>
+@endunless
 @endsection

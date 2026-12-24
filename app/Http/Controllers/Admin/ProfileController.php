@@ -25,11 +25,6 @@ class ProfileController extends Controller
         $requestedTab = (string) $request->query('tab', 'account');
         $activeTab = in_array($requestedTab, $allowedTabs, true) ? $requestedTab : 'account';
 
-        $defaultRoomCodes = collect(config('store.hotel_rooms', []))
-            ->pluck('code')
-            ->filter()
-            ->implode(', ');
-
         $storeSettings = $isSuperAdmin ? [
             // Tab 1: Profil & Toko
             'name' => store_setting('name', config('store.name')),
@@ -39,13 +34,10 @@ class ProfileController extends Controller
             'whatsapp_number' => store_setting('whatsapp_number', config('store.whatsapp_number', '6281115488848')),
             'phone_display' => store_setting('phone_display', config('store.phone_display')),
             'maps_url' => store_setting('maps_url', config('store.maps_url')),
-            'store_lat' => store_setting('store_lat', '-7.4243'),
-            'store_lng' => store_setting('store_lng', '109.2391'),
             'open_hours' => store_setting('open_hours', config('store.open_hours')),
             'store_is_open' => (string) store_setting('store_is_open', '1'),
             'lead_vet_name' => store_setting('lead_vet_name', config('store.lead_vet_name', 'drh. Ratih Pangestika')),
             'lead_vet_hours' => store_setting('lead_vet_hours', config('store.lead_vet_hours', '13.00 - 20.00 WIB')),
-            'hotel_rooms_list' => store_setting('hotel_rooms_list', $defaultRoomCodes),
             'low_stock_threshold' => (string) store_setting('low_stock_threshold', '5'),
 
             // Tab 2: Pembayaran
@@ -163,12 +155,9 @@ class ProfileController extends Controller
             'whatsapp_number' => 'required|string|max:30',
             'phone_display' => 'nullable|string|max:30',
             'maps_url' => 'nullable|url|max:500',
-            'store_lat' => 'nullable|numeric|between:-90,90',
-            'store_lng' => 'nullable|numeric|between:-180,180',
             'open_hours' => 'required|string|max:150',
             'lead_vet_name' => 'required|string|max:120',
             'lead_vet_hours' => 'required|string|max:120',
-            'hotel_rooms_list' => 'required|string|max:500',
             'low_stock_threshold' => 'required|integer|min:1|max:1000',
         ], [
             'name.required' => 'Nama toko wajib diisi.',
@@ -180,7 +169,6 @@ class ProfileController extends Controller
             'open_hours.required' => 'Jam operasional toko wajib diisi.',
             'lead_vet_name.required' => 'Nama dokter hewan jaga wajib diisi.',
             'lead_vet_hours.required' => 'Jam praktik dokter hewan wajib diisi.',
-            'hotel_rooms_list.required' => 'Daftar kamar hotel wajib diisi.',
             'low_stock_threshold.min' => 'Batas peringatan stok minimal 1 pcs.',
         ]);
 
@@ -189,13 +177,6 @@ class ProfileController extends Controller
             $waDigits = '62'.substr($waDigits, 1);
         } elseif (str_starts_with($waDigits, '8')) {
             $waDigits = '62'.$waDigits;
-        }
-
-        $parsedRooms = Setting::parseHotelRooms($validated['hotel_rooms_list']);
-        if ($parsedRooms === []) {
-            return redirect()->route('admin.settings.index', ['tab' => 'store'])
-                ->withErrors(['hotel_rooms_list' => 'Masukkan minimal 1 kode kamar hotel yang valid (contoh: V-01, STD-01).'])
-                ->withInput();
         }
 
         Setting::setMany([
@@ -207,13 +188,10 @@ class ProfileController extends Controller
             'whatsapp_number' => $waDigits ?: config('store.whatsapp_number'),
             'phone_display' => ($validated['phone_display'] ?? '') !== '' ? $validated['phone_display'] : $validated['whatsapp_number'],
             'maps_url' => $validated['maps_url'] ?? '',
-            'store_lat' => $validated['store_lat'] !== null && $validated['store_lat'] !== '' ? (string) $validated['store_lat'] : '',
-            'store_lng' => $validated['store_lng'] !== null && $validated['store_lng'] !== '' ? (string) $validated['store_lng'] : '',
             'open_hours' => $validated['open_hours'],
             'store_is_open' => $request->boolean('store_is_open'),
             'lead_vet_name' => $validated['lead_vet_name'],
             'lead_vet_hours' => $validated['lead_vet_hours'],
-            'hotel_rooms_list' => implode(', ', array_column($parsedRooms, 'code')),
             'low_stock_threshold' => (string) $validated['low_stock_threshold'],
         ], 'profile');
 

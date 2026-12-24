@@ -6,44 +6,28 @@
 @section('content')
 
     <!-- Hero Banner Slider (Full-Width Edge-to-Edge, Zero Gap on Top, Left, Right) -->
-    <section id="tentang" class="w-full p-0 m-0 bg-[#f99b21] overflow-hidden relative select-none">
+    @php
+        $sliderBanners = $homeBanners ?? \App\Support\WebsiteContent::activeHomeBanners();
+    @endphp
+    <section id="tentang" class="w-full p-0 m-0 overflow-hidden relative select-none" style="background-color: {{ $sliderBanners[0]['bg_color'] ?? '#f99b21' }}">
         <div class="relative w-full overflow-hidden aspect-[1920/800]" id="hero-carousel">
             
             <!-- Slides Wrapper -->
             <div id="carousel-track" class="flex w-full h-full transition-transform duration-700 ease-in-out">
-                
-                <!-- Slide 1: Official MEOW Banner (Uploaded by User) -->
+                @foreach ($sliderBanners as $idx => $slide)
                 <div class="w-full min-w-full max-w-full basis-full flex-none h-full relative overflow-hidden">
                     <div class="w-full h-full relative">
-                        <img src="{{ asset('images/banner-slide-1.jpg') }}" 
-                             alt="MEOW Pet Shop n Care Purwokerto - Pet Food, Grooming, Doctor, Boarding, Accessories, Vaccination & Delivery" 
-                             class="w-full h-full object-contain object-center bg-[#f99b21] pointer-events-none select-none"
-                             loading="eager">
+                        <img src="{{ \App\Support\WebsiteContent::imageUrl($slide['image']) }}" 
+                             alt="{{ $slide['alt'] }}" 
+                             style="background-color: {{ $slide['bg_color'] }}"
+                             class="w-full h-full {{ ($slide['fit'] ?? 'cover') === 'contain' ? 'object-contain' : 'object-cover' }} object-center pointer-events-none select-none"
+                             loading="{{ $idx === 0 ? 'eager' : 'lazy' }}">
                     </div>
                 </div>
-
-                <!-- Slide 2: Official MEOW Promo Banner (Tempat Terbaik untuk si Kesayangan) -->
-                <div class="w-full min-w-full max-w-full basis-full flex-none h-full relative overflow-hidden">
-                    <div class="w-full h-full relative">
-                        <img src="{{ asset('images/banner-slide-2.png') }}" 
-                             alt="MEOW Pet Shop n Care - Tempat Terbaik untuk si Kesayangan - Lengkap Untuk Kebutuhan Hewan Kesayanganmu" 
-                             class="w-full h-full object-cover object-center bg-[#fdecd5] pointer-events-none select-none"
-                             loading="lazy">
-                    </div>
-                </div>
-
-                <!-- Slide 3: Official MEOW Storefront Purwokerto -->
-                <div class="w-full min-w-full max-w-full basis-full flex-none h-full relative overflow-hidden">
-                    <div class="w-full h-full relative">
-                        <img src="{{ asset('images/banner-slide-3.png') }}" 
-                             alt="Toko {{ config('store.name') }} Purwokerto - {{ config('store.address') }}" 
-                             class="w-full h-full object-cover object-center bg-stone-900 pointer-events-none select-none"
-                             loading="lazy">
-                    </div>
-                </div>
-
+                @endforeach
             </div>
 
+            @if (count($sliderBanners) > 1)
             <!-- Navigation Arrows (Always clearly visible on left and right) -->
             <button type="button" 
                     id="carousel-prev" 
@@ -63,10 +47,11 @@
 
             <!-- Indicator Dots -->
             <div class="absolute bottom-2 sm:bottom-3.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 z-30 bg-black/50 backdrop-blur-md px-3 py-1 rounded-full shadow-md">
-                <button type="button" class="carousel-dot h-2 sm:h-2.5 rounded-full transition-all duration-300 w-6 sm:w-7 bg-[#f97316] cursor-pointer" data-slide="0" aria-label="Slide 1"></button>
-                <button type="button" class="carousel-dot h-2 sm:h-2.5 rounded-full transition-all duration-300 w-2 sm:w-2.5 bg-white/60 hover:bg-white cursor-pointer" data-slide="1" aria-label="Slide 2"></button>
-                <button type="button" class="carousel-dot h-2 sm:h-2.5 rounded-full transition-all duration-300 w-2 sm:w-2.5 bg-white/60 hover:bg-white cursor-pointer" data-slide="2" aria-label="Slide 3"></button>
+                @foreach ($sliderBanners as $idx => $slide)
+                    <button type="button" class="carousel-dot h-2 sm:h-2.5 rounded-full transition-all duration-300 {{ $idx === 0 ? 'w-6 sm:w-7 bg-[#f97316]' : 'w-2 sm:w-2.5 bg-white/60 hover:bg-white' }} cursor-pointer" data-slide="{{ $idx }}" aria-label="Slide {{ $idx + 1 }}"></button>
+                @endforeach
             </div>
+            @endif
 
         </div>
     </section>

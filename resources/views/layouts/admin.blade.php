@@ -381,6 +381,12 @@
                         <span>Kelola Layanan</span>
                     </a>
 
+                    <a href="{{ route('admin.hotel-rooms.index') }}" 
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('admin.hotel-rooms*') ? 'bg-[#f97316] text-white font-bold shadow-md shadow-orange-500/20' : 'text-stone-300 hover:bg-stone-800/60 hover:text-white' }}">
+                        <i data-lucide="hotel" class="w-5 h-5"></i>
+                        <span>Kamar Hotel</span>
+                    </a>
+
                     @if (!auth()->check() || auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin')
                     <a href="{{ route('admin.customers.index') }}" 
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('admin.customers*') ? 'bg-[#f97316] text-white font-bold shadow-md shadow-orange-500/20' : 'text-stone-300 hover:bg-stone-800/60 hover:text-white' }}">
@@ -398,6 +404,12 @@
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('admin.blogs*') ? 'bg-[#f97316] text-white font-bold shadow-md shadow-orange-500/20' : 'text-stone-300 hover:bg-stone-800/60 hover:text-white' }}">
                         <i data-lucide="file-text" class="w-5 h-5"></i>
                         <span>Kelola Blog</span>
+                    </a>
+
+                    <a href="{{ route('admin.content.index') }}" 
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('admin.content*') ? 'bg-[#f97316] text-white font-bold shadow-md shadow-orange-500/20' : 'text-stone-300 hover:bg-stone-800/60 hover:text-white' }}">
+                        <i data-lucide="layout-template" class="w-5 h-5"></i>
+                        <span>Kelola Halaman</span>
                     </a>
                 </div>
 

@@ -3,12 +3,14 @@
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Admin\HotelRoomController as AdminHotelRoomController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ServicePackageController as AdminServicePackageController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\WebsiteContentController as AdminWebsiteContentController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\BookingPaymentController;
 use App\Http\Controllers\CustomerPortalController;
@@ -17,17 +19,20 @@ use App\Http\Controllers\OrderPaymentController;
 use App\Http\Controllers\ShopController;
 use App\Models\Booking;
 use App\Models\Category;
+use App\Models\HotelRoom;
 use App\Models\Order;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ServicePackage;
 use App\Models\User;
+use App\Support\WebsiteContent;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -52,11 +57,15 @@ Route::get('/', function () {
         ->take(3)
         ->get();
 
-    return view('pages.public.home', compact('featuredProducts', 'categories', 'latestPosts'));
+    $homeBanners = WebsiteContent::activeHomeBanners();
+
+    return view('pages.public.home', compact('featuredProducts', 'categories', 'latestPosts', 'homeBanners'));
 })->name('home');
 
 Route::get('/about', function () {
-    return view('pages.public.about');
+    $aboutContent = WebsiteContent::about();
+
+    return view('pages.public.about', compact('aboutContent'));
 })->name('about');
 
 Route::get('/catalog', [ShopController::class, 'index'])->name('catalog');
@@ -460,7 +469,9 @@ Route::get('/blog', function () {
 })->name('blog');
 
 Route::get('/location', function () {
-    return view('pages.public.location');
+    $locationContent = WebsiteContent::location();
+
+    return view('pages.public.location', compact('locationContent'));
 })->name('location');
 
 Route::get('/login', function () {
@@ -609,15 +620,39 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
             })
             ->count();
 
-        // Okupansi Hotel Ber-AC dinamis dari reservasi boarding/hotel/kombo aktif pada hari ini
-        $configuredRooms = config('store.hotel_rooms', []);
+        // Okupansi Hotel Ber-AC dinamis dari tabel hotel_rooms + reservasi boarding/hotel/kombo aktif hari ini
+        $dbRooms = Schema::hasTable('hotel_rooms')
+            ? HotelRoom::query()->ordered()->get()
+            : collect();
+
+        $hotelRooms = $dbRooms->isNotEmpty()
+            ? $dbRooms->map(static fn (HotelRoom $room): array => [
+                'id' => $room->id,
+                'code' => $room->code,
+                'tier' => $room->tier,
+                'label' => $room->label,
+                'status' => $room->status,
+                'occupied' => false,
+                'pet_name' => null,
+            ])->all()
+            : collect(config('store.hotel_rooms', []))->map(static fn (array $room): array => [
+                'id' => null,
+                'code' => $room['code'],
+                'tier' => $room['tier'] ?? 'standard',
+                'label' => $room['label'] ?? $room['code'],
+                'status' => 'active',
+                'occupied' => false,
+                'pet_name' => null,
+            ])->all();
+
         $activeStayBookings = Booking::with('servicePackage:id,name,service_type')
             ->whereIn('status', ['confirmed', 'picked_up', 'in_progress', 'delivering'])
             ->whereDate('booking_date', '<=', $todayDate)
             ->where(function ($query): void {
                 $query->whereHas('servicePackage', function ($q): void {
                     $q->whereIn('service_type', ['boarding', 'hotel', 'combo']);
-                })->orWhereNotNull('check_out_date')
+                })->orWhereNotNull('hotel_room_id')
+                    ->orWhereNotNull('check_out_date')
                     ->orWhere('special_notes', 'like', '%Paket Kombo:%');
             })
             ->orderBy('booking_date')
@@ -635,26 +670,27 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
             })
             ->values();
 
-        $vipOccupants = $activeStayBookings->filter(function (Booking $booking): bool {
-            return str_contains(strtolower((string) ($booking->servicePackage?->name ?? '')), 'vip');
-        })->values();
-        $standardOccupants = $activeStayBookings->reject(function (Booking $booking): bool {
-            return str_contains(strtolower((string) ($booking->servicePackage?->name ?? '')), 'vip');
-        })->values();
+        // 1) Tempatkan booking yang sudah ditetapkan ke kamar spesifik terlebih dahulu
+        $unassignedStays = collect();
+        foreach ($activeStayBookings as $booking) {
+            if ($booking->hotel_room_id !== null) {
+                $matchedIdx = collect($hotelRooms)->search(
+                    static fn (array $room): bool => (int) ($room['id'] ?? 0) === (int) $booking->hotel_room_id
+                );
+                if ($matchedIdx !== false && ! $hotelRooms[$matchedIdx]['occupied']) {
+                    $hotelRooms[$matchedIdx]['occupied'] = true;
+                    $hotelRooms[$matchedIdx]['pet_name'] = $booking->pet_name ?: 'Anabul';
 
-        $hotelRooms = collect($configuredRooms)->map(function (array $room): array {
-            return [
-                'code' => $room['code'],
-                'tier' => $room['tier'] ?? 'standard',
-                'label' => $room['label'] ?? $room['code'],
-                'occupied' => false,
-                'pet_name' => null,
-            ];
-        })->all();
+                    continue;
+                }
+            }
+            $unassignedStays->push($booking);
+        }
 
+        // 2) Booking lama tanpa hotel_room_id ditempatkan otomatis ke kamar aktif yang kosong
         $assignBookingToRoom = function (Booking $booking, string $preferredTier) use (&$hotelRooms): void {
             foreach ($hotelRooms as $idx => $room) {
-                if (! $room['occupied'] && $room['tier'] === $preferredTier) {
+                if (($room['status'] ?? 'active') === 'active' && ! $room['occupied'] && $room['tier'] === $preferredTier) {
                     $hotelRooms[$idx]['occupied'] = true;
                     $hotelRooms[$idx]['pet_name'] = $booking->pet_name ?: 'Anabul';
 
@@ -662,7 +698,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
                 }
             }
             foreach ($hotelRooms as $idx => $room) {
-                if (! $room['occupied']) {
+                if (($room['status'] ?? 'active') === 'active' && ! $room['occupied']) {
                     $hotelRooms[$idx]['occupied'] = true;
                     $hotelRooms[$idx]['pet_name'] = $booking->pet_name ?: 'Anabul';
 
@@ -671,6 +707,13 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
             }
         };
 
+        $vipOccupants = $unassignedStays->filter(function (Booking $booking): bool {
+            return str_contains(strtolower((string) ($booking->servicePackage?->name ?? '')), 'vip');
+        })->values();
+        $standardOccupants = $unassignedStays->reject(function (Booking $booking): bool {
+            return str_contains(strtolower((string) ($booking->servicePackage?->name ?? '')), 'vip');
+        })->values();
+
         foreach ($vipOccupants as $booking) {
             $assignBookingToRoom($booking, 'vip');
         }
@@ -678,8 +721,9 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
             $assignBookingToRoom($booking, 'standard');
         }
 
-        $hotelTotalRooms = count($hotelRooms);
-        $hotelOccupiedCount = collect($hotelRooms)->where('occupied', true)->count();
+        $activeRoomsCollection = collect($hotelRooms)->where('status', 'active');
+        $hotelTotalRooms = $activeRoomsCollection->count();
+        $hotelOccupiedCount = $activeRoomsCollection->where('occupied', true)->count();
         $hotelVacantCount = max(0, $hotelTotalRooms - $hotelOccupiedCount);
         $hotelOccupancyPercent = $hotelTotalRooms > 0
             ? (int) round(($hotelOccupiedCount / $hotelTotalRooms) * 100)
@@ -872,6 +916,10 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
 
     // Khusus Admin & Super Admin (Staff diblokir 403)
     Route::middleware('admin.only')->group(function () {
+        // Tambah Transaksi Manual (Walk-in / WhatsApp)
+        Route::post('/orders', [AdminOrderController::class, 'store'])->name('orders.store');
+        Route::post('/bookings', [AdminBookingController::class, 'store'])->name('bookings.store');
+
         // Master Data: CRUD Katalog Produk
         Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
         Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
@@ -883,6 +931,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::post('/services', [AdminServicePackageController::class, 'store'])->name('services.store');
         Route::put('/services/{service}', [AdminServicePackageController::class, 'update'])->name('services.update');
         Route::delete('/services/{service}', [AdminServicePackageController::class, 'destroy'])->name('services.destroy');
+
+        // Master Data: CRUD Kamar Hotel
+        Route::get('/hotel-rooms', [AdminHotelRoomController::class, 'index'])->name('hotel-rooms.index');
+        Route::post('/hotel-rooms', [AdminHotelRoomController::class, 'store'])->name('hotel-rooms.store');
+        Route::put('/hotel-rooms/{hotelRoom}', [AdminHotelRoomController::class, 'update'])->name('hotel-rooms.update');
+        Route::delete('/hotel-rooms/{hotelRoom}', [AdminHotelRoomController::class, 'destroy'])->name('hotel-rooms.destroy');
 
         // Master Data: Pelanggan & Anabul (Read-only)
         Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
@@ -896,6 +950,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::put('/blogs/{post}', [AdminBlogController::class, 'update'])->name('blogs.update');
         Route::delete('/blogs/{post}', [AdminBlogController::class, 'destroy'])->name('blogs.destroy');
         Route::patch('/blogs/{post}/status', [AdminBlogController::class, 'toggleStatus'])->name('blogs.update-status');
+
+        // Konten Website: Kelola Halaman (Banner Beranda, Tentang Kami, Lokasi)
+        Route::get('/website-content', [AdminWebsiteContentController::class, 'index'])->name('content.index');
+        Route::put('/website-content/banners', [AdminWebsiteContentController::class, 'updateBanners'])->name('content.banners.update');
+        Route::put('/website-content/about', [AdminWebsiteContentController::class, 'updateAbout'])->name('content.about.update');
+        Route::put('/website-content/location', [AdminWebsiteContentController::class, 'updateLocation'])->name('content.location.update');
     });
 
     // Superadmin: Kelola Akun Pengguna

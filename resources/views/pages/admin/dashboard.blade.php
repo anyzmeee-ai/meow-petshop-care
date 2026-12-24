@@ -124,12 +124,21 @@
             <!-- Room Quick Badges -->
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
                 @foreach($roomsList as $room)
-                <div class="p-2.5 rounded-xl bg-[#F7F6F2] border {{ $room['occupied'] ? 'border-orange-200 bg-orange-50/40' : 'border-[#E2E0D8]' }} text-center"
-                     title="{{ $room['label'] }} ({{ $room['occupied'] ? ($room['pet_name'] ?? 'Terisi') : 'Kosong' }})">
+                @php
+                    $isMaintenance = ($room['status'] ?? 'active') === 'maintenance';
+                    $roomBoxClass = $isMaintenance
+                        ? 'border-amber-200 bg-amber-50/40'
+                        : ($room['occupied'] ? 'border-orange-200 bg-orange-50/40' : 'border-[#E2E0D8]');
+                    $roomTitle = $isMaintenance
+                        ? $room['label'].' (Perawatan)'
+                        : $room['label'].' ('.($room['occupied'] ? ($room['pet_name'] ?? 'Terisi') : 'Kosong').')';
+                @endphp
+                <div class="p-2.5 rounded-xl bg-[#F7F6F2] border {{ $roomBoxClass }} text-center"
+                     title="{{ $roomTitle }}">
                     <span class="block text-xs font-bold text-[#2D2E31] whitespace-nowrap">{{ $room['code'] }}</span>
-                    <span class="inline-flex items-center justify-center gap-1 text-[10px] {{ $room['occupied'] ? 'text-[#D95D28] font-semibold' : 'text-[#6A6C70]' }} whitespace-nowrap mt-1">
-                        <span class="w-1.5 h-1.5 rounded-full {{ $room['occupied'] ? 'bg-[#D95D28]' : 'bg-emerald-500' }} shrink-0"></span>
-                        {{ $room['occupied'] ? 'Terisi' : 'Kosong' }}
+                    <span class="inline-flex items-center justify-center gap-1 text-[10px] {{ $isMaintenance ? 'text-amber-700 font-semibold' : ($room['occupied'] ? 'text-[#D95D28] font-semibold' : 'text-[#6A6C70]') }} whitespace-nowrap mt-1">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $isMaintenance ? 'bg-amber-500' : ($room['occupied'] ? 'bg-[#D95D28]' : 'bg-emerald-500') }} shrink-0"></span>
+                        {{ $isMaintenance ? 'Rawat' : ($room['occupied'] ? 'Terisi' : 'Kosong') }}
                     </span>
                 </div>
                 @endforeach
