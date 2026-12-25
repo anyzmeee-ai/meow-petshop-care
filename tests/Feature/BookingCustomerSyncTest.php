@@ -209,6 +209,8 @@ class BookingCustomerSyncTest extends TestCase
         ]);
 
         // 1. Boarding 3 nights: 45.000 * 3 = 135.000
+        $hotelCheckIn = now()->addDays(1)->toDateString();
+        $hotelCheckOut = now()->addDays(4)->toDateString();
         $hotelRes = $this->postJson(route('booking.post'), [
             'service_type' => 'hotel',
             'service_package_id' => $boarding->id,
@@ -216,19 +218,21 @@ class BookingCustomerSyncTest extends TestCase
             'customer_phone' => '08129000111',
             'pet_name' => 'Boba',
             'pet_type' => 'kucing',
-            'booking_date' => '2026-12-20',
-            'check_out_date' => '2026-12-23',
+            'booking_date' => $hotelCheckIn,
+            'check_out_date' => $hotelCheckOut,
             'booking_slot' => 'Pagi 09:00 WIB',
             'terms_accepted' => true,
         ]);
 
         $hotelRes->assertOk()->assertJson(['success' => true]);
         $hotelBooking = Booking::where('customer_name', 'Hotel Guest')->firstOrFail();
-        $this->assertEquals('2026-12-23', $hotelBooking->check_out_date->toDateString());
+        $this->assertEquals($hotelCheckOut, $hotelBooking->check_out_date->toDateString());
         $this->assertEquals(3, $hotelBooking->duration_nights);
         $this->assertEquals(135000, $hotelBooking->total_price);
 
         // 2. Combo 2 nights: 65.000 + (45.000 * 2) = 155.000
+        $comboCheckIn = now()->addDays(5)->toDateString();
+        $comboCheckOut = now()->addDays(7)->toDateString();
         $comboRes = $this->postJson(route('booking.post'), [
             'service_type' => 'combo',
             'grooming_package_id' => $grooming->id,
@@ -237,8 +241,8 @@ class BookingCustomerSyncTest extends TestCase
             'customer_phone' => '08129000222',
             'pet_name' => 'Pudding',
             'pet_type' => 'kucing',
-            'booking_date' => '2026-12-24',
-            'check_out_date' => '2026-12-26',
+            'booking_date' => $comboCheckIn,
+            'check_out_date' => $comboCheckOut,
             'booking_slot' => 'Pagi 11:00 WIB',
             'terms_accepted' => true,
         ]);
@@ -250,6 +254,7 @@ class BookingCustomerSyncTest extends TestCase
         $this->assertStringContainsString('Paket Kombo:', (string) $comboBooking->special_notes);
 
         // 3. Vet clinical service fallback tariff: vet-vaksinasi = 125.000
+        $vetDate = now()->addDays(8)->toDateString();
         $vetRes = $this->postJson(route('booking.post'), [
             'service_type' => 'vet',
             'service_package_id' => 'vet-vaksinasi',
@@ -258,7 +263,7 @@ class BookingCustomerSyncTest extends TestCase
             'customer_phone' => '08129000333',
             'pet_name' => 'Chibi',
             'pet_type' => 'kucing',
-            'booking_date' => '2026-12-27',
+            'booking_date' => $vetDate,
             'booking_slot' => 'Siang 13:30 WIB',
             'terms_accepted' => true,
         ]);

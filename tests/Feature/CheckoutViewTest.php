@@ -117,7 +117,7 @@ class CheckoutViewTest extends TestCase
         $response->assertSee('placeholder="Contoh: Risa Ananda"', false);
         $response->assertSee('value="Ahmad Uji"', false);
         $response->assertSee('value="081234500999"', false);
-        $response->assertSee('Tarif flat Rp 15.000 berlaku untuk area dalam kota Purwokerto', false);
+        $response->assertSee('Tarif flat Rp 15.000 berlaku untuk area Purwokerto Timur, Barat, Utara, Selatan, dan sekitarnya.', false);
         $response->assertSee('id="checkout-payment-info-box"', false);
         $response->assertSee('Kode QRIS resmi MEOW Petshop &amp; Care beserta formulir unggah bukti pembayaran', false);
         $response->assertSee('Nomor rekening resmi BCA/Mandiri MEOW Petshop & Care', false);

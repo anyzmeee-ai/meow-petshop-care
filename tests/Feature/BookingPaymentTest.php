@@ -172,6 +172,31 @@ class BookingPaymentTest extends TestCase
         $response->assertRedirect(route('account.orders', ['tab' => 'bookings']));
     }
 
+    public function test_paid_booking_redirects_away_from_payment_upload_and_rejects_new_proof(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create(['role' => 'pelanggan']);
+        $booking = $this->createSampleBooking([
+            'user_id' => $user->id,
+            'payment_method' => 'qris',
+            'payment_status' => 'paid',
+            'status' => 'confirmed',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('bookings.payment', $booking->id))
+            ->assertRedirect(route('account.orders', ['tab' => 'bookings']));
+
+        $this->actingAs($user)
+            ->post(route('bookings.payment.upload', $booking->id), [
+                'payment_proof' => UploadedFile::fake()->image('late.jpg', 400, 400),
+            ])
+            ->assertRedirect(route('account.orders', ['tab' => 'bookings']));
+
+        $this->assertSame('paid', $booking->fresh()->payment_status);
+    }
+
     public function test_customer_cannot_view_another_customers_booking_payment_page(): void
     {
         $owner = User::factory()->create(['role' => 'pelanggan']);

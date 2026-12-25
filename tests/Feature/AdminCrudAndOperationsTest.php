@@ -206,7 +206,19 @@ class AdminCrudAndOperationsTest extends TestCase
      */
     public function test_admin_can_update_order_status(): void
     {
-        $order = Order::first();
+        $order = Order::create([
+            'order_code' => 'ORD-STATUS-'.strtoupper(substr(uniqid(), -5)),
+            'customer_name' => 'Pelanggan Status Uji',
+            'customer_phone' => '081234567890',
+            'delivery_method' => 'delivery',
+            'shipping_cost' => 15000,
+            'total_amount' => 100000,
+            'unique_code' => 0,
+            'final_amount' => 100000,
+            'payment_method' => 'qris',
+            'payment_status' => 'paid',
+            'status' => 'processing',
+        ]);
 
         $response = $this->patch(route('admin.orders.update-status', $order), [
             'status' => 'shipping',
