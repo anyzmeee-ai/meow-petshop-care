@@ -7,21 +7,6 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Flash Status Notification -->
-    @if(session('status'))
-    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between shadow-xs">
-        <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
-                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-            </div>
-            <p class="text-xs sm:text-sm font-semibold">{{ session('status') }}</p>
-        </div>
-        <button type="button" onclick="this.parentElement.remove()" class="text-stone-400 hover:text-stone-600 p-1">
-            <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-    </div>
-    @endif
-
     <!-- Validation Errors Notification -->
     @if($errors->any())
     <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 shadow-xs space-y-1">
@@ -138,39 +123,39 @@
             <table class="w-full text-left text-xs text-stone-600">
                 <thead class="bg-stone-50/80 text-[11px] font-extrabold uppercase tracking-wider text-stone-500 border-b border-stone-100">
                     <tr>
-                        <th class="py-3.5 px-4 sm:px-6">Produk</th>
-                        <th class="py-3.5 px-4">Kategori</th>
-                        <th class="py-3.5 px-4">Harga Satuan</th>
-                        <th class="py-3.5 px-4">Stok Fisik</th>
-                        <th class="py-3.5 px-4">Status</th>
-                        <th class="py-3.5 px-4 sm:px-6 text-right">Aksi</th>
+                        <th class="py-3 px-3 sm:px-4">Produk</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Kategori</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Harga Satuan</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Stok Fisik</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Status</th>
+                        <th class="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
                     @forelse($products as $product)
                     <tr class="hover:bg-orange-50/20 transition-colors">
-                        <td class="py-3.5 px-4 sm:px-6">
-                            <div class="flex items-center gap-3">
-                                <div class="w-12 h-12 rounded-xl bg-stone-100 border border-stone-200 overflow-hidden shrink-0">
+                        <td class="py-3 px-3 sm:px-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 overflow-hidden shrink-0">
                                     <img src="{{ $product->image_url }}" 
                                          alt="{{ $product->name }}" 
                                          class="w-full h-full object-cover">
                                 </div>
                                 <div class="min-w-0">
-                                    <h4 class="font-bold text-[#131b2e] text-xs sm:text-sm truncate max-w-xs sm:max-w-md">{{ $product->name }}</h4>
-                                    <span class="text-[10px] text-stone-400 block truncate font-mono">slug: {{ $product->slug }}</span>
+                                    <h4 class="font-bold text-[#131b2e] text-xs sm:text-sm truncate max-w-[180px] xl:max-w-[260px]">{{ $product->name }}</h4>
+                                    <span class="text-[10px] text-stone-400 block truncate max-w-[180px] xl:max-w-[260px] font-mono">slug: {{ $product->slug }}</span>
                                 </div>
                             </div>
                         </td>
-                        <td class="py-3.5 px-4">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700">
+                        <td class="py-3 px-2.5 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 whitespace-nowrap">
                                 {{ $product->category->name ?? 'Tanpa Kategori' }}
                             </span>
                         </td>
-                        <td class="py-3.5 px-4 font-black text-[#131b2e] text-xs sm:text-sm">
+                        <td class="py-3 px-2.5 font-black text-[#131b2e] text-xs sm:text-sm whitespace-nowrap">
                             {{ $product->formatted_price }}
                         </td>
-                        <td class="py-3.5 px-4">
+                        <td class="py-3 px-2.5 whitespace-nowrap">
                             @if($product->stock >= 5)
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
                                     {{ $product->stock }} pcs
@@ -185,7 +170,7 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="py-3.5 px-4">
+                        <td class="py-3 px-2.5 whitespace-nowrap">
                             @if($product->is_active)
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                                     Aktif
@@ -196,7 +181,7 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="py-3.5 px-4 sm:px-6 text-right">
+                        <td class="py-3 px-3 sm:px-4 text-right whitespace-nowrap">
                             <div class="flex items-center justify-end gap-1.5">
                                 <button type="button" 
                                         onclick="openEditModal({{ json_encode($product) }})"

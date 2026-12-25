@@ -210,7 +210,7 @@ class AdminDashboardTest extends TestCase
         $bookingsPage = $this->actingAs($this->adminUser)->get(route('admin.bookings.index'));
         $bookingsPage->assertOk();
         $bookingsPage->assertSee('overflow-x-auto', false);
-        $bookingsPage->assertSee('min-w-[160px]', false);
+        $bookingsPage->assertSee('min-w-[130px]', false);
         $bookingsPage->assertSee('whitespace-nowrap">#BK-UI-001</span>', false);
         $bookingsPage->assertSee('font-semibold text-slate-800', false);
         $bookingsPage->assertSee('<span class="font-semibold text-stone-700">Mochi</span><span> • Kucing, 5 kg</span>', false);
@@ -381,7 +381,7 @@ class AdminDashboardTest extends TestCase
         // 2. Verify Transaksi Produk RINCIAN ITEM & Maps ↗
         $ordersPage = $this->actingAs($this->adminUser)->get(route('admin.orders.index'));
         $ordersPage->assertOk();
-        $ordersPage->assertSee('line-clamp-1 max-w-[200px]">Advocate Cat Spot-On Obat Kutu</span>', false);
+        $ordersPage->assertSee('line-clamp-1 max-w-[140px] xl:max-w-[190px]">Advocate Cat Spot-On Obat Kutu</span>', false);
         $ordersPage->assertSee('(x1)', false);
         $ordersPage->assertSee('+2 produk lainnya (total 4 pcs)', false);
         $ordersPage->assertSee('https://www.google.com/maps?q=-7.4250,109.2400', false);

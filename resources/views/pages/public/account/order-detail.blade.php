@@ -192,7 +192,7 @@
                     </div>
                     @endif
                     <div class="pt-2 border-t border-stone-200 flex justify-between items-center text-sm sm:text-base font-extrabold text-[#131b2e]">
-                        <span>Total Pembayaran{{ $order->payment_method === 'cod' ? ' (Bayar Tunai ke Kurir)' : ' (Wajib Ditransfer)' }}:</span>
+                        <span>Total Pembayaran{{ $order->payment_method === 'cod' ? ($order->delivery_method === 'pickup' ? ' (Bayar di Kasir)' : ' (Bayar Tunai ke Kurir)') : ' (Wajib Ditransfer)' }}:</span>
                         <span class="text-[#f97316] text-lg font-black">
                             Rp {{ number_format($order->final_amount ?: $order->total_amount, 0, ',', '.') }}
                         </span>
@@ -220,7 +220,7 @@
                         @elseif($order->payment_method === 'cod' && $order->payment_status !== 'paid' && $order->status !== 'cancelled')
                         <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs">
                             <i data-lucide="hand-coins" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                            <span>Bayar Tunai ke Kurir saat Pesanan Tiba</span>
+                            <span>{{ $order->delivery_method === 'pickup' ? 'Bayar di Kasir saat Mengambil Pesanan di Toko' : 'Bayar Tunai ke Kurir saat Pesanan Tiba' }}</span>
                         </div>
                         @elseif($order->payment_status === 'paid')
                         <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800">

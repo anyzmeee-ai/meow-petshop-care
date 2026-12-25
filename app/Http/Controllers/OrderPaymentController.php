@@ -60,8 +60,12 @@ class OrderPaymentController extends Controller
         $this->authorizeOrderAccess($orderModel);
 
         if ($orderModel->payment_method === 'cod') {
+            $message = $orderModel->delivery_method === 'pickup'
+                ? 'Pesanan dengan metode Bayar di Kasir tidak memerlukan unggah bukti transfer. Silakan bayar saat mengambil pesanan di toko.'
+                : 'Pesanan dengan metode Bayar di Tempat (COD) tidak memerlukan unggah bukti transfer. Silakan siapkan uang tunai saat kurir tiba.';
+
             return redirect()->route('account.orders.show', $orderModel->order_code)
-                ->with('status', 'Pesanan dengan metode Bayar di Tempat (COD) tidak memerlukan unggah bukti transfer. Silakan siapkan uang tunai saat kurir tiba.');
+                ->with('status', $message);
         }
 
         return view('pages.public.orders.payment', [

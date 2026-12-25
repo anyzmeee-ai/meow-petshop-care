@@ -1659,10 +1659,11 @@
 Halo admin MEOW Pet Shop n Care Purwokerto, saya telah mengajukan reservasi di website dengan Kode #${bookingCode}. Mohon info dan konfirmasi jadwalnya. Terima kasih!`;
 
         if (selectedPaymentMethod === 'pay_on_site') {
-            const waUrl = `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-            window.open(waUrl, '_blank');
             if (redirectUrl) {
                 window.location.href = redirectUrl;
+            } else {
+                const waUrl = `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+                window.open(waUrl, '_blank', 'noopener,noreferrer');
             }
         } else {
             if (redirectUrl) {

@@ -69,7 +69,7 @@
                 </div>
 
                 <!-- Product Filter Pills (Matching Screenshot) -->
-                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     <a href="{{ route('catalog') }}" class="px-4 py-2 rounded-full text-xs font-bold bg-[#f97316] text-white shadow-xs active:scale-95 transition-all">
                         Semua
                     </a>

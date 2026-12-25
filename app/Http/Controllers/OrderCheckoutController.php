@@ -174,8 +174,12 @@ class OrderCheckoutController extends Controller
         });
 
         if ($order->payment_method === 'cod') {
+            $statusMessage = $order->delivery_method === 'pickup'
+                ? "Pesanan #{$order->order_code} berhasil dibuat dengan metode Bayar di Kasir! Silakan bayar saat mengambil pesanan di toko."
+                : "Pesanan #{$order->order_code} berhasil dibuat dengan metode Bayar di Tempat (COD)! Silakan siapkan uang tunai saat kurir tiba.";
+
             return redirect()->route('account.orders.show', $order->order_code)
-                ->with('status', "Pesanan #{$order->order_code} berhasil dibuat dengan metode Bayar di Tempat (COD)! Silakan siapkan uang tunai saat kurir tiba.")
+                ->with('status', $statusMessage)
                 ->with('clear_cart', true);
         }
 

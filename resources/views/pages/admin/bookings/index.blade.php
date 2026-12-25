@@ -10,22 +10,7 @@
 @endphp
 <div class="space-y-6">
 
-    <!-- Flash Status Notification -->
-    @if(session('status'))
-    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between shadow-xs">
-        <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
-                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-            </div>
-            <p class="text-xs sm:text-sm font-semibold">{{ session('status') }}</p>
-        </div>
-        <button type="button" onclick="this.parentElement.remove()" class="text-stone-400 hover:text-stone-600 p-1">
-            <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-    </div>
-    @endif
-
-    @if($errors->any())
+@if($errors->any())
     <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start justify-between gap-3 shadow-xs">
         <div class="flex items-start gap-3">
             <div class="w-8 h-8 rounded-xl bg-rose-100 flex items-center justify-center text-rose-600 shrink-0">
@@ -212,13 +197,13 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-stone-50/70 border-b border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                        <th class="py-3.5 px-6 whitespace-nowrap">ID & Tanggal Jadwal</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">Pemilik & Anabul</th>
-                        <th class="py-3.5 px-4 min-w-[160px] whitespace-nowrap">Paket Layanan</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">Layanan Antar-Jemput</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">Total Biaya & Metode</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">Status & Pembayaran</th>
-                        <th class="py-3.5 px-6 text-right whitespace-nowrap">Detail & Aksi</th>
+                        <th class="py-3 px-3 whitespace-nowrap">ID & Jadwal</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Pemilik & Anabul</th>
+                        <th class="py-3 px-2.5 min-w-[130px] whitespace-nowrap">Paket Layanan</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Antar-Jemput</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Biaya & Metode</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Status & Bayar</th>
+                        <th class="py-3 px-3 text-right whitespace-nowrap">Detail & Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 text-xs text-stone-600">
@@ -226,7 +211,7 @@
                     <tr class="hover:bg-stone-50/50 transition-colors">
                         
                         <!-- Booking Code & Scheduled Date -->
-                        <td class="py-4 px-6 whitespace-nowrap">
+                        <td class="py-3 px-3 whitespace-nowrap">
                             @php
                                 $sessionLabel = preg_match('/^\d{2}:\d{2}$/', (string) $booking->session_time)
                                     ? $booking->session_time . ' WIB'
@@ -247,7 +232,7 @@
                         </td>
 
                         <!-- Customer & Pet -->
-                        <td class="py-4 px-4">
+                        <td class="py-3 px-2.5">
                             @php
                                 $formattedPetWeight = null;
                                 if ($booking->pet_weight !== null && $booking->pet_weight !== '') {
@@ -294,7 +279,7 @@
                         </td>
 
                         <!-- Service Package -->
-                        <td class="py-4 px-4 min-w-[160px]">
+                        <td class="py-3 px-2.5 min-w-[130px] max-w-[175px]">
                             <span class="font-bold text-[#131b2e] block">
                                 {{ $booking->servicePackage ? $booking->servicePackage->name : 'Layanan MEOW' }}
                             </span>
@@ -315,7 +300,7 @@
                         </td>
 
                         <!-- Delivery / Service Method -->
-                        <td class="py-4 px-4 whitespace-nowrap">
+                        <td class="py-3 px-2.5 whitespace-nowrap">
                             @if($booking->service_method === 'pickup_delivery')
                                 @php
                                     $bookingMapsUrl = $booking->pickup_maps_link;
@@ -345,7 +330,7 @@
                         </td>
 
                         <!-- Total Price & Method -->
-                        <td class="py-4 px-4 whitespace-nowrap">
+                        <td class="py-3 px-2.5 whitespace-nowrap">
                             <span class="font-black text-[#131b2e] block text-sm whitespace-nowrap">
                                 Rp {{ number_format($booking->final_amount ?: $booking->total_price, 0, ',', '.') }}
                             </span>
@@ -360,7 +345,7 @@
                         </td>
 
                         <!-- Status Badge (Reservasi & Pembayaran - Sinkron dengan Portal Pelanggan) -->
-                        <td class="py-4 px-4 whitespace-nowrap">
+                        <td class="py-3 px-2.5 whitespace-nowrap">
                             @php
                                 $bookingStatusStyles = [
                                     'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
@@ -410,7 +395,7 @@
                         </td>
 
                         <!-- Action Button -->
-                        <td class="py-4 px-6 text-right whitespace-nowrap">
+                        <td class="py-3 px-3 text-right whitespace-nowrap">
                             <button type="button"
                                     onclick="openBookingDetailModal({{ json_encode($booking) }})"
                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-700 hover:text-[#f97316] font-bold text-xs transition-colors whitespace-nowrap cursor-pointer">

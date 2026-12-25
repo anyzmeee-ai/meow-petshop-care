@@ -443,4 +443,37 @@ class OrderCheckoutTest extends TestCase
         $this->assertEquals(315000, $order->total_amount); // (2 * 150.000) + 15.000 ongkir server
         $this->assertEquals(2, $product->fresh()->stock);
     }
+
+    public function test_pickup_cod_order_displays_cashier_copy_instead_of_courier_copy(): void
+    {
+        $user = User::factory()->create(['role' => 'pelanggan']);
+        $product = Product::firstOrFail();
+        $product->update(['stock' => 10, 'is_active' => true]);
+
+        $response = $this->actingAs($user)
+            ->post(route('checkout.store'), [
+                'customer_name' => 'Sinta Pickup',
+                'customer_phone' => '081234567000',
+                'delivery_method' => 'pickup',
+                'payment_method' => 'cod',
+                'items' => [
+                    ['id' => $product->id, 'quantity' => 1],
+                ],
+            ]);
+
+        $order = Order::where('customer_name', 'Sinta Pickup')->firstOrFail();
+        $response->assertRedirect(route('account.orders.show', $order->order_code));
+        $response->assertSessionHas('status', "Pesanan #{$order->order_code} berhasil dibuat dengan metode Bayar di Kasir! Silakan bayar saat mengambil pesanan di toko.");
+
+        $this->actingAs($user)
+            ->get(route('account.orders.show', $order->order_code))
+            ->assertOk()
+            ->assertSee('Bayar di Kasir saat Mengambil Pesanan di Toko')
+            ->assertDontSee('Bayar Tunai ke Kurir saat Pesanan Tiba');
+
+        $this->actingAs($user)
+            ->get(route('orders.payment', $order->id))
+            ->assertRedirect(route('account.orders.show', $order->order_code))
+            ->assertSessionHas('status', 'Pesanan dengan metode Bayar di Kasir tidak memerlukan unggah bukti transfer. Silakan bayar saat mengambil pesanan di toko.');
+    }
 }

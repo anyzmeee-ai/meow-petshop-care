@@ -10,22 +10,7 @@
 @endphp
 <div class="space-y-6">
 
-    <!-- Flash Status Notification -->
-    @if(session('status'))
-    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between shadow-xs">
-        <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
-                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-            </div>
-            <p class="text-xs sm:text-sm font-semibold">{{ session('status') }}</p>
-        </div>
-        <button type="button" onclick="this.parentElement.remove()" class="text-stone-400 hover:text-stone-600 p-1">
-            <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-    </div>
-    @endif
-
-    @if($errors->any())
+@if($errors->any())
     <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start justify-between gap-3 shadow-xs">
         <div class="flex items-start gap-3">
             <div class="w-8 h-8 rounded-xl bg-rose-100 flex items-center justify-center text-rose-600 shrink-0">
@@ -241,13 +226,13 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-stone-50/70 border-b border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                        <th class="py-3.5 px-6 whitespace-nowrap">ID Pesanan & Waktu</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">Nama Pelanggan</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">Metode Kirim</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">Rincian Item</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">Total Belanja</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">Status & Pembayaran</th>
-                        <th class="py-3.5 px-6 text-right whitespace-nowrap">Detail & Aksi</th>
+                        <th class="py-3 px-3 whitespace-nowrap">ID Pesanan & Waktu</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Nama Pelanggan</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Metode Kirim</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Rincian Item</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Total Belanja</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Status & Pembayaran</th>
+                        <th class="py-3 px-3 text-right whitespace-nowrap">Detail & Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 text-xs text-stone-600">
@@ -255,7 +240,7 @@
                     <tr class="hover:bg-stone-50/50 transition-colors">
                         
                         <!-- Order Code & Date -->
-                        <td class="py-4 px-6 whitespace-nowrap">
+                        <td class="py-3 px-3 whitespace-nowrap">
                             <span class="font-extrabold text-[#131b2e] block text-sm whitespace-nowrap">#{{ $order->order_code }}</span>
                             <span class="text-[11px] text-stone-400 flex items-center gap-1 mt-0.5 whitespace-nowrap">
                                 <i data-lucide="calendar" class="w-3 h-3 shrink-0"></i>
@@ -264,7 +249,7 @@
                         </td>
 
                         <!-- Customer Details -->
-                        <td class="py-4 px-4">
+                        <td class="py-3 px-2.5">
                             <h4 class="font-bold text-[#131b2e] whitespace-nowrap">{{ $order->customer_name }}</h4>
                             @php
                                 $rawPhone = (string) ($order->customer_phone ?? '');
@@ -292,7 +277,7 @@
                         </td>
 
                         <!-- Delivery Method -->
-                        <td class="py-4 px-4 whitespace-nowrap">
+                        <td class="py-3 px-2.5 whitespace-nowrap">
                             @if($order->delivery_method === 'delivery')
                                 <div class="flex flex-col items-start">
                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
@@ -316,7 +301,7 @@
                         </td>
 
                         <!-- Order Items Preview -->
-                        <td class="py-4 px-4">
+                        <td class="py-3 px-2.5">
                             @php
                                 $firstItem = $order->items->first();
                                 $firstProductName = $firstItem?->product?->name ?? 'Produk MEOW';
@@ -325,7 +310,7 @@
                             @endphp
                             @if($firstItem)
                                 <div class="flex items-center gap-1 text-xs font-semibold text-[#131b2e]" title="{{ $firstProductName }} (x{{ $firstItem->quantity }})">
-                                    <span class="line-clamp-1 max-w-[200px]">{{ $firstProductName }}</span>
+                                    <span class="line-clamp-1 max-w-[140px] xl:max-w-[190px]">{{ $firstProductName }}</span>
                                     <span class="text-stone-500 font-bold whitespace-nowrap shrink-0">(x{{ $firstItem->quantity }})</span>
                                 </div>
                                 @if($otherProductsCount > 0)
@@ -339,14 +324,14 @@
                         </td>
 
                         <!-- Total Amount -->
-                        <td class="py-4 px-4 whitespace-nowrap">
+                        <td class="py-3 px-2.5 whitespace-nowrap">
                             <span class="font-black text-[#131b2e] block text-sm whitespace-nowrap">
                                 Rp {{ number_format($order->final_amount ?: $order->total_amount, 0, ',', '.') }}
                             </span>
                         </td>
 
                         <!-- Status & Payment Badges -->
-                        <td class="py-4 px-4 whitespace-nowrap">
+                        <td class="py-3 px-2.5 whitespace-nowrap">
                             <div class="space-y-1">
                                 <!-- Order Process Status -->
                                 @if($order->status === 'completed')
@@ -395,7 +380,7 @@
                         </td>
 
                         <!-- Action Button -->
-                        <td class="py-4 px-6 text-right whitespace-nowrap">
+                        <td class="py-3 px-3 text-right whitespace-nowrap">
                             <button type="button"
                                     onclick="openOrderDetailModal({{ json_encode($order) }})"
                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-700 hover:text-[#f97316] font-bold text-xs transition-colors whitespace-nowrap cursor-pointer">

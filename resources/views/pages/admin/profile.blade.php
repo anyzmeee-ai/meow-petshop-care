@@ -7,19 +7,6 @@
 @section('content')
 <div class="space-y-8 max-w-6xl">
 
-    <!-- Flash Status Notification -->
-    @if (session('status'))
-        <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between text-xs sm:text-sm font-semibold shadow-xs">
-            <div class="flex items-center gap-3">
-                <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600 shrink-0"></i>
-                <span>{{ session('status') }}</span>
-            </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 cursor-pointer">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-        </div>
-    @endif
-
     @if ($errors->any())
         <div class="p-4 sm:p-5 rounded-2xl bg-red-50 border border-red-200 text-red-800 space-y-1.5 text-xs sm:text-sm font-medium shadow-xs">
             <div class="flex items-center gap-2 font-bold text-red-900">

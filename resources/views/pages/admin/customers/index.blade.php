@@ -82,11 +82,11 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-stone-50/70 border-b border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                        <th class="py-3.5 px-6 whitespace-nowrap">Pelanggan</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">Kontak WA</th>
-                        <th class="py-3.5 px-4 min-w-[200px] whitespace-nowrap">Data Anabul</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">Aktivitas</th>
-                        <th class="py-3.5 px-6 text-right whitespace-nowrap">Detail & Aksi</th>
+                        <th class="py-3 px-3.5 whitespace-nowrap">Pelanggan</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Kontak WA</th>
+                        <th class="py-3 px-2.5 min-w-[150px] whitespace-nowrap">Data Anabul</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Aktivitas</th>
+                        <th class="py-3 px-3.5 text-right whitespace-nowrap">Detail & Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 text-xs text-stone-600">
@@ -102,8 +102,8 @@
                     <tr class="hover:bg-stone-50/50 transition-colors">
 
                         <!-- Pelanggan -->
-                        <td class="py-4 px-6">
-                            <div class="flex items-center gap-3 min-w-[220px]">
+                        <td class="py-3 px-3.5">
+                            <div class="flex items-center gap-2.5 min-w-[170px] max-w-[230px]">
                                 @if($customer->avatar_url)
                                     <img src="{{ $customer->avatar_url }}"
                                          alt="{{ $customer->name }}"
@@ -127,7 +127,7 @@
                         </td>
 
                         <!-- Kontak WA -->
-                        <td class="py-4 px-4 whitespace-nowrap">
+                        <td class="py-3 px-2.5 whitespace-nowrap">
                             @if($waNumber !== '')
                                 <a href="https://wa.me/{{ $waNumber }}?text={{ $customerWaText }}"
                                    target="_blank"
@@ -144,7 +144,7 @@
                         </td>
 
                         <!-- Data Anabul -->
-                        <td class="py-4 px-4 min-w-[200px]">
+                        <td class="py-3 px-2.5 min-w-[150px]">
                             @if(count($uniquePets) > 0)
                                 <div class="flex flex-col gap-1">
                                     @foreach($uniquePets as $pet)
@@ -160,7 +160,7 @@
                         </td>
 
                         <!-- Aktivitas -->
-                        <td class="py-4 px-4 whitespace-nowrap">
+                        <td class="py-3 px-2.5 whitespace-nowrap">
                             <div class="flex flex-col gap-1 items-start">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#ea580c] border border-orange-200 whitespace-nowrap">
                                     <i data-lucide="shopping-bag" class="w-3 h-3 shrink-0"></i>
@@ -174,7 +174,7 @@
                         </td>
 
                         <!-- Detail & Aksi (Read-Only Modal) -->
-                        <td class="py-4 px-6 text-right whitespace-nowrap">
+                        <td class="py-3 px-3.5 text-right whitespace-nowrap">
                             <button type="button"
                                     onclick="openCustomerDetailModal({{ $customer->id }})"
                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-700 hover:text-[#f97316] font-bold text-xs transition-colors whitespace-nowrap cursor-pointer">
