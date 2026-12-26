@@ -378,6 +378,20 @@
                     </div>
                 @endif
 
+                @if ($errors->any())
+                    <div role="alert" class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+                        <div class="flex items-center gap-2 font-bold text-rose-900">
+                            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                            <span>Pendaftaran belum berhasil. Periksa data berikut:</span>
+                        </div>
+                        <ul class="list-disc list-inside pl-6 space-y-0.5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <!-- Register Form -->
                 <form action="{{ route('register.post') }}" method="POST" class="space-y-3 sm:space-y-3.5" id="register-form">
                     @csrf
@@ -394,11 +408,15 @@
                             <input type="text" 
                                    id="name" 
                                    name="name" 
+                                   value="{{ old('name') }}"
                                    required 
                                    autocomplete="name"
                                    placeholder="Contoh: Budi Santoso" 
-                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border {{ $errors->has('name') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                         </div>
+                        @error('name')
+                            <p class="text-[11px] font-medium text-rose-600 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- 2. Nomor WhatsApp / Telepon -->
@@ -413,11 +431,15 @@
                             <input type="tel" 
                                    id="phone" 
                                    name="phone" 
+                                   value="{{ old('phone') }}"
                                    required 
                                    autocomplete="tel"
                                    placeholder="0812-3456-7890" 
-                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border {{ $errors->has('phone') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                         </div>
+                        @error('phone')
+                            <p class="text-[11px] font-medium text-rose-600 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- 3. Alamat Email -->
@@ -432,11 +454,15 @@
                             <input type="email" 
                                    id="email" 
                                    name="email" 
+                                   value="{{ old('email') }}"
                                    required 
                                    autocomplete="email"
                                    placeholder="nama@email.com" 
-                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border {{ $errors->has('email') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                         </div>
+                        @error('email')
+                            <p class="text-[11px] font-medium text-rose-600 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- 4. Kata Sandi & Konfirmasi Sandi (Grid 2 Kolom untuk menghemat tinggi layar) -->
@@ -456,7 +482,7 @@
                                        required 
                                        autocomplete="new-password"
                                        placeholder="Minimal 8 karakter" 
-                                       class="w-full pl-9.5 pr-9 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                       class="w-full pl-9.5 pr-9 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                                 
                                 <button type="button" 
                                         id="toggle-password-btn" 
@@ -465,6 +491,9 @@
                                     <i data-lucide="eye" id="password-eye-icon" class="w-4 h-4"></i>
                                 </button>
                             </div>
+                            @error('password')
+                                <p class="text-[11px] font-medium text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <!-- Confirm Password Field -->
@@ -500,6 +529,7 @@
                             <input type="checkbox" 
                                    name="terms" 
                                    id="terms" 
+                                   {{ old('terms') ? 'checked' : '' }}
                                    required
                                    class="mt-0.5 w-3.5 h-3.5 rounded text-[#f97316] border-stone-300 focus:ring-[#f97316] focus:ring-offset-0 cursor-pointer accent-[#f97316]">
                             <span class="text-[11px] sm:text-xs text-stone-600 leading-snug">

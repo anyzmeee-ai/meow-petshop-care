@@ -461,4 +461,39 @@ class BookingCustomerSyncTest extends TestCase
             'terms_accepted' => true,
         ])->assertStatus(422)->assertJsonValidationErrors(['check_out_date']);
     }
+
+    public function test_guest_cannot_submit_non_cash_booking_without_login(): void
+    {
+        $package = ServicePackage::where('service_type', 'grooming')->where('is_active', true)->firstOrFail();
+
+        $this->postJson(route('booking.post'), [
+            'service_type' => 'grooming',
+            'service_package_id' => $package->id,
+            'customer_name' => 'Tamu QRIS',
+            'customer_phone' => '081234560000',
+            'pet_name' => 'Ciko',
+            'pet_type' => 'kucing',
+            'booking_date' => now()->addDay()->toDateString(),
+            'booking_slot' => 'Pagi 09:00 WIB',
+            'payment_method' => 'qris',
+            'terms_accepted' => true,
+        ])->assertStatus(401)->assertJson(['success' => false]);
+
+        $this->assertSame(0, Booking::where('customer_name', 'Tamu QRIS')->count());
+
+        $this->post(route('booking.post'), [
+            'service_type' => 'grooming',
+            'service_package_id' => $package->id,
+            'customer_name' => 'Tamu Transfer',
+            'customer_phone' => '081234560001',
+            'pet_name' => 'Neko',
+            'pet_type' => 'kucing',
+            'booking_date' => now()->addDay()->toDateString(),
+            'booking_slot' => 'Pagi 11:00 WIB',
+            'payment_method' => 'transfer',
+            'terms_accepted' => true,
+        ])->assertRedirect(route('login'))->assertSessionHas('error');
+
+        $this->assertSame(0, Booking::where('customer_name', 'Tamu Transfer')->count());
+    }
 }

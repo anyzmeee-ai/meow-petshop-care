@@ -54,4 +54,41 @@ class LoginTest extends TestCase
         $response->assertRedirect(route('home'));
         $response->assertSessionHas('status');
     }
+
+    public function test_unregistered_account_displays_clear_error_on_login_page(): void
+    {
+        $response = $this->from(route('login'))
+            ->followingRedirects()
+            ->post(route('login.post'), [
+                'username' => 'tidakada@example.com',
+                'password' => 'Rahasia!2026',
+            ]);
+
+        $response->assertOk();
+        $response->assertSee('Gagal masuk ke akun:', false);
+        $response->assertSee('belum terdaftar', false);
+        $response->assertSee('value="tidakada@example.com"', false);
+    }
+
+    public function test_wrong_password_displays_clear_error_on_login_page(): void
+    {
+        User::factory()->create([
+            'username' => 'risa-wrong-pw',
+            'email' => 'risa-wrong@example.com',
+            'role' => 'pelanggan',
+            'password' => Hash::make('BenarBanget!2026'),
+        ]);
+
+        $response = $this->from(route('login'))
+            ->followingRedirects()
+            ->post(route('login.post'), [
+                'username' => 'risa-wrong-pw',
+                'password' => 'SalahPassword',
+            ]);
+
+        $response->assertOk();
+        $response->assertSee('Gagal masuk ke akun:', false);
+        $response->assertSee('Kata sandi yang Anda masukkan salah.', false);
+        $response->assertSee('value="risa-wrong-pw"', false);
+    }
 }

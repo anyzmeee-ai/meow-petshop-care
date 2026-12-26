@@ -105,7 +105,7 @@ class Booking extends Model
 
     public function getFormattedFinalAmountAttribute(): string
     {
-        return 'Rp '.number_format($this->final_amount ?: $this->total_price, 0, ',', '.');
+        return 'Rp '.number_format((float) ($this->final_amount ?: $this->total_price ?: 0), 0, ',', '.');
     }
 
     public function getPaymentProofUrlAttribute(): ?string

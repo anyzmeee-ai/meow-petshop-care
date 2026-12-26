@@ -444,6 +444,19 @@ Route::post('/booking', function (Request $request) use ($getClinicalVetServices
         $paymentMethod = 'pay_on_site';
     }
 
+    if ($paymentMethod !== 'pay_on_site' && ! Auth::check()) {
+        $loginMessage = 'Silakan masuk ke akun terlebih dahulu untuk melakukan reservasi dengan metode QRIS atau Transfer Bank.';
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => $loginMessage,
+                'redirect_url' => route('login'),
+            ], 401);
+        }
+
+        return redirect()->route('login')->with('error', $loginMessage);
+    }
+
     $uniqueCode = in_array($paymentMethod, ['qris', 'transfer', 'bank_transfer']) ? random_int(100, 999) : 0;
     $finalAmount = $totalPrice + $uniqueCode;
 
@@ -618,28 +631,46 @@ Route::post('/login', function (Request $request) {
         'username' => 'nullable|string',
         'email' => 'nullable|string',
         'password' => 'required|string',
+    ], [
+        'password.required' => 'Kata sandi wajib diisi.',
     ]);
 
-    $identifier = $credentials['username'] ?? $credentials['email'] ?? '';
+    $identifier = trim((string) ($credentials['username'] ?? $credentials['email'] ?? ''));
+
+    if ($identifier === '') {
+        return back()->withErrors([
+            'username' => 'Alamat email atau username wajib diisi.',
+        ])->onlyInput('username');
+    }
 
     $user = User::where('username', $identifier)
         ->orWhere('email', $identifier)
         ->first();
 
-    if ($user && Hash::check($credentials['password'], $user->password)) {
-        Auth::login($user, $request->boolean('remember'));
-        $request->session()->regenerate();
-
-        if ($user->isAdmin()) {
-            return redirect()->route('admin.dashboard');
-        }
-
-        return redirect()->route('home')->with('status', 'Selamat datang kembali, '.$user->name.'! Berhasil masuk ke akun.');
+    if (! $user) {
+        return back()->withErrors([
+            'username' => 'Akun dengan email atau username tersebut belum terdaftar. Silakan periksa kembali atau daftar akun baru.',
+        ])->onlyInput('username');
     }
 
-    return back()->withErrors([
-        'username' => 'Username/email atau kata sandi tidak cocok dengan data pengguna kami.',
-    ])->onlyInput('username');
+    if (! Hash::check($credentials['password'], $user->password)) {
+        $passwordError = ! empty($user->google_id)
+            ? 'Kata sandi yang Anda masukkan salah. Jika akun ini dibuat melalui Google, silakan klik tombol "Masuk dengan Google".'
+            : 'Kata sandi yang Anda masukkan salah. Silakan coba lagi atau hubungi admin jika lupa kata sandi.';
+
+        return back()->withErrors([
+            'password' => $passwordError,
+        ])->onlyInput('username');
+    }
+
+    Auth::login($user, $request->boolean('remember'));
+    $request->session()->regenerate();
+
+    if ($user->isAdmin()) {
+        return redirect()->route('admin.dashboard');
+    }
+
+    return redirect()->route('home')->with('status', 'Selamat datang kembali, '.$user->name.'! Berhasil masuk ke akun.');
 })->middleware('throttle:10,1')->name('login.post');
 
 Route::post('/logout', function (Request $request) {
@@ -657,15 +688,31 @@ Route::get('/register', function () {
 Route::post('/register', function (Request $request) {
     $validated = $request->validate([
         'name' => 'required|string|max:100',
+        'phone' => ['nullable', 'string', 'max:25', 'regex:/^[0-9+\-\s()]{8,25}$/'],
         'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email', User::reservedEmailRule()],
         'username' => ['nullable', 'string', 'max:50', 'unique:users,username', User::reservedUsernameRule()],
         'password' => 'required|string|min:8|confirmed',
+    ], [
+        'name.required' => 'Nama lengkap wajib diisi.',
+        'name.max' => 'Nama lengkap maksimal 100 karakter.',
+        'phone.max' => 'Nomor WhatsApp / HP maksimal 25 karakter.',
+        'phone.regex' => 'Format nomor WhatsApp / HP tidak valid (minimal 8 digit angka).',
+        'email.required' => 'Alamat email wajib diisi.',
+        'email.email' => 'Format alamat email tidak valid (contoh: nama@email.com).',
+        'email.max' => 'Alamat email maksimal 150 karakter.',
+        'email.unique' => 'Alamat email tersebut sudah terdaftar. Silakan masuk atau gunakan email lain.',
+        'username.max' => 'Username maksimal 50 karakter.',
+        'username.unique' => 'Username tersebut sudah digunakan. Silakan pilih username lain.',
+        'password.required' => 'Kata sandi wajib diisi.',
+        'password.min' => 'Kata sandi minimal harus 8 karakter.',
+        'password.confirmed' => 'Konfirmasi kata sandi tidak cocok dengan kata sandi yang dimasukkan.',
     ]);
 
     $user = User::create([
         'name' => $validated['name'],
+        'phone' => ! empty($validated['phone']) ? trim($validated['phone']) : null,
         'email' => $validated['email'],
-        'username' => $validated['username'] ?: (Str::slug($validated['name']).rand(100, 999)),
+        'username' => ! empty($validated['username']) ? $validated['username'] : (Str::slug($validated['name']).rand(100, 999)),
         'password' => Hash::make($validated['password']),
         'role' => 'pelanggan',
     ]);

@@ -562,9 +562,14 @@
                             <!-- Kotak Informasi Alur Pembayaran Dinamis -->
                             <div id="payment-info-box" class="bg-amber-50/80 border border-amber-200 text-amber-900 text-xs rounded-xl p-3.5 mt-3 flex items-start gap-2.5 leading-relaxed">
                                 <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
-                                <p id="payment-info-text">
-                                    Pembayaran dilakukan langsung di meja kasir MEOW Petshop &amp; Care saat kedatangan atau setelah layanan selesai.
-                                </p>
+                                <div class="space-y-1.5">
+                                    <p id="payment-info-text">
+                                        Pembayaran dilakukan langsung di meja kasir MEOW Petshop &amp; Care saat kedatangan atau setelah layanan selesai.
+                                    </p>
+                                    <a id="payment-login-notice" href="{{ route('login') }}" class="hidden inline-flex items-center gap-1 font-bold text-[#f97316] hover:text-[#ea580c] underline decoration-orange-300">
+                                        <span>Masuk ke akun terlebih dahulu →</span>
+                                    </a>
+                                </div>
                             </div>
                         </div>
 
@@ -718,6 +723,7 @@
     let pickupMarker = null;
     const STORE_WHATSAPP_NUMBER = @json(config('store.whatsapp_number'));
     const PICKUP_DELIVERY_FEE = {{ (int) $pickupDeliveryFee }};
+    const IS_AUTHENTICATED = @json(auth()->check());
     const SHORT_MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
     function formatDateIndonesian(dateStr) {
@@ -1263,9 +1269,17 @@
 
         const currentMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'pay_on_site';
         const paymentInfoText = document.getElementById('payment-info-text');
+        const loginNotice = document.getElementById('payment-login-notice');
+        const requiresLogin = !IS_AUTHENTICATED && currentMethod !== 'pay_on_site';
         if (paymentInfoText) {
             const key = currentMethod === 'pay_on_site' && isPickup ? 'pay_on_site_pickup' : currentMethod;
-            paymentInfoText.textContent = PAYMENT_INFO_MESSAGES[key] || PAYMENT_INFO_MESSAGES.pay_on_site;
+            const baseText = PAYMENT_INFO_MESSAGES[key] || PAYMENT_INFO_MESSAGES.pay_on_site;
+            paymentInfoText.textContent = requiresLogin
+                ? `${baseText} Metode ini wajib login agar Anda dapat mengunggah bukti pembayaran dan memantau verifikasi.`
+                : baseText;
+        }
+        if (loginNotice) {
+            loginNotice.classList.toggle('hidden', !requiresLogin);
         }
     }
 
@@ -1658,6 +1672,11 @@
             }
         }
 
+        if (!IS_AUTHENTICATED && selectedPaymentMethod !== 'pay_on_site') {
+            showFormError('Silakan masuk ke akun terlebih dahulu untuk melakukan reservasi dengan metode QRIS atau Transfer Bank (agar bukti bayar & status verifikasi terhubung ke akun Anda).');
+            return;
+        }
+
         if (!termsCheckbox || !termsCheckbox.checked) {
             const box = document.getElementById('terms-consent-box');
             const err = document.getElementById('terms-error-msg');
@@ -1718,6 +1737,7 @@
         try {
             const response = await fetch("{{ route('booking.post') }}", {
                 method: "POST",
+                credentials: "same-origin",
                 headers: {
                     "Content-Type": "application/json",
                     "Accept": "application/json",

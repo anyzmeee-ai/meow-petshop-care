@@ -389,6 +389,20 @@
                     </div>
                 @endif
 
+                @if ($errors->any())
+                    <div role="alert" class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+                        <div class="flex items-center gap-2 font-bold text-rose-900">
+                            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                            <span>Gagal masuk ke akun:</span>
+                        </div>
+                        <ul class="list-disc list-inside pl-6 space-y-0.5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <!-- Login Form -->
                 <form action="{{ route('login.post') }}" method="POST" class="space-y-3.5 sm:space-y-4" id="login-form">
                     @csrf
@@ -405,11 +419,15 @@
                             <input type="text" 
                                    id="username" 
                                    name="username" 
+                                   value="{{ old('username') }}"
                                    required 
                                    autocomplete="username"
                                    placeholder="nama@email.com atau username" 
-                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border {{ $errors->has('username') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                         </div>
+                        @error('username')
+                            <p class="text-[11px] font-medium text-rose-600 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- 2. Kata Sandi -->
@@ -427,7 +445,7 @@
                                    required 
                                    autocomplete="current-password"
                                    placeholder="Masukkan kata sandi Anda" 
-                                   class="w-full pl-9.5 pr-9 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                   class="w-full pl-9.5 pr-9 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                             
                             <button type="button" 
                                     id="toggle-password-btn" 
@@ -436,6 +454,9 @@
                                 <i data-lucide="eye" id="password-eye-icon" class="w-4 h-4"></i>
                             </button>
                         </div>
+                        @error('password')
+                            <p class="text-[11px] font-medium text-rose-600 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- Opsi: Ingat Saya & Lupa Sandi -->
