@@ -39,10 +39,10 @@ class CatalogViewTest extends TestCase
         $response->assertSee("['border-[#f97316]', 'ring-2', 'ring-[#f97316]', 'shadow-sm']", false);
 
         $response->assertSee('flex flex-col h-full group', false);
-        $response->assertSee('aspect-square bg-white rounded-xl p-3 flex items-center justify-center overflow-hidden', false);
+        $response->assertSee('aspect-square bg-white rounded-xl p-2 sm:p-3 flex items-center justify-center overflow-hidden', false);
         $response->assertSee('w-full h-full object-contain', false);
-        $response->assertSee('line-clamp-2 min-h-[2.5rem]', false);
-        $response->assertSee('pt-4 mt-auto border-t border-stone-100 flex items-center justify-between', false);
+        $response->assertSee('line-clamp-2 min-h-[2.25rem] sm:min-h-[2.5rem]', false);
+        $response->assertSee('pt-3 sm:pt-4 mt-auto border-t border-stone-100 flex items-center justify-between', false);
 
         $response->assertSee('md:pr-20', false);
         $response->assertSee('Purwokerto • Banyumas • Jawa Tengah • Indonesia', false);
@@ -77,6 +77,10 @@ class CatalogViewTest extends TestCase
         $pageOne->assertDontSee('Produk Uji 13', false);
         $pageOne->assertSee('id="catalog-pagination"', false);
         $pageOne->assertSee('category=katalog-uji&amp;page=2', false);
+        $pageOne->assertSee('Sebelumnya', false);
+        $pageOne->assertSee('Berikutnya', false);
+        $pageOne->assertDontSee('pagination.previous', false);
+        $pageOne->assertDontSee('pagination.next', false);
 
         $pageTwo = $this->get(route('catalog', ['category' => 'katalog-uji', 'page' => 2]));
 
@@ -308,7 +312,7 @@ class CatalogViewTest extends TestCase
 
         // Renders vet recommendation badge & clinical note on medical products
         $defaultPage->assertSee('Rekomendasi Dokter', false);
-        $defaultPage->assertSee('bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-medium', false);
+        $defaultPage->assertSee('bg-sky-50 text-sky-700 border border-sky-200 text-[10px] sm:text-[11px] font-medium', false);
         $defaultPage->assertSee('Konsultasikan dosis pemakaian dengan dokter hewan kami.', false);
 
         // Renders out-of-stock gray badge, dimmed image, and disabled gray button

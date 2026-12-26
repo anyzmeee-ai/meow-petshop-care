@@ -21,7 +21,7 @@ class EnsureSuperAdmin
         }
 
         if (! Auth::user()->isSuperAdmin()) {
-            abort(403, 'Akses terbatas! Pengaturan toko hanya dapat diakses oleh Super Admin.');
+            abort(403, 'Akses terbatas! Fitur ini hanya dapat diakses oleh Super Admin.');
         }
 
         return $next($request);

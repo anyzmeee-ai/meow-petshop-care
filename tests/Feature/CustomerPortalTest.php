@@ -372,7 +372,7 @@ class CustomerPortalTest extends TestCase
         $profileTab->assertOk();
         $profileTab->assertDontSee('Chat Customer Service via WhatsApp', false);
         $this->assertMatchesRegularExpression('/id="header-account-btn"\s+class="[^"]*text-orange-500[^"]*"/s', $profileTab->getContent());
-        $profileTab->assertSee('w-12 h-12 rounded-full bg-gradient-to-tr', false);
+        $profileTab->assertSee('w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-gradient-to-tr', false);
         $profileTab->assertSee('w-24 h-24 rounded-full bg-gradient-to-tr', false);
 
         // 3. Orders tab hides Floating WA, renders distinct solid orange active filter tab, and colored stepper segments

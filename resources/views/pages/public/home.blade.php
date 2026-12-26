@@ -31,18 +31,18 @@
             <!-- Navigation Arrows (Always clearly visible on left and right) -->
             <button type="button" 
                     id="carousel-prev" 
-                    class="absolute left-2.5 sm:left-5 lg:left-7 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-white/90 hover:bg-[#f97316] text-stone-800 hover:text-white backdrop-blur-md flex items-center justify-center transition-all duration-200 shadow-xl hover:scale-110 active:scale-95 z-30 cursor-pointer border border-stone-200/60"
+                    class="absolute left-2 sm:left-5 lg:left-7 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-white/90 hover:bg-[#f97316] text-stone-800 hover:text-white backdrop-blur-md flex items-center justify-center transition-all duration-200 shadow-xl hover:scale-110 active:scale-95 z-30 cursor-pointer border border-stone-200/60"
                     aria-label="Slide Sebelumnya"
                     title="Slide Sebelumnya">
-                <i data-lucide="chevron-left" class="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 stroke-[2.5]"></i>
+                <i data-lucide="chevron-left" class="w-4 h-4 sm:w-6 sm:h-6 lg:w-7 lg:h-7 stroke-[2.5]"></i>
             </button>
 
             <button type="button" 
                     id="carousel-next" 
-                    class="absolute right-2.5 sm:right-5 lg:right-7 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-white/90 hover:bg-[#f97316] text-stone-800 hover:text-white backdrop-blur-md flex items-center justify-center transition-all duration-200 shadow-xl hover:scale-110 active:scale-95 z-30 cursor-pointer border border-stone-200/60"
+                    class="absolute right-2 sm:right-5 lg:right-7 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-white/90 hover:bg-[#f97316] text-stone-800 hover:text-white backdrop-blur-md flex items-center justify-center transition-all duration-200 shadow-xl hover:scale-110 active:scale-95 z-30 cursor-pointer border border-stone-200/60"
                     aria-label="Slide Selanjutnya"
                     title="Slide Selanjutnya">
-                <i data-lucide="chevron-right" class="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 stroke-[2.5]"></i>
+                <i data-lucide="chevron-right" class="w-4 h-4 sm:w-6 sm:h-6 lg:w-7 lg:h-7 stroke-[2.5]"></i>
             </button>
 
             <!-- Indicator Dots -->
@@ -70,12 +70,12 @@
 
                 <!-- Product Filter Pills (Matching Screenshot) -->
                 <div class="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    <a href="{{ route('catalog') }}" class="px-4 py-2 rounded-full text-xs font-bold bg-[#f97316] text-white shadow-xs active:scale-95 transition-all">
+                    <a href="{{ route('catalog') }}" class="px-4 py-2 rounded-full text-xs font-bold bg-[#f97316] text-white shadow-xs active:scale-95 transition-all whitespace-nowrap shrink-0">
                         Semua
                     </a>
                     @if(isset($categories))
                         @foreach($categories as $cat)
-                            <a href="{{ route('catalog', ['category' => $cat->slug]) }}" class="px-4 py-2 rounded-full text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 active:scale-95 transition-all whitespace-nowrap">
+                            <a href="{{ route('catalog', ['category' => $cat->slug]) }}" class="px-4 py-2 rounded-full text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 active:scale-95 transition-all whitespace-nowrap shrink-0">
                                 {{ $cat->name }}
                             </a>
                         @endforeach
@@ -84,18 +84,18 @@
             </div>
 
             <!-- Products Grid (Dynamic from Database) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 @forelse($featuredProducts ?? [] as $index => $product)
-                <div class="reveal-on-scroll reveal-delay-{{ ($index % 4) + 1 }} hover-lift bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs hover:shadow-xl hover:border-orange-300 flex flex-col justify-between group">
+                <div class="reveal-on-scroll reveal-delay-{{ ($index % 4) + 1 }} hover-lift bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-stone-200/90 shadow-xs hover:shadow-xl hover:border-orange-300 flex flex-col justify-between group">
                     <div>
                         <!-- Stock Status -->
-                        <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 mb-2 sm:mb-3">
                             @if($product->stock > 0)
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                                <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                                     In Stock ({{ $product->stock }})
                                 </span>
                             @else
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">
+                                <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">
                                     Stok Habis
                                 </span>
                             @endif
@@ -108,10 +108,10 @@
                         </div>
 
                         <!-- Product Image Area -->
-                        <div class="aspect-square w-full rounded-2xl overflow-hidden mb-4 bg-stone-50 border border-stone-100 relative group/img">
+                        <div class="aspect-square w-full rounded-xl sm:rounded-2xl overflow-hidden mb-2.5 sm:mb-4 bg-stone-50 border border-stone-100 relative group/img">
                             <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ \App\Models\Product::fallbackImageUrl() }}';" class="w-full h-full object-cover transition-transform duration-500 ease-out {{ $product->stock > 0 ? 'group-hover:scale-105' : 'opacity-60 grayscale-[30%]' }}">
                             <button type="button" 
-                                    class="wishlist-toggle-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-stone-400 hover:text-rose-500 shadow-sm flex items-center justify-center transition-all z-10 hover:scale-110 active:scale-90 cursor-pointer"
+                                    class="wishlist-toggle-btn absolute top-2 right-2 sm:top-3 sm:right-3 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 hover:bg-white text-stone-400 hover:text-rose-500 shadow-sm flex items-center justify-center transition-all z-10 hover:scale-110 active:scale-90 cursor-pointer"
                                     data-id="{{ $product->id }}"
                                     data-slug="{{ $product->slug }}"
                                     data-name="{{ $product->name }}"
@@ -125,8 +125,8 @@
                         </div>
 
                         <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">{{ $product->category->name ?? 'PRODUK' }}</span>
-                        <h4 class="font-bold text-[#131b2e] text-sm mt-0.5 group-hover:text-[#f97316] transition-colors">{{ $product->name }}</h4>
-                        <div class="flex items-center gap-1 text-xs text-stone-500 mt-2">
+                        <h4 class="font-bold text-[#131b2e] text-xs sm:text-sm mt-0.5 line-clamp-2 group-hover:text-[#f97316] transition-colors">{{ $product->name }}</h4>
+                        <div class="flex flex-wrap items-center gap-1 text-[11px] sm:text-xs text-stone-500 mt-1.5 sm:mt-2">
                             <span>⭐ {{ $product->rating }}</span>
                             <span>({{ $product->sold_count }}+ Terjual)</span>
                         </div>
@@ -134,27 +134,27 @@
                         @if($product->is_vet_recommended)
                             <div class="mt-2 space-y-1">
                                 <span title="Konsultasikan dosis pemakaian dengan dokter hewan kami."
-                                      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-medium">
+                                      class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] sm:text-[11px] font-medium">
                                     <i data-lucide="stethoscope" class="w-3 h-3 shrink-0"></i>
                                     <span>Rekomendasi Dokter</span>
                                 </span>
-                                <p class="text-[11px] text-slate-500 leading-snug">
+                                <p class="hidden sm:block text-[11px] text-slate-500 leading-snug">
                                     Konsultasikan dosis pemakaian dengan dokter hewan kami.
                                 </p>
                             </div>
                         @endif
                     </div>
 
-                    <div class="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between">
-                        <div>
+                    <div class="pt-3 mt-3 sm:pt-4 sm:mt-4 border-t border-stone-100 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
                             @if($product->original_price)
-                                <span class="text-[10px] text-stone-400 line-through">Rp {{ number_format($product->original_price, 0, ',', '.') }}</span>
+                                <span class="text-[10px] text-stone-400 line-through block">Rp {{ number_format($product->original_price, 0, ',', '.') }}</span>
                             @endif
-                            <span class="text-base font-extrabold text-[#131b2e] block">{{ $product->formatted_price }}</span>
+                            <span class="text-sm sm:text-base font-extrabold text-[#131b2e] block truncate">{{ $product->formatted_price }}</span>
                         </div>
                         @if($product->stock > 0)
                             <button type="button"
-                                    class="add-to-cart-btn w-10 h-10 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white flex items-center justify-center shadow-md shadow-orange-500/20 hover:scale-105 active:scale-90 hover:shadow-lg hover:shadow-orange-500/30 transition-all cursor-pointer"
+                                    class="add-to-cart-btn w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white flex items-center justify-center shadow-md shadow-orange-500/20 hover:scale-105 active:scale-90 hover:shadow-lg hover:shadow-orange-500/30 transition-all cursor-pointer"
                                     data-id="{{ $product->id }}"
                                     data-slug="{{ $product->slug }}"
                                     data-name="{{ $product->name }}"
@@ -163,16 +163,16 @@
                                     data-image="{{ $product->image_url }}"
                                     title="Tambah ke Keranjang"
                                     aria-label="Tambah ke Keranjang">
-                                <i data-lucide="shopping-bag" class="w-4 h-4 pointer-events-none"></i>
+                                <i data-lucide="shopping-bag" class="w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none"></i>
                             </button>
                         @else
                             <button type="button"
                                     disabled
                                     aria-disabled="true"
-                                    class="w-10 h-10 rounded-full bg-slate-300 text-white flex items-center justify-center cursor-not-allowed"
+                                    class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-full bg-slate-300 text-white flex items-center justify-center cursor-not-allowed"
                                     title="Stok Habis"
                                     aria-label="Stok Habis">
-                                <i data-lucide="shopping-bag" class="w-4 h-4 pointer-events-none"></i>
+                                <i data-lucide="shopping-bag" class="w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none"></i>
                             </button>
                         @endif
                     </div>
@@ -210,94 +210,98 @@
             </div>
 
             <!-- 4 Core Services Grid (Simpel & Elegan) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
                 
                 <!-- 01: Shop / Retail -->
                 <a href="{{ Route::has('catalog') ? route('catalog') : url('/catalog') }}" 
-                   class="reveal-on-scroll reveal-delay-1 bg-white rounded-3xl p-7 sm:p-8 border border-stone-200/80 border-b-4 border-b-orange-500 shadow-xs hover:shadow-xl hover:shadow-orange-500/10 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center justify-between group">
+                   class="reveal-on-scroll reveal-delay-1 relative overflow-hidden bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 lg:p-8 pb-5 sm:pb-8 border border-stone-200/80 shadow-xs hover:border-orange-300 hover:shadow-xl hover:shadow-orange-500/10 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center justify-between group">
                     <div class="flex flex-col items-center w-full">
-                        <div class="w-16 h-16 rounded-full bg-orange-100 text-[#f97316] flex items-center justify-center mb-5 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300 shadow-xs">
-                            <i data-lucide="store" class="w-8 h-8"></i>
+                        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-orange-100 text-[#f97316] flex items-center justify-center mb-3 sm:mb-5 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300 shadow-xs">
+                            <i data-lucide="store" class="w-6 h-6 sm:w-8 sm:h-8"></i>
                         </div>
-                        <h3 class="text-xl font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors mb-2">
+                        <h3 class="text-base sm:text-xl font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors mb-1.5 sm:mb-2">
                             Shop / Retail
                         </h3>
-                        <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">
+                        <p class="text-[11px] sm:text-sm text-stone-500 leading-relaxed">
                             Belanja kebutuhan harian, pakan original & nutrisi anabul
                         </p>
                     </div>
-                    <div class="mt-7 pt-2">
-                        <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#f97316] group-hover:gap-2.5 transition-all">
+                    <div class="mt-4 sm:mt-7 pt-1 sm:pt-2">
+                        <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-bold text-[#f97316] group-hover:gap-2.5 transition-all">
                             <span>Beli Sekarang</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform"></i>
                         </span>
                     </div>
+                    <span class="absolute inset-x-0 bottom-0 h-1 bg-orange-500" aria-hidden="true"></span>
                 </a>
 
                 <!-- 02: Klinik Hewan -->
                 <a href="{{ Route::has('booking') ? route('booking') : url('/booking') }}" 
-                   class="reveal-on-scroll reveal-delay-2 bg-white rounded-3xl p-7 sm:p-8 border border-stone-200/80 border-b-4 border-b-orange-500 shadow-xs hover:shadow-xl hover:shadow-orange-500/10 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center justify-between group">
+                   class="reveal-on-scroll reveal-delay-2 relative overflow-hidden bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 lg:p-8 pb-5 sm:pb-8 border border-stone-200/80 shadow-xs hover:border-orange-300 hover:shadow-xl hover:shadow-orange-500/10 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center justify-between group">
                     <div class="flex flex-col items-center w-full">
-                        <div class="w-16 h-16 rounded-full bg-orange-100 text-[#f97316] flex items-center justify-center mb-5 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300 shadow-xs">
-                            <i data-lucide="stethoscope" class="w-8 h-8"></i>
+                        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-orange-100 text-[#f97316] flex items-center justify-center mb-3 sm:mb-5 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300 shadow-xs">
+                            <i data-lucide="stethoscope" class="w-6 h-6 sm:w-8 sm:h-8"></i>
                         </div>
-                        <h3 class="text-xl font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors mb-2">
+                        <h3 class="text-base sm:text-xl font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors mb-1.5 sm:mb-2">
                             Klinik Hewan
                         </h3>
-                        <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">
+                        <p class="text-[11px] sm:text-sm text-stone-500 leading-relaxed">
                             Layanan medis dokter, pengobatan & konsultasi kesehatan
                         </p>
                     </div>
-                    <div class="mt-7 pt-2">
-                        <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#f97316] group-hover:gap-2.5 transition-all">
+                    <div class="mt-4 sm:mt-7 pt-1 sm:pt-2">
+                        <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-bold text-[#f97316] group-hover:gap-2.5 transition-all">
                             <span>Booking Layanan</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform"></i>
                         </span>
                     </div>
+                    <span class="absolute inset-x-0 bottom-0 h-1 bg-orange-500" aria-hidden="true"></span>
                 </a>
 
                 <!-- 03: Pet Grooming -->
                 <a href="{{ Route::has('booking') ? route('booking') : url('/booking') }}" 
-                   class="reveal-on-scroll reveal-delay-3 bg-white rounded-3xl p-7 sm:p-8 border border-stone-200/80 border-b-4 border-b-orange-500 shadow-xs hover:shadow-xl hover:shadow-orange-500/10 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center justify-between group">
+                   class="reveal-on-scroll reveal-delay-3 relative overflow-hidden bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 lg:p-8 pb-5 sm:pb-8 border border-stone-200/80 shadow-xs hover:border-orange-300 hover:shadow-xl hover:shadow-orange-500/10 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center justify-between group">
                     <div class="flex flex-col items-center w-full">
-                        <div class="w-16 h-16 rounded-full bg-orange-100 text-[#f97316] flex items-center justify-center mb-5 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300 shadow-xs">
-                            <i data-lucide="scissors" class="w-8 h-8"></i>
+                        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-orange-100 text-[#f97316] flex items-center justify-center mb-3 sm:mb-5 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300 shadow-xs">
+                            <i data-lucide="scissors" class="w-6 h-6 sm:w-8 sm:h-8"></i>
                         </div>
-                        <h3 class="text-xl font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors mb-2">
+                        <h3 class="text-base sm:text-xl font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors mb-1.5 sm:mb-2">
                             Pet Grooming
                         </h3>
-                        <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">
+                        <p class="text-[11px] sm:text-sm text-stone-500 leading-relaxed">
                             Salon, mandi sehat, medicated kutu/jamur & styling bulu
                         </p>
                     </div>
-                    <div class="mt-7 pt-2">
-                        <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#f97316] group-hover:gap-2.5 transition-all">
+                    <div class="mt-4 sm:mt-7 pt-1 sm:pt-2">
+                        <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-bold text-[#f97316] group-hover:gap-2.5 transition-all">
                             <span>Booking Grooming</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform"></i>
                         </span>
                     </div>
+                    <span class="absolute inset-x-0 bottom-0 h-1 bg-orange-500" aria-hidden="true"></span>
                 </a>
 
                 <!-- 04: Pet Hotel -->
                 <a href="{{ Route::has('booking') ? route('booking') : url('/booking') }}" 
-                   class="reveal-on-scroll reveal-delay-4 bg-white rounded-3xl p-7 sm:p-8 border border-stone-200/80 border-b-4 border-b-orange-500 shadow-xs hover:shadow-xl hover:shadow-orange-500/10 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center justify-between group">
+                   class="reveal-on-scroll reveal-delay-4 relative overflow-hidden bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 lg:p-8 pb-5 sm:pb-8 border border-stone-200/80 shadow-xs hover:border-orange-300 hover:shadow-xl hover:shadow-orange-500/10 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center justify-between group">
                     <div class="flex flex-col items-center w-full">
-                        <div class="w-16 h-16 rounded-full bg-orange-100 text-[#f97316] flex items-center justify-center mb-5 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300 shadow-xs">
-                            <i data-lucide="hotel" class="w-8 h-8"></i>
+                        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-orange-100 text-[#f97316] flex items-center justify-center mb-3 sm:mb-5 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300 shadow-xs">
+                            <i data-lucide="hotel" class="w-6 h-6 sm:w-8 sm:h-8"></i>
                         </div>
-                        <h3 class="text-xl font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors mb-2">
+                        <h3 class="text-base sm:text-xl font-bold text-[#131b2e] group-hover:text-[#f97316] transition-colors mb-1.5 sm:mb-2">
                             Pet Hotel
                         </h3>
-                        <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">
+                        <p class="text-[11px] sm:text-sm text-stone-500 leading-relaxed">
                             Penitipan anabul ber-AC yang nyaman, aman & steril
                         </p>
                     </div>
-                    <div class="mt-7 pt-2">
-                        <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#f97316] group-hover:gap-2.5 transition-all">
+                    <div class="mt-4 sm:mt-7 pt-1 sm:pt-2">
+                        <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-bold text-[#f97316] group-hover:gap-2.5 transition-all">
                             <span>Reservasi Kamar</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform"></i>
                         </span>
                     </div>
+                    <span class="absolute inset-x-0 bottom-0 h-1 bg-orange-500" aria-hidden="true"></span>
                 </a>
 
             </div>
@@ -398,7 +402,7 @@
                     </p>
                 </div>
 
-                <a href="{{ route('blog') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-[#f97316] text-stone-700 hover:text-white border border-stone-200/80 hover:border-orange-500 text-xs font-bold transition-all shadow-xs active:scale-95 group shrink-0">
+                <a href="{{ route('blog') }}" class="self-start sm:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-[#f97316] text-stone-700 hover:text-white border border-stone-200/80 hover:border-orange-500 text-xs font-bold transition-all shadow-xs active:scale-95 group shrink-0">
                     <span>Lihat Semua Artikel</span>
                     <i data-lucide="arrow-right" class="w-4 h-4 text-[#f97316] group-hover:text-white transition-colors"></i>
                 </a>
@@ -452,15 +456,15 @@
     <!-- 4 Jaminan Layanan & Belanja MEOW (Produk Terlengkap, Pengiriman Aman, Pengembalian Mudah, Produk Terjamin) -->
     <section class="py-12 sm:py-16 bg-white border-t border-stone-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-7 sm:gap-8 lg:gap-0">
                 
                 <!-- 1. Produk Terlengkap -->
-                <div class="reveal-on-scroll reveal-delay-1 relative flex items-center justify-start lg:justify-center gap-4 px-4 lg:px-8 group cursor-default">
-                    <div class="guarantee-circle w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shrink-0 text-stone-900 group-hover:-translate-y-1.5 group-hover:scale-105">
-                        <i data-lucide="package" class="w-6 h-6 sm:w-7 sm:h-7 stroke-[1.6]"></i>
+                <div class="reveal-on-scroll reveal-delay-1 relative flex flex-col items-center justify-center text-center lg:flex-row lg:text-left gap-2.5 sm:gap-3 lg:gap-4 px-2 sm:px-4 lg:px-8 group cursor-default">
+                    <div class="guarantee-circle w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shrink-0 text-stone-900 group-hover:-translate-y-1.5 group-hover:scale-105">
+                        <i data-lucide="package" class="w-5 h-5 sm:w-7 sm:h-7 stroke-[1.6]"></i>
                     </div>
-                    <div>
-                        <h4 class="text-xs sm:text-sm font-black uppercase tracking-wider text-stone-900 leading-tight group-hover:text-[#f97316] transition-colors duration-200">
+                    <div class="min-w-0">
+                        <h4 class="text-[11px] sm:text-sm font-black uppercase tracking-wide sm:tracking-wider text-stone-900 leading-tight group-hover:text-[#f97316] transition-colors duration-200">
                             PRODUK<br>TERLENGKAP
                         </h4>
                     </div>
@@ -469,12 +473,12 @@
                 </div>
 
                 <!-- 2. Pengiriman Aman -->
-                <div class="reveal-on-scroll reveal-delay-2 relative flex items-center justify-start lg:justify-center gap-4 px-4 lg:px-8 group cursor-default">
-                    <div class="guarantee-circle w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shrink-0 text-stone-900 group-hover:-translate-y-1.5 group-hover:scale-105">
-                        <i data-lucide="gift" class="w-6 h-6 sm:w-7 sm:h-7 stroke-[1.6]"></i>
+                <div class="reveal-on-scroll reveal-delay-2 relative flex flex-col items-center justify-center text-center lg:flex-row lg:text-left gap-2.5 sm:gap-3 lg:gap-4 px-2 sm:px-4 lg:px-8 group cursor-default">
+                    <div class="guarantee-circle w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shrink-0 text-stone-900 group-hover:-translate-y-1.5 group-hover:scale-105">
+                        <i data-lucide="gift" class="w-5 h-5 sm:w-7 sm:h-7 stroke-[1.6]"></i>
                     </div>
-                    <div>
-                        <h4 class="text-xs sm:text-sm font-black uppercase tracking-wider text-stone-900 leading-tight group-hover:text-[#f97316] transition-colors duration-200">
+                    <div class="min-w-0">
+                        <h4 class="text-[11px] sm:text-sm font-black uppercase tracking-wide sm:tracking-wider text-stone-900 leading-tight group-hover:text-[#f97316] transition-colors duration-200">
                             PENGIRIMAN<br>AMAN
                         </h4>
                     </div>
@@ -483,12 +487,12 @@
                 </div>
 
                 <!-- 3. Pengembalian Mudah -->
-                <div class="reveal-on-scroll reveal-delay-3 relative flex items-center justify-start lg:justify-center gap-4 px-4 lg:px-8 group cursor-default">
-                    <div class="guarantee-circle w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shrink-0 text-stone-900 group-hover:-translate-y-1.5 group-hover:scale-105">
-                        <i data-lucide="rotate-ccw" class="w-6 h-6 sm:w-7 sm:h-7 stroke-[1.6]"></i>
+                <div class="reveal-on-scroll reveal-delay-3 relative flex flex-col items-center justify-center text-center lg:flex-row lg:text-left gap-2.5 sm:gap-3 lg:gap-4 px-2 sm:px-4 lg:px-8 group cursor-default">
+                    <div class="guarantee-circle w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shrink-0 text-stone-900 group-hover:-translate-y-1.5 group-hover:scale-105">
+                        <i data-lucide="rotate-ccw" class="w-5 h-5 sm:w-7 sm:h-7 stroke-[1.6]"></i>
                     </div>
-                    <div>
-                        <h4 class="text-xs sm:text-sm font-black uppercase tracking-wider text-stone-900 leading-tight group-hover:text-[#f97316] transition-colors duration-200">
+                    <div class="min-w-0">
+                        <h4 class="text-[11px] sm:text-sm font-black uppercase tracking-wide sm:tracking-wider text-stone-900 leading-tight group-hover:text-[#f97316] transition-colors duration-200">
                             PENGEMBALIAN<br>MUDAH
                         </h4>
                     </div>
@@ -497,17 +501,41 @@
                 </div>
 
                 <!-- 4. Produk Terjamin -->
-                <div class="reveal-on-scroll reveal-delay-4 relative flex items-center justify-start lg:justify-center gap-4 px-4 lg:px-8 group cursor-default">
-                    <div class="guarantee-circle w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shrink-0 text-stone-900 group-hover:-translate-y-1.5 group-hover:scale-105">
-                        <i data-lucide="badge-check" class="w-6 h-6 sm:w-7 sm:h-7 stroke-[1.6]"></i>
+                <div class="reveal-on-scroll reveal-delay-4 relative flex flex-col items-center justify-center text-center lg:flex-row lg:text-left gap-2.5 sm:gap-3 lg:gap-4 px-2 sm:px-4 lg:px-8 group cursor-default">
+                    <div class="guarantee-circle w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shrink-0 text-stone-900 group-hover:-translate-y-1.5 group-hover:scale-105">
+                        <i data-lucide="badge-check" class="w-5 h-5 sm:w-7 sm:h-7 stroke-[1.6]"></i>
                     </div>
-                    <div>
-                        <h4 class="text-xs sm:text-sm font-black uppercase tracking-wider text-stone-900 leading-tight group-hover:text-[#f97316] transition-colors duration-200">
+                    <div class="min-w-0">
+                        <h4 class="text-[11px] sm:text-sm font-black uppercase tracking-wide sm:tracking-wider text-stone-900 leading-tight group-hover:text-[#f97316] transition-colors duration-200">
                             PRODUK<br>TERJAMIN
                         </h4>
                     </div>
                 </div>
 
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom CTA Banner (Mobile & Desktop) -->
+    <section class="py-12 sm:py-16 bg-gradient-to-r from-orange-500 via-[#f97316] to-amber-600 text-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4 sm:space-y-6 reveal-on-scroll">
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+                Siap Memberikan Perawatan Terbaik untuk Anabul Anda?
+            </h2>
+            <p class="text-orange-50/95 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed">
+                Belanja pakan original dengan pengiriman cepat se-Purwokerto, atau jadwalkan konsultasi dokter hewan, grooming, dan penitipan ber-AC langsung dari rumah.
+            </p>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-2">
+                <a href="{{ Route::has('booking') ? route('booking') : url('/booking') }}"
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-stone-100 text-stone-900 font-extrabold text-sm shadow-xl hover:shadow-2xl hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-300">
+                    <i data-lucide="calendar-check" class="w-4 h-4 sm:w-5 sm:h-5 text-[#f97316]"></i>
+                    <span>Booking Layanan Sekarang</span>
+                </a>
+                <a href="{{ Route::has('catalog') ? route('catalog') : url('/catalog') }}"
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-orange-700/50 hover:bg-orange-700/80 text-white font-bold text-sm border border-white/30 backdrop-blur-xs hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-300">
+                    <i data-lucide="shopping-bag" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    <span>Belanja di Katalog</span>
+                </a>
             </div>
         </div>
     </section>
@@ -574,9 +602,9 @@
 
             dots.forEach((dot, i) => {
                 if (i === currentIndex) {
-                    dot.className = 'carousel-dot h-2.5 rounded-full transition-all duration-300 w-7 bg-[#f97316]';
+                    dot.className = 'carousel-dot h-2 sm:h-2.5 rounded-full transition-all duration-300 w-6 sm:w-7 bg-[#f97316] cursor-pointer';
                 } else {
-                    dot.className = 'carousel-dot h-2.5 rounded-full transition-all duration-300 w-2.5 bg-white/60 hover:bg-white';
+                    dot.className = 'carousel-dot h-2 sm:h-2.5 rounded-full transition-all duration-300 w-2 sm:w-2.5 bg-white/60 hover:bg-white cursor-pointer';
                 }
             });
         }

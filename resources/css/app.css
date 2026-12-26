@@ -209,6 +209,116 @@ html {
     will-change: opacity;
 }
 
+/* Simple Mobile Menu Drop Animation */
+@keyframes menuSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes menuSlideOut {
+    0% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}
+
+.menu-slide-in {
+    animation: menuSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.menu-slide-out {
+    animation: menuSlideOut 0.14s ease-in forwards;
+    will-change: transform, opacity;
+}
+
+/* Simple Modal Backdrop & Panel Animations */
+@keyframes modalPanelIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes modalPanelOut {
+    0% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.97) translateY(6px);
+    }
+}
+
+.modal-backdrop-in {
+    animation: drawerFadeIn 0.18s ease-out forwards;
+}
+
+.modal-backdrop-out {
+    animation: drawerFadeOut 0.14s ease-in forwards;
+}
+
+.modal-panel-in {
+    animation: modalPanelIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.modal-panel-out {
+    animation: modalPanelOut 0.14s ease-in forwards;
+    will-change: transform, opacity;
+}
+
+/* Simple Footer Accordion Reveal */
+@keyframes accordionRevealIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+details.footer-accordion[open] > :not(summary) {
+    animation: accordionRevealIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@supports (interpolate-size: allow-keywords) {
+    details.footer-accordion {
+        interpolate-size: allow-keywords;
+    }
+
+    details.footer-accordion::details-content {
+        block-size: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: block-size 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 0.18s ease,
+                    content-visibility 0.22s allow-discrete;
+    }
+
+    details.footer-accordion[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+    }
+}
+
 /* ==========================================================================
    Minimalist Animation & Scroll Reveal System
    ========================================================================== */
@@ -271,6 +381,18 @@ html {
     }
     .animate-float-gentle {
         animation: none !important;
+    }
+    .menu-slide-in,
+    .menu-slide-out,
+    .modal-backdrop-in,
+    .modal-backdrop-out,
+    .modal-panel-in,
+    .modal-panel-out,
+    details.footer-accordion[open] > :not(summary) {
+        animation: none !important;
+    }
+    details.footer-accordion::details-content {
+        transition: none !important;
     }
 }
 

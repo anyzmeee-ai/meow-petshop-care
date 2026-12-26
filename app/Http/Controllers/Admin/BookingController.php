@@ -10,6 +10,8 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -277,7 +279,7 @@ class BookingController extends Controller
         if ($status !== $booking->status
             && ! in_array($status, $allowedTransitions[$booking->status] ?? [], true)) {
             return redirect()->back()
-                ->with('status', "Status reservasi #{$booking->booking_code} tidak dapat diubah dari {$booking->status} ke {$status}.");
+                ->withErrors(['status' => "Status reservasi #{$booking->booking_code} tidak dapat diubah dari {$booking->status} ke {$status}."]);
         }
 
         $updateData = ['status' => $status];
@@ -345,6 +347,44 @@ class BookingController extends Controller
 
         return redirect()->back()
             ->with('status', "Pembayaran reservasi #{$booking->booking_code} telah ditolak. Alasan: {$validated['payment_notes']}");
+    }
+
+    /**
+     * Permanently delete a cancelled or pending+unpaid booking (Super Admin only).
+     */
+    public function destroy(Booking $booking): RedirectResponse
+    {
+        $errorMessage = null;
+        $bookingCode = $booking->booking_code;
+        $proofPath = null;
+
+        DB::transaction(function () use ($booking, &$errorMessage, &$bookingCode, &$proofPath): void {
+            $lockedBooking = Booking::query()->lockForUpdate()->findOrFail($booking->id);
+            $bookingCode = $lockedBooking->booking_code;
+
+            $isDeletable = $lockedBooking->status === 'cancelled'
+                || ($lockedBooking->status === 'pending' && ($lockedBooking->payment_status ?? 'unpaid') === 'unpaid');
+
+            if (! $isDeletable) {
+                $errorMessage = "Reservasi #{$bookingCode} tidak dapat dihapus karena sudah dibayar, menunggu verifikasi, atau sedang diproses/selesai. Gunakan status Dibatalkan terlebih dahulu jika diperlukan.";
+
+                return;
+            }
+
+            $proofPath = $lockedBooking->payment_proof;
+            $lockedBooking->delete();
+        });
+
+        if ($errorMessage !== null) {
+            return redirect()->back()->withErrors(['delete' => $errorMessage]);
+        }
+
+        if (! empty($proofPath) && Storage::disk('public')->exists($proofPath)) {
+            Storage::disk('public')->delete($proofPath);
+        }
+
+        return redirect()->route('admin.bookings.index')
+            ->with('status', "Reservasi #{$bookingCode} berhasil dihapus permanen.");
     }
 
     /**

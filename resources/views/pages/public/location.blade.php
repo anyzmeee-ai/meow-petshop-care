@@ -122,20 +122,9 @@
     <section class="py-12 sm:py-16 bg-[#faf8ff] border-t border-stone-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
-            <div class="reveal-on-scroll w-full rounded-3xl overflow-hidden border-2 border-stone-200 shadow-xl bg-stone-100 relative h-[480px] sm:h-[580px] lg:h-[640px]">
-                <iframe 
-                    src="{{ $loc['map_embed_url'] }}" 
-                    width="100%" 
-                    height="100%" 
-                    style="border:0;" 
-                    allowfullscreen="" 
-                    loading="lazy" 
-                    referrerpolicy="no-referrer-when-downgrade"
-                    title="Peta Lokasi {{ config('store.name') }}">
-                </iframe>
-                
-                <!-- Open in Maps di Pojok Kiri Atas (Style Web MEOW Pet Shop) -->
-                <div class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-10 w-[250px] sm:w-[265px] bg-white rounded-2xl p-3.5 border border-stone-200/90 shadow-xl transition-all duration-300">
+            <div class="w-full rounded-3xl overflow-hidden border-2 border-stone-200 shadow-xl bg-stone-100 sm:relative sm:h-[580px] lg:h-[640px]">
+                <!-- Open in Maps: Statis di atas iframe pada mobile, mengambang di pojok kiri atas pada desktop -->
+                <div class="w-full sm:w-[265px] sm:absolute sm:top-3.5 sm:left-3.5 z-10 bg-white p-3.5 border-b border-stone-200/90 sm:border sm:rounded-2xl sm:shadow-xl">
                     <div class="flex items-start gap-2.5">
                         <div class="w-8 h-8 rounded-xl bg-orange-100 text-[#f97316] flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
                             <i data-lucide="map-pin" class="w-4 h-4"></i>
@@ -156,6 +145,17 @@
                             <i data-lucide="external-link" class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
                         </a>
                     </div>
+                </div>
+
+                <div class="relative w-full h-[340px] sm:h-full">
+                    <iframe 
+                        src="{{ $loc['map_embed_url'] }}" 
+                        class="absolute inset-0 block w-full h-full border-0"
+                        allowfullscreen="" 
+                        loading="eager" 
+                        referrerpolicy="no-referrer-when-downgrade"
+                        title="Peta Lokasi {{ config('store.name') }}">
+                    </iframe>
                 </div>
             </div>
 

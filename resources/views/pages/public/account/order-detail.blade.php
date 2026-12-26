@@ -19,13 +19,13 @@
         <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden">
             
             <!-- Invoice Header Banner -->
-            <div class="bg-gradient-to-r from-orange-500 via-[#f97316] to-amber-500 text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="bg-gradient-to-r from-orange-500 via-[#f97316] to-amber-500 text-white p-5 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
-                        <i data-lucide="receipt" class="w-6 h-6 text-white/90"></i>
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight">Invoice Pesanan</h1>
+                        <i data-lucide="receipt" class="w-5 h-5 sm:w-6 sm:h-6 text-white/90"></i>
+                        <h1 class="text-lg sm:text-2xl font-black tracking-tight">Invoice Pesanan</h1>
                     </div>
-                    <p class="text-white/80 text-xs sm:text-sm">Nomor Transaksi: <span class="font-mono font-bold">{{ $order->order_code }}</span></p>
+                    <p class="text-white/85 text-xs sm:text-sm">Nomor Transaksi: <span class="font-mono font-bold">{{ $order->order_code }}</span></p>
                 </div>
 
                 <div class="flex flex-col sm:items-end gap-2">
@@ -79,7 +79,7 @@
                 </div>
             </div>
 
-            <div class="p-6 sm:p-8 space-y-8">
+            <div class="p-4 sm:p-8 space-y-6 sm:space-y-8">
 
                 <!-- Visual Progress Tracker (Stepper) -->
                 @if($order->status !== 'cancelled')
@@ -191,9 +191,9 @@
                         </span>
                     </div>
                     @endif
-                    <div class="pt-2 border-t border-stone-200 flex justify-between items-center text-sm sm:text-base font-extrabold text-[#131b2e]">
+                    <div class="pt-2 border-t border-stone-200 flex justify-between items-center gap-3 text-sm sm:text-base font-extrabold text-[#131b2e]">
                         <span>Total Pembayaran{{ $order->payment_method === 'cod' ? ($order->delivery_method === 'pickup' ? ' (Bayar di Kasir)' : ' (Bayar Tunai ke Kurir)') : ' (Wajib Ditransfer)' }}:</span>
-                        <span class="text-[#f97316] text-lg font-black">
+                        <span class="text-[#f97316] text-base sm:text-lg font-black whitespace-nowrap shrink-0">
                             Rp {{ number_format($order->final_amount ?: $order->total_amount, 0, ',', '.') }}
                         </span>
                     </div>
@@ -210,20 +210,20 @@
                             <h4 class="font-extrabold text-sm text-[#131b2e]">{{ $order->payment_method_label }}</h4>
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
                         @if($order->payment_method !== 'cod' && $order->payment_status !== 'paid' && $order->status !== 'cancelled')
                         <a href="{{ route('orders.payment', $order->id) }}"
-                           class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs shadow-md shadow-[#f97316]/20 transition-all shrink-0">
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs shadow-md shadow-[#f97316]/20 transition-all shrink-0">
                             <i data-lucide="upload" class="w-4 h-4"></i>
                             <span>Buka Halaman Pembayaran &amp; Upload Bukti</span>
                         </a>
                         @elseif($order->payment_method === 'cod' && $order->payment_status !== 'paid' && $order->status !== 'cancelled')
-                        <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs">
+                        <div class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs text-center">
                             <i data-lucide="hand-coins" class="w-4 h-4 text-amber-600 shrink-0"></i>
                             <span>{{ $order->delivery_method === 'pickup' ? 'Bayar di Kasir saat Mengambil Pesanan di Toko' : 'Bayar Tunai ke Kurir saat Pesanan Tiba' }}</span>
                         </div>
                         @elseif($order->payment_status === 'paid')
-                        <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800">
+                        <span class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800">
                             <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
                             <span>Pembayaran Telah Lunas Terverifikasi</span>
                         </span>
@@ -232,11 +232,12 @@
                         @if($order->status === 'shipping' && (int) $order->user_id === (int) $user->id)
                         <form action="{{ route('account.orders.confirm-received', $order->order_code) }}"
                               method="POST"
+                              class="w-full sm:w-auto"
                               onsubmit="return confirm('Konfirmasi bahwa pesanan #{{ $order->order_code }} sudah Anda terima dengan baik? Status pesanan akan diubah menjadi Selesai.');">
                             @csrf
                             @method('PATCH')
                             <button type="submit"
-                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all cursor-pointer">
+                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all cursor-pointer">
                                 <i data-lucide="package-check" class="w-4 h-4"></i>
                                 <span>Pesanan Diterima</span>
                             </button>
@@ -251,7 +252,7 @@
                                 : route('catalog');
                         @endphp
                         <a href="{{ $detailBuyAgainUrl }}"
-                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs shadow-sm transition-all">
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs shadow-sm transition-all">
                             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                             <span>Beli Lagi</span>
                         </a>
@@ -263,7 +264,7 @@
                         <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text={{ $detailCsText }}"
                            target="_blank"
                            rel="noopener noreferrer"
-                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs transition-colors">
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs transition-colors">
                             <i data-lucide="message-circle" class="w-4 h-4"></i>
                             <span>Hubungi CS</span>
                         </a>

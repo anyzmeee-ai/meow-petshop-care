@@ -74,7 +74,7 @@
                             <input type="text" id="customer_name" name="customer_name" required
                                    value="{{ old('customer_name', auth()->user()->name ?? '') }}"
                                    placeholder="Contoh: Risa Ananda"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">
                         </div>
 
                         <div>
@@ -82,7 +82,7 @@
                             <input type="text" id="customer_phone" name="customer_phone" required
                                    value="{{ old('customer_phone', auth()->user()->phone ?? '') }}"
                                    placeholder="Contoh: 081234567890"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">
                         </div>
                     </div>
 
@@ -139,37 +139,21 @@
                     <!-- Alamat Pengiriman & Peta (Hanya aktif jika Delivery) -->
                     <div id="shipping-address-container" class="space-y-4 {{ $isPickup ? 'hidden' : '' }}">
                         <div>
-                            <label for="shipping_address" class="block text-xs font-bold text-stone-700 mb-1.5">Alamat Lengkap Pengiriman <span class="text-rose-500">*</span></label>
+                            <label for="shipping_address" class="block text-xs font-bold text-stone-700 mb-1.5">Alamat Lengkap Pengiriman <span class="text-rose-500">* (Wajib diisi)</span></label>
                             <textarea id="shipping_address" name="shipping_address" rows="3"
-                                      placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan..."
-                                      class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">{{ old('shipping_address') }}</textarea>
+                                      placeholder="Klik peta, geser pin, atau tekan Gunakan Lokasi Saya untuk mengisi otomatis — atau ketik manual"
+                                      class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">{{ old('shipping_address') }}</textarea>
                         </div>
 
                         <!-- Pemilih Titik Lokasi Peta Interaktif (Leaflet.js + OpenStreetMap) -->
                         <div class="space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <label for="shipping-map-search" class="block text-xs font-bold text-stone-700">
-                                    Tandai Titik Lokasi Pengiriman (Peta) <span class="text-stone-400 font-normal">(Opsional)</span>
-                                </label>
-                                <span class="text-[11px] text-stone-500">Klik peta atau geser pin ke lokasi antar</span>
-                            </div>
-
-                            <div class="flex flex-col sm:flex-row gap-2">
-                                <div class="flex flex-1 gap-2">
-                                    <input type="text"
-                                           id="shipping-map-search"
-                                           placeholder="Cari jalan/kelurahan di Purwokerto..."
-                                           onkeydown="handleShippingSearchKeydown(event)"
-                                           class="flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm text-[#1c1917] focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent">
-                                    <button type="button"
-                                            id="shipping-map-search-btn"
-                                            onclick="searchShippingLocation()"
-                                            class="px-4 py-2 rounded-xl bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-bold shadow-xs transition-colors shrink-0 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
-                                        <i data-lucide="search" class="w-3.5 h-3.5"></i>
-                                        <span>Cari</span>
-                                    </button>
+                                <div>
+                                    <span class="block text-xs font-bold text-stone-700">
+                                        Pilih Lokasi di Peta <span class="text-stone-400 font-normal">(Opsional)</span>
+                                    </span>
+                                    <span class="text-[11px] text-stone-500">Klik peta atau geser pin — alamat lengkap di atas terisi otomatis.</span>
                                 </div>
-
                                 <button type="button"
                                         id="shipping-gps-btn"
                                         onclick="useCurrentShippingLocation()"
@@ -186,21 +170,6 @@
                             </div>
 
                             <input type="hidden" id="shipping_maps_link" name="shipping_maps_link" value="{{ old('shipping_maps_link', '') }}">
-                            <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-stone-50 border border-slate-200 text-xs">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span id="shipping-coords-dot" class="w-2 h-2 rounded-full bg-stone-300 shrink-0"></span>
-                                    <span id="shipping-coords-status" class="text-stone-500 truncate">
-                                        Belum ditandai — klik peta, cari alamat, atau gunakan GPS
-                                    </span>
-                                </div>
-                                <a id="shipping-maps-preview-link"
-                                   href="#"
-                                   target="_blank"
-                                   rel="noopener noreferrer"
-                                   class="hidden inline-flex items-center gap-1 text-xs font-bold text-[#ea580c] hover:text-[#c2410c] underline decoration-orange-300 shrink-0">
-                                    <span>Cek di Google Maps ↗</span>
-                                </a>
-                            </div>
                         </div>
                     </div>
 
@@ -234,7 +203,7 @@
                         <input type="text" id="shipping_notes" name="shipping_notes"
                                value="{{ old('shipping_notes') }}"
                                placeholder="{{ $isPickup ? 'Contoh: Rencana diambil hari ini sekitar jam 16.00 WIB' : 'Contoh: Tolong titipkan satpam atau dekat gerbang hitam' }}"
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all">
                     </div>
                 </div>
 
@@ -400,6 +369,80 @@
     </div>
 </div>
 
+<!-- Pop-up Konfirmasi Pesanan Produk -->
+<div id="checkout-confirm-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="checkout-confirm-title">
+    <div data-modal-backdrop class="fixed inset-0 bg-stone-900/60 backdrop-blur-xs" onclick="closeCheckoutConfirmModal()"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+        <div data-modal-panel class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-stone-100 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-orange-100 text-[#ea580c] flex items-center justify-center shrink-0">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <h3 id="checkout-confirm-title" class="font-extrabold text-[#1c1917] text-base">Konfirmasi Pesanan Anda</h3>
+                    <p class="text-xs text-stone-500">Pastikan rincian pesanan berikut sudah sesuai.</p>
+                </div>
+            </div>
+            <div class="p-5 sm:p-6 space-y-2.5 text-xs">
+                <div class="flex justify-between gap-3"><span class="text-stone-500 shrink-0">Penerima</span><span id="confirm-co-name" class="font-bold text-[#1c1917] text-right">-</span></div>
+                <div class="flex justify-between gap-3"><span class="text-stone-500 shrink-0">No. WA</span><span id="confirm-co-phone" class="font-bold text-[#1c1917] text-right">-</span></div>
+                <div class="flex justify-between gap-3"><span class="text-stone-500 shrink-0">Pengiriman</span><span id="confirm-co-delivery" class="font-bold text-[#1c1917] text-right">-</span></div>
+                <div id="confirm-co-address-row" class="flex justify-between gap-3"><span class="text-stone-500 shrink-0">Alamat</span><span id="confirm-co-address" class="font-semibold text-stone-700 text-right max-w-[220px] break-words">-</span></div>
+                <div class="flex justify-between gap-3"><span class="text-stone-500 shrink-0">Jumlah Item</span><span id="confirm-co-items" class="font-bold text-[#1c1917] text-right">-</span></div>
+                <div class="flex justify-between gap-3"><span class="text-stone-500 shrink-0">Metode Bayar</span><span id="confirm-co-payment" class="font-bold text-[#ea580c] text-right">-</span></div>
+                <div class="pt-2.5 mt-1 border-t border-stone-200 flex justify-between items-baseline gap-3">
+                    <span class="font-bold text-stone-700">Total Pembayaran</span>
+                    <span id="confirm-co-total" class="text-base font-black text-[#ea580c] whitespace-nowrap">-</span>
+                </div>
+            </div>
+            <div class="p-4 sm:px-6 bg-stone-50 border-t border-stone-100 flex flex-col-reverse sm:flex-row gap-2.5">
+                <button type="button"
+                        onclick="closeCheckoutConfirmModal()"
+                        class="w-full sm:w-auto flex-1 px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 font-bold text-xs transition-colors cursor-pointer">
+                    Periksa Lagi
+                </button>
+                <button type="button"
+                        id="confirm-checkout-send-btn"
+                        onclick="confirmAndSubmitCheckout()"
+                        class="w-full sm:w-auto flex-1 px-4 py-2.5 rounded-xl bg-[#ea580c] hover:bg-[#c2410c] text-white font-bold text-xs shadow-md shadow-orange-500/20 transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                    <span id="confirm-checkout-send-label">Ya, Buat Pesanan</span>
+                    <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pop-up Konfirmasi Keluar Halaman Checkout -->
+<div id="checkout-leave-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="checkout-leave-title">
+    <div data-modal-backdrop class="fixed inset-0 bg-stone-900/60 backdrop-blur-xs" onclick="closeCheckoutLeaveModal()"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+        <div data-modal-panel class="relative z-10 w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
+            <div class="p-5 sm:p-6 space-y-3 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 id="checkout-leave-title" class="font-extrabold text-[#1c1917] text-base">Keluar dari Halaman Checkout?</h3>
+                <p class="text-xs text-stone-600 leading-relaxed">
+                    Pesanan Anda belum dikirim. Jika keluar sekarang, isian formulir checkout bisa hilang (produk di keranjang tetap tersimpan).
+                </p>
+            </div>
+            <div class="p-4 sm:px-6 bg-stone-50 border-t border-stone-100 flex flex-col-reverse sm:flex-row gap-2.5">
+                <button type="button"
+                        onclick="closeCheckoutLeaveModal()"
+                        class="w-full sm:w-auto flex-1 px-4 py-2.5 rounded-xl bg-[#ea580c] hover:bg-[#c2410c] text-white font-bold text-xs shadow-sm transition-colors cursor-pointer">
+                    Tetap di Checkout
+                </button>
+                <button type="button"
+                        onclick="proceedLeaveCheckout()"
+                        class="w-full sm:w-auto flex-1 px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 font-bold text-xs transition-colors cursor-pointer">
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -451,6 +494,37 @@
         el.className = `text-[11px] font-medium rounded-xl px-3 py-2 ${palette[type] || palette.info}`;
     }
 
+    async function reverseGeocodeShippingAddress(lat, lng) {
+        const addressInput = document.getElementById('shipping_address');
+        if (!addressInput) return;
+
+        showShippingMapFeedback('Mengambil alamat lengkap dari titik peta...', 'info');
+
+        try {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=id`;
+            const response = await fetch(url, {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+            if (data && data.display_name) {
+                addressInput.value = data.display_name;
+                showShippingMapFeedback('Alamat lengkap berhasil diisi otomatis dari peta. Silakan tambahkan detail nomor rumah jika perlu.', 'success');
+            } else {
+                showShippingMapFeedback('Alamat tidak terdeteksi otomatis. Silakan lengkapi alamat pengiriman secara manual.', 'info');
+            }
+        } catch (err) {
+            console.error('Nominatim reverse geocode error:', err);
+            showShippingMapFeedback('Gagal mengambil alamat otomatis dari peta. Silakan ketik alamat pengiriman secara manual.', 'error');
+        }
+    }
+
     function setShippingCoordinates(lat, lng, options = {}) {
         const numericLat = Number(lat);
         const numericLng = Number(lng);
@@ -474,23 +548,8 @@
             mapsInput.value = mapsUrl;
         }
 
-        const dot = document.getElementById('shipping-coords-dot');
-        if (dot) {
-            dot.classList.remove('bg-stone-300');
-            dot.classList.add('bg-emerald-500');
-        }
-
-        const statusEl = document.getElementById('shipping-coords-status');
-        if (statusEl) {
-            statusEl.textContent = `Titik lokasi sudah ditandai (${numericLat.toFixed(5)}, ${numericLng.toFixed(5)})`;
-            statusEl.classList.remove('text-stone-500');
-            statusEl.classList.add('text-emerald-700', 'font-semibold');
-        }
-
-        const previewLink = document.getElementById('shipping-maps-preview-link');
-        if (previewLink) {
-            previewLink.href = mapsUrl;
-            previewLink.classList.remove('hidden');
+        if (options.reverseGeocode !== false) {
+            reverseGeocodeShippingAddress(latFixed, lngFixed);
         }
     }
 
@@ -526,18 +585,16 @@
         shippingMarker = L.marker(initialLatLng, { draggable: true }).addTo(shippingMap);
 
         if (coordMatch) {
-            setShippingCoordinates(coordMatch[1], coordMatch[2]);
+            setShippingCoordinates(coordMatch[1], coordMatch[2], { reverseGeocode: false });
         }
 
         shippingMarker.on('dragend', function (event) {
             const pos = event.target.getLatLng();
             setShippingCoordinates(pos.lat, pos.lng);
-            showShippingMapFeedback('');
         });
 
         shippingMap.on('click', function (event) {
             setShippingCoordinates(event.latlng.lat, event.latlng.lng, { pan: true });
-            showShippingMapFeedback('');
         });
 
         setTimeout(() => {
@@ -545,61 +602,6 @@
                 shippingMap.invalidateSize();
             }
         }, 150);
-    }
-
-    function handleShippingSearchKeydown(event) {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            searchShippingLocation();
-        }
-    }
-
-    async function searchShippingLocation() {
-        const searchInput = document.getElementById('shipping-map-search');
-        const searchBtn = document.getElementById('shipping-map-search-btn');
-        const rawQuery = searchInput ? searchInput.value.trim() : '';
-
-        if (!rawQuery) {
-            showShippingMapFeedback('Ketikkan nama jalan atau kelurahan di Purwokerto terlebih dahulu.', 'error');
-            searchInput?.focus();
-            return;
-        }
-
-        initShippingMap();
-        const contextualQuery = /purwokerto|banyumas/i.test(rawQuery)
-            ? rawQuery
-            : `${rawQuery}, Purwokerto, Banyumas`;
-
-        if (searchBtn) searchBtn.disabled = true;
-        showShippingMapFeedback(`Mencari lokasi "${rawQuery}" di area Purwokerto...`, 'info');
-
-        try {
-            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&q=${encodeURIComponent(contextualQuery)}`;
-            const response = await fetch(url, {
-                headers: {
-                    'Accept': 'application/json'
-                }
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            const results = await response.json();
-            if (!Array.isArray(results) || results.length === 0) {
-                showShippingMapFeedback('Lokasi tidak ditemukan di area Purwokerto. Coba kata kunci lain atau geser pin langsung pada peta.', 'error');
-                return;
-            }
-
-            const firstMatch = results[0];
-            setShippingCoordinates(firstMatch.lat, firstMatch.lon, { zoom: 16 });
-            showShippingMapFeedback(`Lokasi ditemukan: ${firstMatch.display_name}`, 'success');
-        } catch (err) {
-            console.error('Nominatim search error:', err);
-            showShippingMapFeedback('Gagal mencari lokasi saat ini. Silakan klik atau geser pin langsung pada peta.', 'error');
-        } finally {
-            if (searchBtn) searchBtn.disabled = false;
-        }
     }
 
     function useCurrentShippingLocation() {
@@ -621,7 +623,6 @@
                 if (gpsBtn) gpsBtn.disabled = false;
                 if (gpsLabel) gpsLabel.textContent = 'Gunakan Lokasi Saya (GPS)';
                 setShippingCoordinates(position.coords.latitude, position.coords.longitude, { zoom: 16 });
-                showShippingMapFeedback('Titik lokasi GPS Anda berhasil ditandai pada peta.', 'success');
             },
             function (error) {
                 if (gpsBtn) gpsBtn.disabled = false;
@@ -765,7 +766,7 @@
 
     const MEOW_CART_KEY = 'meow_petshop_cart';
 
-    function getCheckoutCart() {
+    function getAllCheckoutCart() {
         if (window.MeowShop && typeof window.MeowShop.getCart === 'function') {
             return window.MeowShop.getCart();
         }
@@ -777,6 +778,13 @@
         }
     }
 
+    function getCheckoutCart() {
+        const allItems = getAllCheckoutCart();
+        return Array.isArray(allItems)
+            ? allItems.filter(item => item && item.selected !== false)
+            : [];
+    }
+
     let cartData = [];
 
     function renderCheckoutItems() {
@@ -785,22 +793,37 @@
         const hiddenInput = document.getElementById('form-items-input');
         const submitBtn = document.getElementById('submit-checkout-btn');
 
+        const allCartItems = getAllCheckoutCart();
         cartData = getCheckoutCart();
 
         if (!Array.isArray(cartData) || cartData.length === 0) {
+            const hasUnselectedItems = Array.isArray(allCartItems) && allCartItems.length > 0;
             if (listContainer) {
-                listContainer.innerHTML = `
-                    <div class="py-8 text-center">
-                        <div class="w-12 h-12 mx-auto rounded-full bg-stone-100 flex items-center justify-center text-stone-400 mb-2">
-                            <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                listContainer.innerHTML = hasUnselectedItems
+                    ? `
+                        <div class="py-8 text-center">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-orange-50 flex items-center justify-center text-[#ea580c] mb-2">
+                                <i data-lucide="check-square" class="w-6 h-6"></i>
+                            </div>
+                            <p class="text-sm font-bold text-stone-700">Belum Ada Produk Dipilih</p>
+                            <p class="text-xs text-stone-500 mt-0.5">Centang produk yang ingin di-checkout di ikon keranjang.</p>
+                            <button type="button" onclick="if (window.MeowShop && window.MeowShop.openCart) window.MeowShop.openCart();" class="inline-block mt-3 px-4 py-2 rounded-xl bg-orange-100 text-[#ea580c] font-bold text-xs hover:bg-orange-200 transition-colors cursor-pointer">
+                                Pilih Produk di Keranjang
+                            </button>
                         </div>
-                        <p class="text-sm font-bold text-stone-700">Keranjang Belanja Kosong</p>
-                        <p class="text-xs text-stone-500 mt-0.5">Pilih produk favorit Anda di katalog terlebih dahulu.</p>
-                        <a href="{{ route('catalog') }}" class="inline-block mt-3 px-4 py-2 rounded-xl bg-orange-100 text-[#ea580c] font-bold text-xs hover:bg-orange-200 transition-colors">
-                            Buka Katalog Produk
-                        </a>
-                    </div>
-                `;
+                    `
+                    : `
+                        <div class="py-8 text-center">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-stone-100 flex items-center justify-center text-stone-400 mb-2">
+                                <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                            </div>
+                            <p class="text-sm font-bold text-stone-700">Keranjang Belanja Kosong</p>
+                            <p class="text-xs text-stone-500 mt-0.5">Pilih produk favorit Anda di katalog terlebih dahulu.</p>
+                            <a href="{{ route('catalog') }}" class="inline-block mt-3 px-4 py-2 rounded-xl bg-orange-100 text-[#ea580c] font-bold text-xs hover:bg-orange-200 transition-colors">
+                                Buka Katalog Produk
+                            </a>
+                        </div>
+                    `;
             }
             if (countBadge) countBadge.textContent = '0 Produk';
             if (hiddenInput) hiddenInput.value = '';
@@ -899,6 +922,130 @@
         updateCheckoutWhatsAppLink(totalItemsCount, subtotal);
     }
 
+    let isCheckoutDirty = false;
+    let isCheckoutConfirmed = false;
+    let isLeavingCheckoutAllowed = false;
+    let pendingCheckoutExitUrl = null;
+
+    function shouldWarnBeforeLeavingCheckout() {
+        return !isLeavingCheckoutAllowed && (isCheckoutDirty || (Array.isArray(cartData) && cartData.length > 0));
+    }
+
+    function openCheckoutConfirmModal() {
+        const modal = document.getElementById('checkout-confirm-modal');
+        if (!modal) return;
+
+        const name = document.getElementById('customer_name')?.value.trim() || '-';
+        const phone = document.getElementById('customer_phone')?.value.trim() || '-';
+        const deliveryMethod = document.querySelector('input[name="delivery_method"]:checked')?.value || 'delivery';
+        const isPickup = deliveryMethod === 'pickup';
+        const address = document.getElementById('shipping_address')?.value.trim() || '-';
+        const paymentMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'qris';
+        const paymentLabelMap = {
+            qris: 'QRIS (Toko MEOW)',
+            bank_transfer: 'Transfer Bank Manual',
+            transfer: 'Transfer Bank Manual',
+            cod: isPickup ? 'Bayar di Kasir' : 'COD (Bayar di Tempat)'
+        };
+
+        document.getElementById('confirm-co-name').textContent = name;
+        document.getElementById('confirm-co-phone').textContent = phone;
+        document.getElementById('confirm-co-delivery').textContent = isPickup ? 'Ambil di Toko (Gratis)' : 'Kurir Antar Toko';
+        document.getElementById('confirm-co-address-row').classList.toggle('hidden', isPickup);
+        document.getElementById('confirm-co-address').textContent = address;
+        document.getElementById('confirm-co-items').textContent = document.getElementById('checkout-item-count')?.textContent || '0 Produk';
+        document.getElementById('confirm-co-payment').textContent = paymentLabelMap[paymentMethod] || paymentMethod;
+        document.getElementById('confirm-co-total').textContent = document.getElementById('checkout-grand-total')?.textContent || 'Rp 0';
+
+        if (window.MeowUI) {
+            window.MeowUI.openModal(modal);
+        } else {
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        if (window.createLucideIcons) window.createLucideIcons();
+    }
+
+    function closeCheckoutConfirmModal() {
+        const modal = document.getElementById('checkout-confirm-modal');
+        if (window.MeowUI) {
+            window.MeowUI.closeModal(modal);
+            return;
+        }
+        if (modal) modal.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    function populateDynamicOrderItems(form) {
+        const hiddenInput = document.getElementById('form-items-input');
+        form.querySelectorAll('input[data-dynamic-item]').forEach(el => el.remove());
+
+        const itemsParsed = JSON.parse(hiddenInput.value);
+        itemsParsed.forEach((item, index) => {
+            const idInput = document.createElement('input');
+            idInput.type = 'hidden';
+            idInput.name = `items[${index}][id]`;
+            idInput.value = item.id;
+            idInput.setAttribute('data-dynamic-item', 'true');
+            form.appendChild(idInput);
+
+            const qtyInput = document.createElement('input');
+            qtyInput.type = 'hidden';
+            qtyInput.name = `items[${index}][quantity]`;
+            qtyInput.value = item.quantity;
+            qtyInput.setAttribute('data-dynamic-item', 'true');
+            form.appendChild(qtyInput);
+        });
+    }
+
+    function confirmAndSubmitCheckout() {
+        const form = document.getElementById('checkout-form');
+        if (!form) return;
+
+        const btn = document.getElementById('confirm-checkout-send-btn');
+        const label = document.getElementById('confirm-checkout-send-label');
+        if (btn) btn.disabled = true;
+        if (label) label.textContent = 'Memproses...';
+
+        isCheckoutConfirmed = true;
+        isLeavingCheckoutAllowed = true;
+        populateDynamicOrderItems(form);
+        form.submit();
+    }
+
+    function openCheckoutLeaveModal(url) {
+        pendingCheckoutExitUrl = url;
+        const modal = document.getElementById('checkout-leave-modal');
+        if (!modal) return;
+        if (window.MeowUI) {
+            window.MeowUI.openModal(modal);
+        } else {
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        if (window.createLucideIcons) window.createLucideIcons();
+    }
+
+    function closeCheckoutLeaveModal() {
+        pendingCheckoutExitUrl = null;
+        const modal = document.getElementById('checkout-leave-modal');
+        if (window.MeowUI) {
+            window.MeowUI.closeModal(modal);
+            return;
+        }
+        if (modal) modal.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    function proceedLeaveCheckout() {
+        isLeavingCheckoutAllowed = true;
+        const targetUrl = pendingCheckoutExitUrl;
+        closeCheckoutLeaveModal();
+        if (targetUrl) {
+            window.location.href = targetUrl;
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         const selectedDeliveryInput = document.querySelector('input[name="delivery_method"]:checked');
         toggleDeliveryMethod(selectedDeliveryInput ? selectedDeliveryInput.value : 'delivery');
@@ -918,6 +1065,13 @@
 
         const form = document.getElementById('checkout-form');
         if (form) {
+            form.addEventListener('input', function () {
+                isCheckoutDirty = true;
+            });
+            form.addEventListener('change', function () {
+                isCheckoutDirty = true;
+            });
+
             form.addEventListener('submit', function (e) {
                 const hiddenInput = document.getElementById('form-items-input');
                 if (!hiddenInput || !hiddenInput.value || hiddenInput.value === '[]') {
@@ -926,28 +1080,46 @@
                     return false;
                 }
 
-                // Bersihkan dynamic inputs sebelumnya jika ada
-                form.querySelectorAll('input[data-dynamic-item]').forEach(el => el.remove());
+                if (!isCheckoutConfirmed) {
+                    e.preventDefault();
+                    openCheckoutConfirmModal();
+                    return false;
+                }
 
-                // Render dynamic inputs jika backend membaca items array form normal
-                const itemsParsed = JSON.parse(hiddenInput.value);
-                itemsParsed.forEach((item, index) => {
-                    const idInput = document.createElement('input');
-                    idInput.type = 'hidden';
-                    idInput.name = `items[${index}][id]`;
-                    idInput.value = item.id;
-                    idInput.setAttribute('data-dynamic-item', 'true');
-                    form.appendChild(idInput);
-
-                    const qtyInput = document.createElement('input');
-                    qtyInput.type = 'hidden';
-                    qtyInput.name = `items[${index}][quantity]`;
-                    qtyInput.value = item.quantity;
-                    qtyInput.setAttribute('data-dynamic-item', 'true');
-                    form.appendChild(qtyInput);
-                });
+                isLeavingCheckoutAllowed = true;
+                populateDynamicOrderItems(form);
             });
         }
+
+        window.addEventListener('beforeunload', function (e) {
+            if (shouldWarnBeforeLeavingCheckout()) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!shouldWarnBeforeLeavingCheckout()) return;
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            if (link.closest('#checkout-confirm-modal, #checkout-leave-modal, #cart-modal, #wishlist-modal')) return;
+            if (link.id === 'checkout-cs-wa-link' || link.getAttribute('target') === '_blank' || link.hasAttribute('download')) return;
+
+            const rawHref = (link.getAttribute('href') || '').trim();
+            if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) {
+                return;
+            }
+
+            e.preventDefault();
+            openCheckoutLeaveModal(link.href);
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeCheckoutConfirmModal();
+                closeCheckoutLeaveModal();
+            }
+        });
     });
 </script>
 @endpush

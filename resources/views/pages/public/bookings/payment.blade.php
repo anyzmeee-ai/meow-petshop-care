@@ -135,7 +135,7 @@
                         @endif
                     </div>
 
-                    <div class="flex items-baseline justify-between gap-4 p-4 rounded-2xl bg-orange-50/70 border border-orange-200/80">
+                    <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 sm:gap-4 p-4 rounded-2xl bg-orange-50/70 border border-orange-200/80">
                         <div>
                             <span class="text-xs text-stone-500 block mb-0.5">Nominal Tepat:</span>
                             <span class="text-2xl sm:text-3xl font-black text-[#ea580c] tracking-tight" id="nominal-display">
@@ -298,11 +298,16 @@
                                  alt="Bukti Transfer Reservasi {{ $booking->booking_code }}" 
                                  class="max-h-56 w-full object-contain mx-auto">
                             <a href="{{ $booking->payment_proof_url }}" target="_blank"
-                               class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2 text-white font-bold text-xs transition-opacity backdrop-blur-2xs">
+                               class="hidden sm:flex absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 items-center justify-center gap-2 text-white font-bold text-xs transition-opacity backdrop-blur-2xs">
                                 <i data-lucide="external-link" class="w-4 h-4"></i>
                                 <span>Lihat Ukuran Penuh</span>
                             </a>
                         </div>
+                        <a href="{{ $booking->payment_proof_url }}" target="_blank"
+                           class="sm:hidden inline-flex items-center gap-1.5 text-xs font-bold text-[#ea580c] hover:underline">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span>Lihat Ukuran Penuh</span>
+                        </a>
                     </div>
                     @endif
 

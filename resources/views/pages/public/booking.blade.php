@@ -73,6 +73,17 @@
                     
                     <form id="booking-form" method="POST" action="{{ route('booking.post') }}" onsubmit="event.preventDefault(); submitBooking();">
                         @csrf
+                        <div id="booking-draft-banner" class="hidden mb-4 p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs flex flex-wrap items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <i data-lucide="history" class="w-4 h-4 text-sky-600 shrink-0"></i>
+                                <span>Draft reservasi sebelumnya berhasil dipulihkan.</span>
+                            </div>
+                            <button type="button"
+                                    onclick="resetBookingDraft()"
+                                    class="px-3 py-1.5 rounded-xl bg-white border border-sky-300 hover:bg-sky-100 text-sky-800 font-bold text-[11px] transition-colors shrink-0 cursor-pointer">
+                                Reset Form
+                            </button>
+                        </div>
                         <p class="mb-6 text-xs text-slate-600 bg-orange-50/60 border border-orange-200/80 rounded-2xl px-4 py-2.5 flex items-center gap-2">
                             <i data-lucide="asterisk" class="w-3.5 h-3.5 text-rose-500 shrink-0"></i>
                             <span>Kolom bertanda <span class="text-rose-500 font-bold">* (Wajib diisi)</span> harus dilengkapi sebelum menyelesaikan reservasi.</span>
@@ -85,9 +96,9 @@
                                 <h3 class="text-lg font-bold text-[#131b2e]">Pilih Jenis Layanan Utama</h3>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
                                 
-                                <label class="service-radio relative flex flex-col p-4 rounded-2xl border-2 border-orange-500 bg-orange-50/40 ring-1 ring-orange-500/20 cursor-pointer transition hover-lift group" onclick="selectService('grooming')">
+                                <label class="service-radio relative flex flex-col p-3 sm:p-4 rounded-2xl border-2 border-orange-500 bg-orange-50/40 ring-1 ring-orange-500/20 cursor-pointer transition hover-lift group" onclick="selectService('grooming')">
                                     <input type="radio" name="service_type" value="grooming" class="sr-only" checked onchange="updateFormContext()">
                                     <span class="selection-indicator absolute top-3 right-3 w-5 h-5 rounded-full flex items-center justify-center transition bg-orange-500 border border-orange-500 text-white">
                                         <span class="selection-check">
@@ -101,7 +112,7 @@
                                     <span class="text-[11px] text-stone-500 mt-0.5">Mandi sehat, potong kuku, treatment jamur/kutu</span>
                                 </label>
 
-                                <label class="service-radio relative flex flex-col p-4 rounded-2xl border border-slate-200 bg-white hover:border-orange-300 cursor-pointer transition hover-lift group" onclick="selectService('vet')">
+                                <label class="service-radio relative flex flex-col p-3 sm:p-4 rounded-2xl border border-slate-200 bg-white hover:border-orange-300 cursor-pointer transition hover-lift group" onclick="selectService('vet')">
                                     <input type="radio" name="service_type" value="vet" class="sr-only" onchange="updateFormContext()">
                                     <span class="selection-indicator absolute top-3 right-3 w-5 h-5 rounded-full flex items-center justify-center transition border border-slate-300 bg-white">
                                         <span class="selection-check hidden">
@@ -115,7 +126,7 @@
                                     <span class="text-[11px] text-stone-500 mt-0.5">Konsultasi medis, vaksinasi & resep obat</span>
                                 </label>
 
-                                <label class="service-radio relative flex flex-col p-4 rounded-2xl border border-slate-200 bg-white hover:border-orange-300 cursor-pointer transition hover-lift group" onclick="selectService('hotel')">
+                                <label class="service-radio relative flex flex-col p-3 sm:p-4 rounded-2xl border border-slate-200 bg-white hover:border-orange-300 cursor-pointer transition hover-lift group" onclick="selectService('hotel')">
                                     <input type="radio" name="service_type" value="hotel" class="sr-only" onchange="updateFormContext()">
                                     <span class="selection-indicator absolute top-3 right-3 w-5 h-5 rounded-full flex items-center justify-center transition border border-slate-300 bg-white">
                                         <span class="selection-check hidden">
@@ -129,7 +140,7 @@
                                     <span class="text-[11px] text-stone-500 mt-0.5">Kamar ber-AC sejuk & video update harian</span>
                                 </label>
 
-                                <label class="service-radio relative flex flex-col p-4 rounded-2xl border border-slate-200 bg-white hover:border-orange-300 cursor-pointer transition hover-lift group" onclick="selectService('combo')">
+                                <label class="service-radio relative flex flex-col p-3 sm:p-4 rounded-2xl border border-slate-200 bg-white hover:border-orange-300 cursor-pointer transition hover-lift group" onclick="selectService('combo')">
                                     <input type="radio" name="service_type" value="combo" class="sr-only" onchange="updateFormContext()">
                                     <span class="selection-indicator absolute top-3 right-3 w-5 h-5 rounded-full flex items-center justify-center transition border border-slate-300 bg-white">
                                         <span class="selection-check hidden">
@@ -272,7 +283,7 @@
                                         <label for="pickup_address" class="block text-xs font-bold text-stone-700 mb-1">Alamat Lengkap Penjemputan <span class="text-rose-500">* (Wajib diisi)</span></label>
                                         <textarea id="pickup_address" name="pickup_address" rows="2"
                                                   placeholder="Klik peta, geser pin, atau tekan Gunakan Lokasi Saya untuk mengisi otomatis — atau ketik manual"
-                                                  class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316]"></textarea>
+                                                  class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 bg-white text-base sm:text-sm text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316]"></textarea>
                                     </div>
 
                                     <!-- Pemilih Titik Lokasi Peta Interaktif (Leaflet.js + OpenStreetMap) -->
@@ -306,7 +317,7 @@
                                         <label for="pickup_landmark" class="block text-xs font-bold text-stone-700 mb-1">Patokan Lokasi <span class="text-stone-400 font-normal">(Opsional)</span></label>
                                         <input type="text" id="pickup_landmark" name="pickup_landmark"
                                                placeholder="Contoh: Dekat Alfamart Jatiwinangun, rumah pagar hitam"
-                                               class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316]">
+                                               class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 bg-white text-base sm:text-sm text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316]">
                                     </div>
 
                                     <p class="text-[11px] text-amber-800/90 flex items-start gap-1.5 leading-relaxed">
@@ -331,7 +342,7 @@
                                 <div>
                                     <label for="pet_name" class="block text-xs font-bold text-stone-700 mb-1">Nama Anabul <span class="text-rose-500">* (Wajib diisi)</span></label>
                                     <input type="text" id="pet_name" name="pet_name" required placeholder="Contoh: Mochi / Oyen / Milo"
-                                           class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
+                                           class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
                                            oninput="calculateSummary()">
                                 </div>
 
@@ -356,7 +367,7 @@
                                     <label for="pet_breed" class="block text-xs font-bold text-stone-700 mb-1">Ras / Breed <span class="text-stone-400 font-normal">(Opsional)</span></label>
                                     <input type="text" id="pet_breed" name="pet_breed" list="pet-breed-suggestions"
                                            placeholder="Contoh: Persia, Domestik/Kampung, British Shorthair"
-                                           class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
+                                           class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
                                            oninput="calculateSummary()">
                                     <datalist id="pet-breed-suggestions">
                                         <option value="Persia / Peaknose">
@@ -372,7 +383,7 @@
                                 <div>
                                     <label for="pet_age" class="block text-xs font-bold text-stone-700 mb-1">Perkiraan Usia</label>
                                     <input type="text" id="pet_age" name="pet_age" placeholder="Contoh: 1.5 tahun / 8 bulan"
-                                           class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
+                                           class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
                                            oninput="calculateSummary()">
                                 </div>
 
@@ -380,7 +391,7 @@
                                     <label for="pet_weight" class="block text-xs font-bold text-stone-700 mb-1">Berat Badan</label>
                                     <div class="relative">
                                         <input type="number" step="0.1" min="0" id="pet_weight" name="pet_weight" placeholder="Contoh: 4.2"
-                                               class="w-full pl-4 pr-12 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
+                                               class="w-full pl-4 pr-12 py-2.5 rounded-2xl border border-stone-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
                                                oninput="calculateSummary()">
                                         <span class="absolute right-4 top-2.5 text-xs font-bold text-stone-400">kg</span>
                                     </div>
@@ -406,7 +417,7 @@
                                 <div>
                                     <label for="booking_date" class="block text-xs font-bold text-stone-700 mb-1">Tanggal Kedatangan / Check-in <span class="text-rose-500">* (Wajib diisi)</span></label>
                                     <input type="date" id="booking_date" name="booking_date" required
-                                           class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
+                                           class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
                                            onchange="handleCheckinDateChange()">
                                 </div>
 
@@ -415,7 +426,7 @@
                                     <div>
                                         <label for="checkout_date" class="block text-xs font-bold text-stone-700 mb-1">Tanggal Check-out / Penjemputan Boarding <span class="text-rose-500">* (Wajib diisi)</span></label>
                                         <input type="date" id="checkout_date" name="check_out_date"
-                                               class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
+                                               class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
                                                onchange="handleCheckoutDateChange()">
                                     </div>
                                     <div id="duration-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-[#9d4300] text-xs font-bold">
@@ -481,21 +492,21 @@
                                 <div>
                                     <label for="owner_name" class="block text-xs font-bold text-stone-700 mb-1">Nama Lengkap Pemilik <span class="text-rose-500">* (Wajib diisi)</span></label>
                                     <input type="text" id="owner_name" name="owner_name" required placeholder="Nama Anda"
-                                           class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
+                                           class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
                                            oninput="calculateSummary()">
                                 </div>
 
                                 <div>
                                     <label for="owner_phone" class="block text-xs font-bold text-stone-700 mb-1">Nomor WhatsApp Aktif <span class="text-rose-500">* (Wajib diisi)</span></label>
                                     <input type="tel" id="owner_phone" name="owner_phone" required placeholder="Contoh: 081234567890"
-                                           class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
+                                           class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
                                            oninput="calculateSummary()">
                                 </div>
 
                                 <div class="sm:col-span-2">
                                     <label for="notes" class="block text-xs font-bold text-stone-700 mb-1">Catatan Tambahan untuk Dokter / Groomer</label>
                                     <textarea id="notes" name="notes" rows="3" placeholder="Contoh: Bawa pakan sendiri merk Royal Canin, anabul tidak suka disentuh ekornya, atau info keluhan sakit."
-                                              class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"></textarea>
+                                              class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -712,6 +723,50 @@
         </div>
     </section>
 
+    <!-- Pop-up Konfirmasi Reservasi Layanan -->
+    <div id="booking-confirm-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="booking-confirm-title">
+        <div data-modal-backdrop class="fixed inset-0 bg-stone-900/60 backdrop-blur-xs" onclick="closeBookingConfirmModal()"></div>
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div data-modal-panel class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-stone-100 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-orange-100 text-[#f97316] flex items-center justify-center shrink-0">
+                        <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="booking-confirm-title" class="font-extrabold text-[#131b2e] text-base">Konfirmasi Reservasi Layanan</h3>
+                        <p class="text-xs text-stone-500">Pastikan data berikut sudah benar sebelum dikirim.</p>
+                    </div>
+                </div>
+                <div class="p-5 sm:p-6 space-y-2.5 text-xs">
+                    <div class="flex justify-between gap-3"><span class="text-stone-500 shrink-0">Layanan</span><span id="confirm-bk-service" class="font-bold text-[#131b2e] text-right">-</span></div>
+                    <div class="flex justify-between gap-3"><span class="text-stone-500 shrink-0">Paket</span><span id="confirm-bk-package" class="font-bold text-[#131b2e] text-right">-</span></div>
+                    <div class="flex justify-between gap-3"><span class="text-stone-500 shrink-0">Anabul</span><span id="confirm-bk-pet" class="font-bold text-[#131b2e] text-right">-</span></div>
+                    <div class="flex justify-between gap-3"><span class="text-stone-500 shrink-0">Jadwal</span><span id="confirm-bk-schedule" class="font-bold text-[#131b2e] text-right">-</span></div>
+                    <div class="flex justify-between gap-3"><span class="text-stone-500 shrink-0">Antar-Jemput</span><span id="confirm-bk-pickup" class="font-bold text-[#131b2e] text-right">-</span></div>
+                    <div class="flex justify-between gap-3"><span class="text-stone-500 shrink-0">Metode Bayar</span><span id="confirm-bk-payment" class="font-bold text-[#f97316] text-right">-</span></div>
+                    <div class="pt-2.5 mt-1 border-t border-stone-200 flex justify-between items-baseline gap-3">
+                        <span class="font-bold text-stone-700">Estimasi Biaya</span>
+                        <span id="confirm-bk-total" class="text-base font-black text-[#f97316] whitespace-nowrap">-</span>
+                    </div>
+                </div>
+                <div class="p-4 sm:px-6 bg-stone-50 border-t border-stone-100 flex flex-col-reverse sm:flex-row gap-2.5">
+                    <button type="button"
+                            onclick="closeBookingConfirmModal()"
+                            class="w-full sm:w-auto flex-1 px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 font-bold text-xs transition-colors cursor-pointer">
+                        Periksa Lagi
+                    </button>
+                    <button type="button"
+                            id="confirm-booking-send-btn"
+                            onclick="executeBookingSubmit()"
+                            class="w-full sm:w-auto flex-1 px-4 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs shadow-md shadow-orange-500/20 transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                        <span id="confirm-booking-send-label">Ya, Konfirmasi Reservasi</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 @endsection
 
 @push('scripts')
@@ -787,6 +842,181 @@
     const SERVER_MINUTES_WIB = {{ (int) $currentMinutesWib }};
     const HOTEL_ROOM_INVENTORY = @json($hotelRoomInventory);
     const ACTIVE_STAY_RANGES = @json($activeStayRanges);
+    const BOOKING_DRAFT_KEY = 'meow_booking_draft_v1';
+    let bookingDraftInitialized = false;
+    let isRestoringBookingDraft = false;
+
+    function collectBookingDraftData() {
+        return {
+            service_type: document.querySelector('input[name="service_type"]:checked')?.value || 'grooming',
+            selected_grooming_package: document.querySelector('input[name="selected_grooming_package"]:checked')?.value || '',
+            selected_vet_package: document.querySelector('input[name="selected_vet_package"]:checked')?.value || '',
+            selected_hotel_package: document.querySelector('input[name="selected_hotel_package"]:checked')?.value || '',
+            pickup_service: !!document.getElementById('pickup_service')?.checked,
+            pickup_address: document.getElementById('pickup_address')?.value || '',
+            pickup_maps_link: document.getElementById('pickup_maps_link')?.value || '',
+            pickup_landmark: document.getElementById('pickup_landmark')?.value || '',
+            pet_name: document.getElementById('pet_name')?.value || '',
+            pet_type: document.querySelector('input[name="pet_type"]:checked')?.value || 'kucing',
+            pet_breed: document.getElementById('pet_breed')?.value || '',
+            pet_age: document.getElementById('pet_age')?.value || '',
+            pet_weight: document.getElementById('pet_weight')?.value || '',
+            booking_date: document.getElementById('booking_date')?.value || '',
+            check_out_date: document.getElementById('checkout_date')?.value || '',
+            booking_slot: document.getElementById('booking_slot')?.value || '',
+            owner_name: document.getElementById('owner_name')?.value || '',
+            owner_phone: document.getElementById('owner_phone')?.value || '',
+            notes: document.getElementById('notes')?.value || '',
+            payment_method: document.querySelector('input[name="payment_method"]:checked')?.value || 'pay_on_site'
+        };
+    }
+
+    function hasMeaningfulBookingDraft(draft) {
+        if (!draft || typeof draft !== 'object') return false;
+        return !!(
+            (draft.pet_name && draft.pet_name.trim()) ||
+            (draft.pet_breed && draft.pet_breed.trim()) ||
+            (draft.pet_age && draft.pet_age.trim()) ||
+            (draft.pet_weight && String(draft.pet_weight).trim()) ||
+            (draft.owner_name && draft.owner_name.trim()) ||
+            (draft.owner_phone && draft.owner_phone.trim()) ||
+            (draft.notes && draft.notes.trim()) ||
+            (draft.pickup_address && draft.pickup_address.trim()) ||
+            (draft.pickup_landmark && draft.pickup_landmark.trim()) ||
+            draft.pickup_service ||
+            (draft.service_type && draft.service_type !== 'grooming') ||
+            (draft.pet_type && draft.pet_type !== 'kucing') ||
+            (draft.payment_method && draft.payment_method !== 'pay_on_site')
+        );
+    }
+
+    function saveBookingDraft() {
+        if (!bookingDraftInitialized || isRestoringBookingDraft) return;
+        try {
+            const data = collectBookingDraftData();
+            if (hasMeaningfulBookingDraft(data)) {
+                localStorage.setItem(BOOKING_DRAFT_KEY, JSON.stringify(data));
+            }
+        } catch (e) {
+            console.warn('Unable to save booking draft:', e);
+        }
+    }
+
+    function clearBookingDraft() {
+        try {
+            localStorage.removeItem(BOOKING_DRAFT_KEY);
+        } catch (e) {}
+        document.getElementById('booking-draft-banner')?.classList.add('hidden');
+    }
+
+    function restoreBookingDraft(todayIso) {
+        let draft = null;
+        try {
+            const raw = localStorage.getItem(BOOKING_DRAFT_KEY);
+            draft = raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return false;
+        }
+        if (!hasMeaningfulBookingDraft(draft)) return false;
+
+        isRestoringBookingDraft = true;
+        try {
+            if (draft.service_type) {
+                const srvRadio = document.querySelector(`input[name="service_type"][value="${CSS.escape(draft.service_type)}"]`);
+                if (srvRadio) srvRadio.checked = true;
+            }
+            if (draft.selected_grooming_package) {
+                const g = document.querySelector(`input[name="selected_grooming_package"][value="${CSS.escape(String(draft.selected_grooming_package))}"]`);
+                if (g) g.checked = true;
+            }
+            if (draft.selected_vet_package) {
+                const v = document.querySelector(`input[name="selected_vet_package"][value="${CSS.escape(String(draft.selected_vet_package))}"]`);
+                if (v) v.checked = true;
+            }
+            if (draft.selected_hotel_package) {
+                const h = document.querySelector(`input[name="selected_hotel_package"][value="${CSS.escape(String(draft.selected_hotel_package))}"]`);
+                if (h) h.checked = true;
+            }
+
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el && typeof val === 'string') el.value = val;
+            };
+            setVal('pet_name', draft.pet_name);
+            setVal('pet_breed', draft.pet_breed);
+            setVal('pet_age', draft.pet_age);
+            setVal('pet_weight', draft.pet_weight !== undefined && draft.pet_weight !== null ? String(draft.pet_weight) : '');
+            setVal('owner_name', draft.owner_name);
+            setVal('owner_phone', draft.owner_phone);
+            setVal('notes', draft.notes);
+            setVal('pickup_address', draft.pickup_address);
+            setVal('pickup_landmark', draft.pickup_landmark);
+            setVal('pickup_maps_link', draft.pickup_maps_link);
+
+            if (draft.pet_type) {
+                selectPetType(draft.pet_type);
+            }
+            if (draft.booking_date && draft.booking_date >= todayIso) {
+                setVal('booking_date', draft.booking_date);
+            }
+            const effectiveCheckin = document.getElementById('booking_date')?.value || todayIso;
+            if (draft.check_out_date && draft.check_out_date > effectiveCheckin) {
+                setVal('checkout_date', draft.check_out_date);
+            }
+            if (draft.booking_slot) {
+                setVal('booking_slot', draft.booking_slot);
+            }
+            const pickupCheckbox = document.getElementById('pickup_service');
+            if (pickupCheckbox) {
+                pickupCheckbox.checked = !!draft.pickup_service;
+            }
+            if (draft.payment_method) {
+                const payRadio = document.querySelector(`input[name="payment_method"][value="${CSS.escape(draft.payment_method)}"]`);
+                if (payRadio) payRadio.checked = true;
+            }
+
+            document.getElementById('booking-draft-banner')?.classList.remove('hidden');
+            return true;
+        } finally {
+            isRestoringBookingDraft = false;
+        }
+    }
+
+    function resetBookingDraft() {
+        clearBookingDraft();
+        const form = document.getElementById('booking-form');
+        if (form) form.reset();
+
+        const nowWib = getCurrentWibDateAndMinutes();
+        const today = nowWib.date;
+        const dateInput = document.getElementById('booking_date');
+        if (dateInput) {
+            const slotButtons = Array.from(document.querySelectorAll('.time-slot-btn'));
+            const bookedToday = Array.isArray(BOOKED_SLOTS_BY_DATE[today]) ? BOOKED_SLOTS_BY_DATE[today] : [];
+            const hasAnyOpenToday = slotButtons.some(b => {
+                const val = b.dataset.slotValue || '';
+                const mins = parseInt(b.dataset.slotMinutes || '0', 10);
+                return !bookedToday.includes(val) && !isSlotPastForDate(today, mins);
+            });
+            dateInput.value = hasAnyOpenToday ? today : addDaysToIsoDate(today, 1);
+        }
+        const mapsInput = document.getElementById('pickup_maps_link');
+        if (mapsInput) mapsInput.value = '';
+        const termsCheckbox = document.getElementById('terms_accepted');
+        if (termsCheckbox) termsCheckbox.checked = false;
+
+        selectPetType('kucing');
+        syncCheckoutMinAndValue();
+        togglePickupField();
+        renderTimeSlotsForDate();
+        updateFormContext(true);
+        selectPaymentMethod('pay_on_site');
+        syncPackageCards();
+        updateHotelRoomAvailability();
+        toggleTermsValidationState();
+        calculateSummary();
+        clearFormError();
+    }
 
     function getCurrentWibDateAndMinutes() {
         try {
@@ -915,6 +1145,7 @@
             dateInput.value = hasAnyOpenToday ? today : addDaysToIsoDate(today, 1);
         }
 
+        restoreBookingDraft(today);
         syncCheckoutMinAndValue();
         togglePickupField();
         renderTimeSlotsForDate();
@@ -923,6 +1154,27 @@
         syncPackageCards();
         updateHotelRoomAvailability();
         calculateSummary();
+
+        const restoredMapsLink = document.getElementById('pickup_maps_link')?.value || '';
+        const restoredCoordMatch = restoredMapsLink.match(/q=([-+]?\d+(?:\.\d+)?),([-+]?\d+(?:\.\d+)?)/);
+        if (restoredCoordMatch && document.getElementById('pickup_service')?.checked) {
+            setTimeout(() => {
+                setPickupCoordinates(restoredCoordMatch[1], restoredCoordMatch[2], { zoom: 16, reverseGeocode: false });
+            }, 250);
+        }
+
+        bookingDraftInitialized = true;
+        const bookingForm = document.getElementById('booking-form');
+        if (bookingForm) {
+            bookingForm.addEventListener('input', saveBookingDraft);
+            bookingForm.addEventListener('change', saveBookingDraft);
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeBookingConfirmModal();
+            }
+        });
 
         if (window.createLucideIcons) {
             window.createLucideIcons();
@@ -1168,6 +1420,7 @@
         if (options.reverseGeocode !== false) {
             reverseGeocodePickupAddress(latFixed, lngFixed);
         }
+        saveBookingDraft();
     }
 
     function initPickupMap() {
@@ -1627,31 +1880,52 @@
             ? 'QRIS (Toko)'
             : (paymentVal === 'transfer' ? 'Transfer Bank' : (isPickupChecked ? 'Bayar ke Petugas / Kasir' : 'Bayar di Kasir'));
         setSummaryValue('payment', paymentLabel, { isAccent: true });
+        saveBookingDraft();
     }
 
-    async function submitBooking() {
+    function openBookingConfirmModal() {
+        const modal = document.getElementById('booking-confirm-modal');
+        if (!modal) {
+            executeBookingSubmit();
+            return;
+        }
+        const getSummaryText = (key) => document.querySelector(`[data-summary="${key}"]`)?.textContent?.trim() || '-';
+        document.getElementById('confirm-bk-service').textContent = getSummaryText('service');
+        document.getElementById('confirm-bk-package').textContent = getSummaryText('package');
+        document.getElementById('confirm-bk-pet').textContent = `${getSummaryText('pet-name')} (${getSummaryText('pet-type')})`;
+        document.getElementById('confirm-bk-schedule').textContent = getSummaryText('date');
+        document.getElementById('confirm-bk-pickup').textContent = getSummaryText('pickup');
+        document.getElementById('confirm-bk-payment').textContent = getSummaryText('payment');
+        document.getElementById('confirm-bk-total').textContent = getSummaryText('price');
+
+        if (window.MeowUI) {
+            window.MeowUI.openModal(modal);
+        } else {
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        if (window.createLucideIcons) window.createLucideIcons();
+    }
+
+    function closeBookingConfirmModal() {
+        const modal = document.getElementById('booking-confirm-modal');
+        if (window.MeowUI) {
+            window.MeowUI.closeModal(modal);
+            return;
+        }
+        if (modal) modal.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    function submitBooking() {
         clearFormError();
 
         const selectedService = document.querySelector('input[name="service_type"]:checked').value;
         const isStayService = selectedService === 'hotel' || selectedService === 'combo';
         const selectedPaymentMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'pay_on_site';
-        const petName = document.getElementById('pet_name').value.trim();
-        const petTypeInput = document.querySelector('input[name="pet_type"]:checked');
-        const petType = petTypeInput ? petTypeInput.value : 'kucing';
-        const petTypeLabel = petTypeInput?.dataset.label || 'Kucing';
-        const petBreed = document.getElementById('pet_breed')?.value.trim() || '';
-        const petAge = document.getElementById('pet_age')?.value.trim() || '';
-        const petWeight = document.getElementById('pet_weight')?.value.trim() || '';
         const bookingDate = document.getElementById('booking_date').value;
         const bookingSlot = document.getElementById('booking_slot').value;
         const checkoutDate = document.getElementById('checkout_date')?.value || '';
-        const isPickup = document.getElementById('pickup_service').checked;
-        const pickupAddress = document.getElementById('pickup_address')?.value.trim() || '';
-        const pickupLandmark = document.getElementById('pickup_landmark')?.value.trim() || '';
-        const pickupMapsLink = document.getElementById('pickup_maps_link')?.value.trim() || '';
-        const ownerName = document.getElementById('owner_name').value.trim();
-        const ownerPhone = document.getElementById('owner_phone').value.trim();
-        const notes = document.getElementById('notes').value.trim();
         const termsCheckbox = document.getElementById('terms_accepted');
 
         if (!bookingSlot) {
@@ -1690,6 +1964,38 @@
             termsCheckbox?.focus();
             return;
         }
+
+        openBookingConfirmModal();
+    }
+
+    async function executeBookingSubmit() {
+        const confirmBtn = document.getElementById('confirm-booking-send-btn');
+        const confirmLabel = document.getElementById('confirm-booking-send-label');
+        if (confirmBtn) confirmBtn.disabled = true;
+        if (confirmLabel) confirmLabel.textContent = 'Mengirim...';
+
+        clearFormError();
+
+        const selectedService = document.querySelector('input[name="service_type"]:checked').value;
+        const isStayService = selectedService === 'hotel' || selectedService === 'combo';
+        const selectedPaymentMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'pay_on_site';
+        const petName = document.getElementById('pet_name').value.trim();
+        const petTypeInput = document.querySelector('input[name="pet_type"]:checked');
+        const petType = petTypeInput ? petTypeInput.value : 'kucing';
+        const petTypeLabel = petTypeInput?.dataset.label || 'Kucing';
+        const petBreed = document.getElementById('pet_breed')?.value.trim() || '';
+        const petAge = document.getElementById('pet_age')?.value.trim() || '';
+        const petWeight = document.getElementById('pet_weight')?.value.trim() || '';
+        const bookingDate = document.getElementById('booking_date').value;
+        const bookingSlot = document.getElementById('booking_slot').value;
+        const checkoutDate = document.getElementById('checkout_date')?.value || '';
+        const isPickup = document.getElementById('pickup_service').checked;
+        const pickupAddress = document.getElementById('pickup_address')?.value.trim() || '';
+        const pickupLandmark = document.getElementById('pickup_landmark')?.value.trim() || '';
+        const pickupMapsLink = document.getElementById('pickup_maps_link')?.value.trim() || '';
+        const ownerName = document.getElementById('owner_name').value.trim();
+        const ownerPhone = document.getElementById('owner_phone').value.trim();
+        const notes = document.getElementById('notes').value.trim();
 
         const durationNights = isStayService ? computeStayNights(bookingDate, checkoutDate) : null;
 
@@ -1772,6 +2078,9 @@
 
             const result = await response.json();
             if (!response.ok) {
+                if (confirmBtn) confirmBtn.disabled = false;
+                if (confirmLabel) confirmLabel.textContent = 'Ya, Konfirmasi Reservasi';
+                closeBookingConfirmModal();
                 const firstError = result.errors ? Object.values(result.errors).flat()[0] : null;
                 showFormError(firstError || result.message || 'Gagal menyimpan reservasi. Periksa kembali isian Anda.');
                 return;
@@ -1782,7 +2091,11 @@
             if (result.redirect_url) {
                 redirectUrl = result.redirect_url;
             }
+            clearBookingDraft();
         } catch (err) {
+            if (confirmBtn) confirmBtn.disabled = false;
+            if (confirmLabel) confirmLabel.textContent = 'Ya, Konfirmasi Reservasi';
+            closeBookingConfirmModal();
             console.error("Booking save error:", err);
             showFormError('Terjadi kendala koneksi saat mengirim reservasi. Silakan coba lagi.');
             return;
@@ -1825,12 +2138,19 @@ Halo admin MEOW Pet Shop n Care Purwokerto, saya telah mengajukan reservasi di w
             if (redirectUrl) {
                 window.location.href = redirectUrl;
             } else {
+                closeBookingConfirmModal();
+                if (confirmBtn) confirmBtn.disabled = false;
+                if (confirmLabel) confirmLabel.textContent = 'Ya, Konfirmasi Reservasi';
                 const waUrl = `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
                 window.open(waUrl, '_blank', 'noopener,noreferrer');
             }
         } else {
             if (redirectUrl) {
                 window.location.href = redirectUrl;
+            } else {
+                closeBookingConfirmModal();
+                if (confirmBtn) confirmBtn.disabled = false;
+                if (confirmLabel) confirmLabel.textContent = 'Ya, Konfirmasi Reservasi';
             }
         }
     }

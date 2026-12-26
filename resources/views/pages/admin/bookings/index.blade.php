@@ -7,6 +7,7 @@
 @section('content')
 @php
     $isStaff = $isStaff ?? (auth()->check() && auth()->user()->isStaff());
+    $isSuperAdmin = auth()->check() && auth()->user()->isSuperAdmin();
 @endphp
 <div class="space-y-6">
 
@@ -663,17 +664,80 @@
                     </select>
 
                     <button type="submit"
-                            class="px-5 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold shadow-md shadow-[#f97316]/20 transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                            id="b_submit_status_btn"
+                            class="px-5 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] disabled:bg-stone-300 disabled:hover:bg-stone-300 disabled:cursor-not-allowed disabled:shadow-none text-white text-xs font-bold shadow-md shadow-[#f97316]/20 transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer">
                         <i data-lucide="check" class="w-4 h-4"></i>
                         Simpan Status
                     </button>
                 </div>
+                <div id="b_status_final_notice" class="hidden mt-2">
+                    <p class="text-[11px] font-medium text-stone-500 flex items-center gap-1.5">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-stone-400 shrink-0"></i>
+                        <span>Status akhir — reservasi yang sudah Selesai atau Dibatalkan tidak dapat diubah kembali.</span>
+                    </p>
+                </div>
+                <p id="b_status_confirm_warning" class="hidden mt-2 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                    Perhatian: status Selesai dan Dibatalkan bersifat final dan tidak dapat diubah kembali. Pastikan pilihan sudah benar sebelum menyimpan.
+                </p>
                 </div>
             </form>
+
+            @if($isSuperAdmin)
+            <div class="pt-4 border-t border-stone-100">
+                <div id="b_delete_allowed" class="hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+                        <div class="text-[11px] text-rose-800 leading-snug">
+                            <strong class="font-bold block text-rose-900">Hapus Permanen (Super Admin)</strong>
+                            <span>Hanya tersedia untuk reservasi <strong>Dibatalkan</strong> atau <strong>Menunggu &amp; Belum Lunas</strong>.</span>
+                        </div>
+                        <button type="button"
+                                onclick="openDeleteBookingConfirmModal()"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors shrink-0 cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Hapus Reservasi</span>
+                        </button>
+                    </div>
+                </div>
+                <p id="b_delete_blocked" class="hidden text-[11px] text-stone-400 italic">
+                    Reservasi yang sudah dibayar, menunggu verifikasi, atau sedang berjalan/selesai tidak dapat dihapus permanen.
+                </p>
+            </div>
+            @endif
 
         </div>
     </div>
 </div>
+
+@if($isSuperAdmin)
+<div id="deleteBookingConfirmModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-rose-200 p-6 space-y-4">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h4 class="text-base font-extrabold text-[#131b2e]">Hapus Reservasi Permanen?</h4>
+                <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                    Reservasi <strong id="delete_booking_code_label" class="text-rose-600">#BK-...</strong> beserta bukti bayarnya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.
+                </p>
+            </div>
+        </div>
+        <form id="deleteBookingForm" method="POST" class="flex items-center justify-end gap-2.5 pt-2">
+            @csrf
+            @method('DELETE')
+            <button type="button"
+                    onclick="closeDeleteBookingConfirmModal()"
+                    class="px-4 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 font-bold text-xs cursor-pointer">
+                Batal
+            </button>
+            <button type="submit"
+                    class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer">
+                Ya, Hapus Permanen
+            </button>
+        </form>
+    </div>
+</div>
+@endif
 
 <script>
     function formatRupiahBooking(num) {
@@ -829,7 +893,54 @@
         document.getElementById('b_wa_btn').href = 'https://wa.me/' + cleanPhone + '?text=Halo%20kak%20' + encodeURIComponent(b.customer_name) + ',%20terkait%20jadwal%20booking%20%23' + b.booking_code + '%20di%20MEOW%20Petshop.';
 
         // Set status dropdown & hotel room selector
-        document.getElementById('b_select_status').value = b.status;
+        const bStatusSelect = document.getElementById('b_select_status');
+        const bSubmitBtn = document.getElementById('b_submit_status_btn');
+        const bFinalNotice = document.getElementById('b_status_final_notice');
+        const bConfirmWarning = document.getElementById('b_status_confirm_warning');
+        const bStatusForm = document.getElementById('updateBookingStatusForm');
+        const bookingAllowedMap = {
+            pending: ['confirmed', 'picked_up', 'in_progress', 'delivering', 'completed', 'cancelled'],
+            confirmed: ['picked_up', 'in_progress', 'delivering', 'completed', 'cancelled'],
+            picked_up: ['in_progress', 'delivering', 'completed', 'cancelled'],
+            in_progress: ['delivering', 'completed', 'cancelled'],
+            delivering: ['completed', 'cancelled'],
+            completed: [],
+            cancelled: [],
+        };
+        const allowedBookingTargets = bookingAllowedMap[b.status] || [];
+        const isBookingFinal = allowedBookingTargets.length === 0;
+
+        if (bStatusSelect) {
+            Array.from(bStatusSelect.options).forEach(opt => {
+                opt.disabled = opt.value !== b.status && !allowedBookingTargets.includes(opt.value);
+            });
+            bStatusSelect.value = b.status;
+            bStatusSelect.disabled = isBookingFinal;
+            bStatusSelect.classList.toggle('bg-stone-100', isBookingFinal);
+            bStatusSelect.classList.toggle('text-stone-500', isBookingFinal);
+            bStatusSelect.classList.toggle('cursor-not-allowed', isBookingFinal);
+            bStatusSelect.onchange = function () {
+                if (bConfirmWarning) {
+                    const showWarn = !isBookingFinal && this.value !== b.status && ['completed', 'cancelled'].includes(this.value);
+                    bConfirmWarning.classList.toggle('hidden', !showWarn);
+                }
+            };
+        }
+        if (bSubmitBtn) bSubmitBtn.disabled = isBookingFinal;
+        if (bFinalNotice) bFinalNotice.classList.toggle('hidden', !isBookingFinal);
+        if (bConfirmWarning) bConfirmWarning.classList.add('hidden');
+        if (bStatusForm) {
+            bStatusForm.onsubmit = function () {
+                if (isBookingFinal) return false;
+                const nextStatus = bStatusSelect ? bStatusSelect.value : '';
+                if (nextStatus !== b.status && ['completed', 'cancelled'].includes(nextStatus)) {
+                    const label = nextStatus === 'completed' ? 'Selesai' : 'Dibatalkan';
+                    return confirm('Ubah status reservasi #' + b.booking_code + ' menjadi "' + label + '"?\n\nStatus ini bersifat final dan tidak dapat diubah kembali.');
+                }
+                return true;
+            };
+        }
+
         const roomWrapper = document.getElementById('b_hotel_room_wrapper');
         const roomSelect = document.getElementById('b_select_hotel_room');
         const pkgType = b.service_package ? String(b.service_package.service_type || '') : '';
@@ -837,7 +948,7 @@
         if (roomWrapper && roomSelect) {
             if (isStayBooking) {
                 roomWrapper.classList.remove('hidden');
-                roomSelect.disabled = false;
+                roomSelect.disabled = isBookingFinal;
                 roomSelect.value = b.hotel_room_id ? String(b.hotel_room_id) : '';
             } else {
                 roomWrapper.classList.add('hidden');
@@ -846,8 +957,31 @@
             }
         }
 
+        const bDeleteAllowed = document.getElementById('b_delete_allowed');
+        const bDeleteBlocked = document.getElementById('b_delete_blocked');
+        const bDeleteForm = document.getElementById('deleteBookingForm');
+        const bDeleteCodeLabel = document.getElementById('delete_booking_code_label');
+        if (bDeleteAllowed && bDeleteBlocked && bDeleteForm && bDeleteCodeLabel) {
+            const payStatus = b.payment_status || 'unpaid';
+            const canDelete = b.status === 'cancelled' || (b.status === 'pending' && payStatus === 'unpaid');
+            bDeleteForm.action = '/admin/bookings/' + b.id;
+            bDeleteCodeLabel.textContent = '#' + b.booking_code;
+            bDeleteAllowed.classList.toggle('hidden', !canDelete);
+            bDeleteBlocked.classList.toggle('hidden', canDelete);
+        }
+
         document.getElementById('bookingDetailModal').classList.remove('hidden');
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        if (window.createLucideIcons) window.createLucideIcons();
+    }
+
+    function openDeleteBookingConfirmModal() {
+        const modal = document.getElementById('deleteBookingConfirmModal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeDeleteBookingConfirmModal() {
+        const modal = document.getElementById('deleteBookingConfirmModal');
+        if (modal) modal.classList.add('hidden');
     }
 
     function closeBookingDetailModal() {

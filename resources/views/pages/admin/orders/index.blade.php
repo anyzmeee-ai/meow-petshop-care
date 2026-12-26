@@ -7,6 +7,7 @@
 @section('content')
 @php
     $isStaff = $isStaff ?? (auth()->check() && auth()->user()->isStaff());
+    $isSuperAdmin = auth()->check() && auth()->user()->isSuperAdmin();
 @endphp
 <div class="space-y-6">
 
@@ -230,7 +231,7 @@
                         <th class="py-3 px-2.5 whitespace-nowrap">Nama Pelanggan</th>
                         <th class="py-3 px-2.5 whitespace-nowrap">Metode Kirim</th>
                         <th class="py-3 px-2.5 whitespace-nowrap">Rincian Item</th>
-                        <th class="py-3 px-2.5 whitespace-nowrap">Total Belanja</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">Total &amp; Metode</th>
                         <th class="py-3 px-2.5 whitespace-nowrap">Status & Pembayaran</th>
                         <th class="py-3 px-3 text-right whitespace-nowrap">Detail & Aksi</th>
                     </tr>
@@ -323,16 +324,19 @@
                             @endif
                         </td>
 
-                        <!-- Total Amount -->
+                        <!-- Total Amount & Payment Method -->
                         <td class="py-3 px-2.5 whitespace-nowrap">
                             <span class="font-black text-[#131b2e] block text-sm whitespace-nowrap">
                                 Rp {{ number_format($order->final_amount ?: $order->total_amount, 0, ',', '.') }}
+                            </span>
+                            <span class="text-[11px] text-stone-500 font-medium block mt-0.5 whitespace-nowrap">
+                                {{ $order->payment_method_label }}
                             </span>
                         </td>
 
                         <!-- Status & Payment Badges -->
                         <td class="py-3 px-2.5 whitespace-nowrap">
-                            <div class="space-y-1">
+                            <div class="flex flex-col items-start gap-1">
                                 <!-- Order Process Status -->
                                 @if($order->status === 'completed')
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
@@ -356,26 +360,24 @@
                                     </span>
                                 @endif
 
-                                <!-- Payment Method & Status Badges -->
-                                <div class="flex items-center gap-1.5 flex-nowrap">
-                                    <span class="text-[11px] text-stone-500 font-medium block whitespace-nowrap">
-                                        {{ $order->payment_method_label }}
+                                <!-- Payment Status Badge -->
+                                @if($order->payment_status === 'pending_verification')
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">
+                                        Menunggu Verifikasi
                                     </span>
-
-                                    @if($order->payment_status === 'pending_verification')
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">
-                                            Menunggu Verifikasi
-                                        </span>
-                                    @elseif($order->payment_status === 'paid')
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap">
-                                            <i data-lucide="check" class="w-2.5 h-2.5 shrink-0"></i> Lunas
-                                        </span>
-                                    @elseif($order->payment_status === 'rejected')
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 whitespace-nowrap">
-                                            <i data-lucide="x" class="w-2.5 h-2.5 shrink-0"></i> Ditolak
-                                        </span>
-                                    @endif
-                                </div>
+                                @elseif($order->payment_status === 'paid')
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap">
+                                        <i data-lucide="check" class="w-2.5 h-2.5 shrink-0"></i> Lunas
+                                    </span>
+                                @elseif($order->payment_status === 'rejected')
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 whitespace-nowrap">
+                                        <i data-lucide="x" class="w-2.5 h-2.5 shrink-0"></i> Ditolak
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                        Belum Lunas
+                                    </span>
+                                @endif
                             </div>
                         </td>
 
@@ -636,16 +638,79 @@
                     </select>
 
                     <button type="submit"
-                            class="px-5 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold shadow-md shadow-[#f97316]/20 transition-all flex items-center justify-center gap-2 shrink-0">
+                            id="modal_submit_status_btn"
+                            class="px-5 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] disabled:bg-stone-300 disabled:hover:bg-stone-300 disabled:cursor-not-allowed disabled:shadow-none text-white text-xs font-bold shadow-md shadow-[#f97316]/20 transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer">
                         <i data-lucide="check" class="w-4 h-4"></i>
                         Simpan Perubahan
                     </button>
                 </div>
+                <div id="modal_status_final_notice" class="hidden mt-2">
+                    <p class="text-[11px] font-medium text-stone-500 flex items-center gap-1.5">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-stone-400 shrink-0"></i>
+                        <span>Status akhir — pesanan yang sudah Selesai atau Dibatalkan tidak dapat diubah kembali.</span>
+                    </p>
+                </div>
+                <p id="modal_status_confirm_warning" class="hidden mt-2 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                    Perhatian: status Selesai dan Dibatalkan bersifat final dan tidak dapat diubah kembali. Pastikan pilihan sudah benar sebelum menyimpan.
+                </p>
             </form>
+
+            @if($isSuperAdmin)
+            <div class="pt-4 border-t border-stone-100">
+                <div id="modal_delete_order_allowed" class="hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+                        <div class="text-[11px] text-rose-800 leading-snug">
+                            <strong class="font-bold block text-rose-900">Hapus Permanen (Super Admin)</strong>
+                            <span>Hanya tersedia untuk pesanan <strong>Dibatalkan</strong> atau <strong>Menunggu &amp; Belum Bayar</strong>. Stok akan dikembalikan bila pesanan masih Menunggu.</span>
+                        </div>
+                        <button type="button"
+                                onclick="openDeleteOrderConfirmModal()"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors shrink-0 cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Hapus Pesanan</span>
+                        </button>
+                    </div>
+                </div>
+                <p id="modal_delete_order_blocked" class="hidden text-[11px] text-stone-400 italic">
+                    Transaksi yang sudah dibayar, menunggu verifikasi, atau sedang berjalan/selesai tidak dapat dihapus permanen.
+                </p>
+            </div>
+            @endif
 
         </div>
     </div>
 </div>
+
+@if($isSuperAdmin)
+<div id="deleteOrderConfirmModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-rose-200 p-6 space-y-4">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h4 class="text-base font-extrabold text-[#131b2e]">Hapus Pesanan Permanen?</h4>
+                <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                    Pesanan <strong id="delete_order_code_label" class="text-rose-600">#ORD-...</strong> beserta rincian item dan bukti bayarnya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.
+                </p>
+            </div>
+        </div>
+        <form id="deleteOrderForm" method="POST" class="flex items-center justify-end gap-2.5 pt-2">
+            @csrf
+            @method('DELETE')
+            <button type="button"
+                    onclick="closeDeleteOrderConfirmModal()"
+                    class="px-4 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 font-bold text-xs cursor-pointer">
+                Batal
+            </button>
+            <button type="submit"
+                    class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer">
+                Ya, Hapus Permanen
+            </button>
+        </form>
+    </div>
+</div>
+@endif
 
 <script>
     function formatRupiah(num) {
@@ -774,10 +839,78 @@
         document.getElementById('modal_shipping_cost').innerText = formatRupiah(order.shipping_cost);
         document.getElementById('modal_total_amount').innerText = formatRupiah(order.final_amount || order.total_amount);
 
-        document.getElementById('modal_select_status').value = order.status;
+        const orderStatusSelect = document.getElementById('modal_select_status');
+        const orderSubmitBtn = document.getElementById('modal_submit_status_btn');
+        const orderFinalNotice = document.getElementById('modal_status_final_notice');
+        const orderConfirmWarning = document.getElementById('modal_status_confirm_warning');
+        const orderStatusForm = document.getElementById('updateOrderStatusForm');
+        const orderAllowedMap = {
+            pending: ['processing', 'shipping', 'completed', 'cancelled'],
+            processing: ['shipping', 'completed', 'cancelled'],
+            shipping: ['completed', 'cancelled'],
+            completed: [],
+            cancelled: [],
+        };
+        const allowedOrderTargets = orderAllowedMap[order.status] || [];
+        const isOrderFinal = allowedOrderTargets.length === 0;
+
+        if (orderStatusSelect) {
+            Array.from(orderStatusSelect.options).forEach(opt => {
+                opt.disabled = opt.value !== order.status && !allowedOrderTargets.includes(opt.value);
+            });
+            orderStatusSelect.value = order.status;
+            orderStatusSelect.disabled = isOrderFinal;
+            orderStatusSelect.classList.toggle('bg-stone-100', isOrderFinal);
+            orderStatusSelect.classList.toggle('text-stone-500', isOrderFinal);
+            orderStatusSelect.classList.toggle('cursor-not-allowed', isOrderFinal);
+            orderStatusSelect.dataset.initialStatus = order.status;
+            orderStatusSelect.onchange = function () {
+                if (orderConfirmWarning) {
+                    const showWarn = !isOrderFinal && this.value !== order.status && ['completed', 'cancelled'].includes(this.value);
+                    orderConfirmWarning.classList.toggle('hidden', !showWarn);
+                }
+            };
+        }
+        if (orderSubmitBtn) orderSubmitBtn.disabled = isOrderFinal;
+        if (orderFinalNotice) orderFinalNotice.classList.toggle('hidden', !isOrderFinal);
+        if (orderConfirmWarning) orderConfirmWarning.classList.add('hidden');
+        if (orderStatusForm) {
+            orderStatusForm.onsubmit = function () {
+                if (isOrderFinal) return false;
+                const nextStatus = orderStatusSelect ? orderStatusSelect.value : '';
+                if (nextStatus !== order.status && ['completed', 'cancelled'].includes(nextStatus)) {
+                    const label = nextStatus === 'completed' ? 'Selesai' : 'Dibatalkan';
+                    return confirm('Ubah status pesanan #' + order.order_code + ' menjadi "' + label + '"?\n\nStatus ini bersifat final dan tidak dapat diubah kembali.');
+                }
+                return true;
+            };
+        }
+
+        const deleteAllowedBox = document.getElementById('modal_delete_order_allowed');
+        const deleteBlockedNote = document.getElementById('modal_delete_order_blocked');
+        const deleteForm = document.getElementById('deleteOrderForm');
+        const deleteCodeLabel = document.getElementById('delete_order_code_label');
+        if (deleteAllowedBox && deleteBlockedNote && deleteForm && deleteCodeLabel) {
+            const payStatus = order.payment_status || 'unpaid';
+            const canDelete = order.status === 'cancelled' || (order.status === 'pending' && payStatus === 'unpaid');
+            deleteForm.action = '/admin/orders/' + order.id;
+            deleteCodeLabel.textContent = '#' + order.order_code;
+            deleteAllowedBox.classList.toggle('hidden', !canDelete);
+            deleteBlockedNote.classList.toggle('hidden', canDelete);
+        }
 
         document.getElementById('orderDetailModal').classList.remove('hidden');
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        if (window.createLucideIcons) window.createLucideIcons();
+    }
+
+    function openDeleteOrderConfirmModal() {
+        const modal = document.getElementById('deleteOrderConfirmModal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeDeleteOrderConfirmModal() {
+        const modal = document.getElementById('deleteOrderConfirmModal');
+        if (modal) modal.classList.add('hidden');
     }
 
     function closeOrderDetailModal() {

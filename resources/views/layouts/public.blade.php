@@ -97,13 +97,13 @@
     <!-- Main Navigation Header -->
     <header id="main-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
+            <div class="flex items-center justify-between h-16 sm:h-20">
                 
                 <!-- Logo & Brand (Official MEOW Pet Shop n Care Logo) -->
                 <a href="{{ Route::has('home') ? route('home') : url('/') }}" class="flex items-center group" title="MEOW Pet Shop n Care Purwokerto">
                     <img src="{{ asset('images/logo-transparent.png') }}" 
                          alt="MEOW Pet Shop n Care Purwokerto" 
-                         class="h-12 sm:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
+                         class="h-10 sm:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
                 </a>
 
                 <!-- Desktop Navigation Menu (Beranda, Shop, Layanan, Blog, Tentang, Lokasi & Kontak) -->
@@ -174,7 +174,7 @@
 
                         <!-- Account Dropdown Menu -->
                         <div id="account-dropdown" 
-                             class="hidden absolute right-0 mt-2 w-72 sm:w-80 bg-white rounded-3xl shadow-xl border border-stone-200/90 p-4 z-50 transform origin-top-right">
+                             class="hidden fixed left-3 right-3 top-[4.5rem] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white rounded-3xl shadow-xl border border-stone-200/90 p-4 z-50 transform origin-top sm:origin-top-right">
                             @auth
                                 <!-- Header Profil Mini -->
                                 <div class="flex items-center gap-3 pb-3 border-b border-stone-100">
@@ -291,7 +291,7 @@
                             title="Wishlist / Favorit"
                             aria-label="Wishlist Produk Favorit">
                         <i data-lucide="heart" class="w-5 h-5"></i>
-                        <span id="header-wishlist-badge" class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#f97316] text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow-xs">0</span>
+                        <span id="header-wishlist-badge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#f97316] text-white text-[9px] font-bold rounded-full items-center justify-center shadow-xs">0</span>
                     </button>
 
                     <!-- 4. Keranjang (Cart) -->
@@ -316,37 +316,42 @@
         </div>
 
         <!-- Mobile Drawer Navigation -->
-        <div id="mobile-menu" class="hidden lg:hidden border-t border-stone-200 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg">
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-stone-200 bg-white px-4 pt-3 pb-6 space-y-1 shadow-lg">
             <a href="{{ Route::has('home') ? route('home') : url('/') }}"
-               class="block px-4 py-2.5 text-base transition-colors {{ $isHome ? 'text-[#f97316] font-bold' : 'text-stone-700 hover:text-[#f97316] font-semibold' }}">
-                🐾 Beranda
+               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-base transition-colors {{ $isHome ? 'text-[#f97316] bg-orange-50 font-bold' : 'text-stone-700 hover:bg-stone-50 hover:text-[#f97316] font-semibold' }}">
+                <i data-lucide="paw-print" class="w-5 h-5 shrink-0 {{ $isHome ? 'text-[#f97316]' : 'text-stone-400' }}"></i>
+                <span>Beranda</span>
             </a>
             <a href="{{ Route::has('catalog') ? route('catalog') : url('/catalog') }}"
-               class="block px-4 py-2.5 text-base transition-colors {{ $isCatalog ? 'text-[#f97316] font-bold' : 'text-stone-700 hover:text-[#f97316] font-semibold' }}">
-                🛍️ Shop
+               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-base transition-colors {{ $isCatalog ? 'text-[#f97316] bg-orange-50 font-bold' : 'text-stone-700 hover:bg-stone-50 hover:text-[#f97316] font-semibold' }}">
+                <i data-lucide="shopping-bag" class="w-5 h-5 shrink-0 {{ $isCatalog ? 'text-[#f97316]' : 'text-stone-400' }}"></i>
+                <span>Shop</span>
             </a>
             <a href="{{ Route::has('booking') ? route('booking') : (Route::has('home') ? route('home') . '#layanan-unggulan' : url('/#layanan-unggulan')) }}"
-               class="block px-4 py-2.5 text-base transition-colors {{ $isBooking ? 'text-[#f97316] font-bold' : 'text-stone-700 hover:text-[#f97316] font-semibold' }}">
-                ✂️ Layanan
+               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-base transition-colors {{ $isBooking ? 'text-[#f97316] bg-orange-50 font-bold' : 'text-stone-700 hover:bg-stone-50 hover:text-[#f97316] font-semibold' }}">
+                <i data-lucide="scissors" class="w-5 h-5 shrink-0 {{ $isBooking ? 'text-[#f97316]' : 'text-stone-400' }}"></i>
+                <span>Layanan</span>
             </a>
             <a href="{{ Route::has('blog') ? route('blog') : url('/blog') }}"
-               class="block px-4 py-2.5 text-base transition-colors {{ $isBlog ? 'text-[#f97316] font-bold' : 'text-stone-700 hover:text-[#f97316] font-semibold' }}">
-                📰 Blog & Tips
+               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-base transition-colors {{ $isBlog ? 'text-[#f97316] bg-orange-50 font-bold' : 'text-stone-700 hover:bg-stone-50 hover:text-[#f97316] font-semibold' }}">
+                <i data-lucide="newspaper" class="w-5 h-5 shrink-0 {{ $isBlog ? 'text-[#f97316]' : 'text-stone-400' }}"></i>
+                <span>Blog &amp; Tips</span>
             </a>
             <a href="{{ Route::has('about') ? route('about') : url('/about') }}"
-               class="block px-4 py-2.5 text-base transition-colors {{ $isAbout ? 'text-[#f97316] font-bold' : 'text-stone-700 hover:text-[#f97316] font-semibold' }}">
-                ℹ️ Tentang
+               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-base transition-colors {{ $isAbout ? 'text-[#f97316] bg-orange-50 font-bold' : 'text-stone-700 hover:bg-stone-50 hover:text-[#f97316] font-semibold' }}">
+                <i data-lucide="info" class="w-5 h-5 shrink-0 {{ $isAbout ? 'text-[#f97316]' : 'text-stone-400' }}"></i>
+                <span>Tentang</span>
             </a>
             <a href="{{ Route::has('location') ? route('location') : url('/location') }}"
-               class="block px-4 py-2.5 text-base transition-colors {{ $isLocation ? 'text-[#f97316] font-bold' : 'text-stone-700 hover:text-[#f97316] font-semibold' }}">
-                📍 Lokasi & Kontak
+               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-base transition-colors {{ $isLocation ? 'text-[#f97316] bg-orange-50 font-bold' : 'text-stone-700 hover:bg-stone-50 hover:text-[#f97316] font-semibold' }}">
+                <i data-lucide="map-pin" class="w-5 h-5 shrink-0 {{ $isLocation ? 'text-[#f97316]' : 'text-stone-400' }}"></i>
+                <span>Lokasi &amp; Kontak</span>
             </a>
-            <div class="pt-2 border-t border-stone-100 space-y-2">
-                <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20n%20Care%20Purwokerto,%20saya%20ingin%20order"
-                   target="_blank"
-                   class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#f97316] text-white font-bold text-sm shadow-md">
+            <div class="pt-3 mt-1 border-t border-stone-100 space-y-2">
+                <a href="{{ Route::has('catalog') ? route('catalog') : url('/catalog') }}"
+                   class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-sm shadow-md transition-colors">
                     <i data-lucide="truck" class="w-4 h-4"></i>
-                    <span>Order & Delivery Sekarang</span>
+                    <span>Order &amp; Delivery Sekarang</span>
                 </a>
             </div>
         </div>
@@ -361,83 +366,208 @@
     <!-- Floating WhatsApp Quick Action Button -->
     <a href="https://wa.me/{{ config('store.whatsapp_number') }}?text=Halo%20MEOW%20Pet%20Shop%20n%20Care%20Purwokerto,%20saya%20ingin%20konsultasi%20atau%20pesan%20layanan" 
        target="_blank" 
-       class="fixed bottom-6 right-6 z-40 bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-full shadow-lg shadow-emerald-500/30 hover:scale-110 active:scale-95 transition-all duration-300 flex items-center justify-center group"
+       class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 bg-emerald-500 hover:bg-emerald-600 text-white p-3 sm:p-3.5 rounded-full shadow-lg shadow-emerald-500/30 hover:scale-110 active:scale-95 transition-all duration-300 flex items-center justify-center group"
        title="Chat Customer Service via WhatsApp">
-        <i data-lucide="message-circle" class="w-6 h-6"></i>
+        <i data-lucide="message-circle" class="w-5 h-5 sm:w-6 sm:h-6"></i>
         <span class="max-w-0 overflow-hidden whitespace-nowrap group-hover:max-w-xs transition-all duration-300 ease-in-out font-bold text-xs pl-0 group-hover:pl-2">
             Chat WhatsApp
         </span>
     </a>
     @endunless
 
-    <!-- Footer (Exact Layout from Screenshot) -->
-    <footer class="bg-[#131b2e] text-stone-300 pt-16 pb-12 border-t border-stone-800">
+    <!-- Footer -->
+    <footer class="bg-[#131b2e] text-stone-300 pt-10 sm:pt-16 pb-10 sm:pb-12 border-t border-stone-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-row lg:justify-between items-start gap-10 lg:gap-8">
+
+            <!-- Mobile Footer (< lg): Logo -> Ikon Sosial Media (tanpa label) -> Accordion -->
+            <div class="lg:hidden space-y-6">
+                <div class="flex flex-col items-center gap-5">
+                    <a href="{{ Route::has('home') ? route('home') : url('/') }}" aria-label="{{ config('store.name') }}">
+                        <img src="{{ asset('images/logo-dark.png') }}"
+                             alt="{{ config('store.name') }}"
+                             class="h-16 w-auto object-contain">
+                    </a>
+
+                    <div class="flex items-center justify-center gap-3 flex-wrap">
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer"
+                           class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-[#1877F2] hover:border-[#1877F2] hover:text-white shadow-sm transition-all"
+                           title="Facebook MEOW Pet Shop" aria-label="Facebook">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                            </svg>
+                        </a>
+                        <a href="https://instagram.com/meowpetshop.pwt" target="_blank" rel="noopener noreferrer"
+                           class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:border-transparent hover:text-white shadow-sm transition-all"
+                           title="Instagram @meowpetshop.pwt" aria-label="Instagram">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                        </a>
+                        <a href="https://wa.me/{{ config('store.whatsapp_number') }}" target="_blank" rel="noopener noreferrer"
+                           class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-[#25D366] hover:border-[#25D366] hover:text-white shadow-sm transition-all"
+                           title="WhatsApp MEOW Pet Shop" aria-label="WhatsApp">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                            </svg>
+                        </a>
+                        <a href="https://youtube.com/@meowpetshop" target="_blank" rel="noopener noreferrer"
+                           class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-[#FF0000] hover:border-[#FF0000] hover:text-white shadow-sm transition-all"
+                           title="YouTube MEOW Pet Shop" aria-label="YouTube">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                            </svg>
+                        </a>
+                        <a href="https://tiktok.com/@meowpetshop" target="_blank" rel="noopener noreferrer"
+                           class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-black hover:border-black hover:text-white shadow-sm transition-all"
+                           title="TikTok @meowpetshop" aria-label="TikTok">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Accordion Sections -->
+                <div class="border-y border-stone-800 divide-y divide-stone-800">
+                    <details class="footer-accordion group">
+                        <summary class="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-sm font-bold tracking-wider uppercase text-[#f97316]">
+                            <span>Kontak Kami</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 transition-transform duration-200 group-open:rotate-180"></i>
+                        </summary>
+                        <div class="pb-4 space-y-3 text-xs text-stone-400">
+                            <a href="{{ Route::has('location') ? route('location') : url('/location') }}" class="flex items-start gap-2.5 hover:text-white transition-colors">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-[#f97316] shrink-0 mt-0.5"></i>
+                                <span class="leading-relaxed">{{ config('store.address') }}</span>
+                            </a>
+                            <a href="https://wa.me/{{ config('store.whatsapp_number') }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 hover:text-white transition-colors">
+                                <i data-lucide="phone" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                                <span>{{ config('store.phone_display') }}</span>
+                            </a>
+                            <a href="mailto:{{ config('store.email') }}" class="flex items-center gap-2.5 hover:text-white transition-colors">
+                                <i data-lucide="mail" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                                <span class="break-all">{{ config('store.email') }}</span>
+                            </a>
+                        </div>
+                    </details>
+
+                    <details class="footer-accordion group">
+                        <summary class="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-sm font-bold tracking-wider uppercase text-[#f97316]">
+                            <span>Menu</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 transition-transform duration-200 group-open:rotate-180"></i>
+                        </summary>
+                        <ul class="pb-4 space-y-2.5 text-xs text-stone-400">
+                            <li><a href="{{ Route::has('home') ? route('home') : url('/') }}" class="hover:text-white transition-colors flex items-center gap-1.5"><span class="text-[#f97316]">›</span> Beranda</a></li>
+                            <li><a href="{{ Route::has('about') ? route('about') : url('/about') }}" class="hover:text-white transition-colors flex items-center gap-1.5"><span class="text-[#f97316]">›</span> Tentang</a></li>
+                            <li><a href="{{ Route::has('catalog') ? route('catalog') : url('/catalog') }}" class="hover:text-white transition-colors flex items-center gap-1.5"><span class="text-[#f97316]">›</span> Shop</a></li>
+                            <li><a href="{{ Route::has('booking') ? route('booking') : url('/booking') }}" class="hover:text-white transition-colors flex items-center gap-1.5"><span class="text-[#f97316]">›</span> Layanan</a></li>
+                            <li><a href="{{ Route::has('blog') ? route('blog') : url('/blog') }}" class="hover:text-white transition-colors flex items-center gap-1.5"><span class="text-[#f97316]">›</span> Blog</a></li>
+                            <li><a href="{{ Route::has('location') ? route('location') : url('/location') }}" class="hover:text-white transition-colors flex items-center gap-1.5"><span class="text-[#f97316]">›</span> Lokasi & Kontak</a></li>
+                        </ul>
+                    </details>
+
+                    <details class="footer-accordion group">
+                        <summary class="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-sm font-bold tracking-wider uppercase text-[#f97316]">
+                            <span>Jam Operasional</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 transition-transform duration-200 group-open:rotate-180"></i>
+                        </summary>
+                        <div class="pb-4 space-y-3 text-xs text-stone-400">
+                            <div>
+                                <span class="font-bold text-white block">Toko & Klinik</span>
+                                <span>{{ config('store.open_hours') }}</span>
+                            </div>
+                            <div>
+                                <span class="font-bold text-white block">Jadwal Delivery</span>
+                                <span>{{ config('store.open_hours_time') }}</span>
+                            </div>
+                            <div>
+                                <span class="font-bold text-white block">Area Pelayanan</span>
+                                <span>Purwokerto & Sekitarnya</span>
+                            </div>
+                        </div>
+                    </details>
+
+                    <details class="footer-accordion group">
+                        <summary class="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-sm font-bold tracking-wider uppercase text-[#f97316]">
+                            <span>Bantuan</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 transition-transform duration-200 group-open:rotate-180"></i>
+                        </summary>
+                        <ul class="pb-4 space-y-2.5 text-xs text-stone-400">
+                            <li><a href="#" class="hover:text-white transition-colors flex items-center gap-1.5"><span class="text-[#f97316]">›</span> FAQ’s</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors flex items-center gap-1.5"><span class="text-[#f97316]">›</span> Pengiriman</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors flex items-center gap-1.5"><span class="text-[#f97316]">›</span> Syarat & Ketentuan</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors flex items-center gap-1.5"><span class="text-[#f97316]">›</span> Kebijakan Privasi</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors flex items-center gap-1.5"><span class="text-[#f97316]">›</span> Retur & Refund</a></li>
+                        </ul>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Desktop Footer (lg+): 4 Kolom Terbuka -->
+            <div class="hidden lg:flex lg:flex-row lg:justify-between items-start gap-8">
                 
                 <!-- Col 1: Kontak Kami -->
-                <div class="space-y-4 lg:max-w-xs">
+                <div class="min-w-0 space-y-4 lg:max-w-xs">
                     <h3 class="text-sm font-bold tracking-wider uppercase text-[#f97316]">Kontak Kami</h3>
                     <div class="space-y-3 text-xs sm:text-sm text-stone-400">
-                        <a href="{{ Route::has('location') ? route('location') : url('/location') }}" class="flex items-start gap-2.5 hover:text-white transition-colors group">
+                        <a href="{{ Route::has('location') ? route('location') : url('/location') }}" class="flex items-start gap-2 hover:text-white transition-colors group">
                             <i data-lucide="map-pin" class="w-4 h-4 text-[#f97316] shrink-0 mt-0.5"></i>
-                            <span class="leading-relaxed">{{ config('store.address') }}</span>
+                            <span class="leading-relaxed break-words">{{ config('store.address') }}</span>
                         </a>
-                        <a href="https://wa.me/{{ config('store.whatsapp_number') }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 hover:text-white transition-colors group">
+                        <a href="https://wa.me/{{ config('store.whatsapp_number') }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 hover:text-white transition-colors group">
                             <i data-lucide="phone" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                            <span>{{ config('store.phone_display') }}</span>
+                            <span class="break-words">{{ config('store.phone_display') }}</span>
                         </a>
-                        <a href="mailto:{{ config('store.email') }}" class="flex items-center gap-2.5 hover:text-white transition-colors group">
-                            <i data-lucide="mail" class="w-4 h-4 text-sky-400 shrink-0"></i>
-                            <span>{{ config('store.email') }}</span>
+                        <a href="mailto:{{ config('store.email') }}" class="flex items-start gap-2 hover:text-white transition-colors group">
+                            <i data-lucide="mail" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5"></i>
+                            <span class="break-all">{{ config('store.email') }}</span>
                         </a>
                     </div>
 
                     <!-- Social Media Circular Buttons (Hover Brand Colors) -->
                     <div class="pt-2">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2.5">Sosial Media</span>
-                        <div class="flex items-center gap-2.5 flex-wrap">
+                        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
                             <!-- Facebook -->
                             <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" 
-                               class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-[#1877F2] hover:border-[#1877F2] hover:text-white hover:scale-110 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-blue-500/25 transition-all duration-300"
+                               class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-[#1877F2] hover:border-[#1877F2] hover:text-white hover:scale-110 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-blue-500/25 transition-all duration-300"
                                title="Facebook MEOW Pet Shop" aria-label="Facebook">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" viewBox="0 0 24 24">
                                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                                 </svg>
                             </a>
 
                             <!-- Instagram (with Gradient on Hover) -->
                             <a href="https://instagram.com/meowpetshop.pwt" target="_blank" rel="noopener noreferrer" 
-                               class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:border-transparent hover:text-white hover:scale-110 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-pink-500/25 transition-all duration-300"
+                               class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:border-transparent hover:text-white hover:scale-110 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-pink-500/25 transition-all duration-300"
                                title="Instagram @meowpetshop.pwt" aria-label="Instagram">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" viewBox="0 0 24 24">
                                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                                 </svg>
                             </a>
 
                             <!-- WhatsApp -->
                             <a href="https://wa.me/{{ config('store.whatsapp_number') }}" target="_blank" rel="noopener noreferrer" 
-                               class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-[#25D366] hover:border-[#25D366] hover:text-white hover:scale-110 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-emerald-500/25 transition-all duration-300"
+                               class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-[#25D366] hover:border-[#25D366] hover:text-white hover:scale-110 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-emerald-500/25 transition-all duration-300"
                                title="WhatsApp MEOW Pet Shop" aria-label="WhatsApp">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" viewBox="0 0 24 24">
                                     <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
                                 </svg>
                             </a>
 
                             <!-- YouTube -->
                             <a href="https://youtube.com/@meowpetshop" target="_blank" rel="noopener noreferrer" 
-                               class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-[#FF0000] hover:border-[#FF0000] hover:text-white hover:scale-110 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-red-500/25 transition-all duration-300"
+                               class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-[#FF0000] hover:border-[#FF0000] hover:text-white hover:scale-110 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-red-500/25 transition-all duration-300"
                                title="YouTube MEOW Pet Shop" aria-label="YouTube">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" viewBox="0 0 24 24">
                                     <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                                 </svg>
                             </a>
 
                             <!-- TikTok -->
                             <a href="https://tiktok.com/@meowpetshop" target="_blank" rel="noopener noreferrer" 
-                               class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-black hover:border-black hover:text-white hover:scale-110 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-stone-900/40 transition-all duration-300"
+                               class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white border border-stone-200 text-stone-800 flex items-center justify-center hover:bg-black hover:border-black hover:text-white hover:scale-110 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-stone-900/40 transition-all duration-300"
                                title="TikTok @meowpetshop" aria-label="TikTok">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" viewBox="0 0 24 24">
                                     <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
                                 </svg>
                             </a>
@@ -446,7 +576,7 @@
                 </div>
 
                 <!-- Col 2: Menu -->
-                <div class="space-y-4">
+                <div class="min-w-0 space-y-4">
                     <h3 class="text-sm font-bold tracking-wider uppercase text-[#f97316]">Menu</h3>
                     <ul class="space-y-2.5 text-xs sm:text-sm text-stone-400">
                         <li>
@@ -483,7 +613,7 @@
                 </div>
 
                 <!-- Col 3: Jam Operasional -->
-                <div class="space-y-4">
+                <div class="min-w-0 space-y-4">
                     <h3 class="text-sm font-bold tracking-wider uppercase text-[#f97316]">Jam Operasional</h3>
                     <div class="space-y-3.5 text-xs sm:text-sm text-stone-400">
                         <div>
@@ -502,7 +632,7 @@
                 </div>
 
                 <!-- Col 4: Bantuan -->
-                <div class="space-y-4">
+                <div class="min-w-0 space-y-4">
                     <h3 class="text-sm font-bold tracking-wider uppercase text-[#f97316]">Bantuan</h3>
                     <ul class="space-y-2.5 text-xs sm:text-sm text-stone-400">
                         <li>
@@ -535,8 +665,8 @@
 
             </div>
 
-            <!-- Bottom Bar (Matching Screenshot) -->
-            <div class="mt-12 pt-8 pb-14 md:pb-0 md:pr-20 border-t border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] sm:text-xs text-stone-500">
+            <!-- Bottom Bar -->
+            <div class="mt-8 lg:mt-12 pt-2 lg:pt-8 pb-20 md:pb-0 md:pr-20 lg:border-t lg:border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4 text-[11px] sm:text-xs text-stone-500 text-center sm:text-left">
                 <p>Copyright &copy; 2026 by {{ config('store.name') }}. All Rights Reserved.</p>
                 <p class="text-stone-400">
                     Purwokerto • Banyumas • Jawa Tengah • Indonesia
@@ -633,8 +763,8 @@
 
                     <!-- Empty State -->
                     <div id="search-empty-state" class="hidden py-6 sm:py-8 text-center space-y-2">
-                        <div class="w-12 h-12 rounded-full bg-orange-50 text-[#f97316] flex items-center justify-center mx-auto text-2xl">
-                            🔎
+                        <div class="w-12 h-12 rounded-full bg-orange-50 text-[#f97316] flex items-center justify-center mx-auto">
+                            <i data-lucide="search-x" class="w-6 h-6"></i>
                         </div>
                         <h4 class="font-bold text-stone-800 text-sm sm:text-base">Produk Tidak Ditemukan</h4>
                         <p class="text-xs text-stone-500 max-w-md mx-auto">
@@ -708,6 +838,18 @@
                 </button>
             </div>
 
+            <!-- Cart Select All Bar -->
+            <div id="cart-select-all-bar" class="px-5 sm:px-6 py-2.5 border-b border-stone-100 bg-stone-50/70 hidden items-center justify-between text-xs">
+                <label class="inline-flex items-center gap-2.5 font-semibold text-stone-700 cursor-pointer select-none">
+                    <input type="checkbox"
+                           id="cart-select-all-checkbox"
+                           class="w-4 h-4 accent-[#f97316] rounded cursor-pointer"
+                           onchange="window.MeowShop.toggleAllCartItems(this.checked)">
+                    <span id="cart-select-all-label">Pilih Semua</span>
+                </label>
+                <span id="cart-selected-summary" class="text-[11px] font-medium text-stone-500">0/0 dipilih</span>
+            </div>
+
             <!-- Cart Items List Container -->
             <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 hidden"></div>
 
@@ -731,9 +873,10 @@
                     </div>
                 </div>
                 <div class="pt-1">
-                    <a href="{{ route('checkout.index') }}" 
+                    <a href="{{ route('checkout.index') }}"
+                       id="cart-checkout-link"
                        class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white font-extrabold text-sm shadow-md shadow-orange-500/25 active:scale-95 transition-all">
-                        <span>Lanjut ke Checkout</span>
+                        <span id="cart-checkout-label">Lanjut ke Checkout</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </a>
                 </div>
@@ -761,7 +904,7 @@
     </div>
 
     <!-- Shop Floating Toast Notification -->
-    <div id="shop-toast" class="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#131b2e] text-white text-xs sm:text-sm font-semibold shadow-2xl transition-all duration-300 translate-y-24 opacity-0 pointer-events-none border border-white/10">
+    <div id="shop-toast" class="fixed inset-x-4 bottom-20 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#131b2e] text-white text-xs sm:text-sm font-semibold shadow-2xl transition-all duration-300 translate-y-24 opacity-0 pointer-events-none border border-white/10">
         <div id="shop-toast-icon-wrap" class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
             <i data-lucide="check" class="w-4 h-4"></i>
         </div>
@@ -771,22 +914,98 @@
 
     <!-- Header & Mobile Interactions Script -->
     <script>
+        window.MeowUI = {
+            prefersReducedMotion() {
+                return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            },
+            openModal(modal) {
+                if (!modal) return;
+                if (modal._closeTimer) {
+                    clearTimeout(modal._closeTimer);
+                    modal._closeTimer = null;
+                }
+                const backdrop = modal.querySelector('[data-modal-backdrop]');
+                const panel = modal.querySelector('[data-modal-panel]');
+                modal.classList.remove('hidden');
+                if (backdrop) {
+                    backdrop.classList.remove('modal-backdrop-out');
+                    if (!this.prefersReducedMotion()) backdrop.classList.add('modal-backdrop-in');
+                }
+                if (panel) {
+                    panel.classList.remove('modal-panel-out');
+                    if (!this.prefersReducedMotion()) panel.classList.add('modal-panel-in');
+                }
+                document.body.style.overflow = 'hidden';
+            },
+            closeModal(modal, onDone) {
+                if (!modal || modal.classList.contains('hidden')) {
+                    if (typeof onDone === 'function') onDone();
+                    return;
+                }
+                if (modal._closeTimer) {
+                    clearTimeout(modal._closeTimer);
+                    modal._closeTimer = null;
+                }
+                const backdrop = modal.querySelector('[data-modal-backdrop]');
+                const panel = modal.querySelector('[data-modal-panel]');
+                const finish = () => {
+                    modal.classList.add('hidden');
+                    if (backdrop) backdrop.classList.remove('modal-backdrop-in', 'modal-backdrop-out');
+                    if (panel) panel.classList.remove('modal-panel-in', 'modal-panel-out');
+                    document.body.style.overflow = '';
+                    modal._closeTimer = null;
+                    if (typeof onDone === 'function') onDone();
+                };
+                if (this.prefersReducedMotion() || (!backdrop && !panel)) {
+                    finish();
+                    return;
+                }
+                if (backdrop) {
+                    backdrop.classList.remove('modal-backdrop-in');
+                    backdrop.classList.add('modal-backdrop-out');
+                }
+                if (panel) {
+                    panel.classList.remove('modal-panel-in');
+                    panel.classList.add('modal-panel-out');
+                }
+                modal._closeTimer = setTimeout(finish, 150);
+            }
+        };
+
         document.addEventListener('DOMContentLoaded', function () {
             // Mobile Menu
             const btn = document.getElementById('mobile-menu-btn');
             const menu = document.getElementById('mobile-menu');
             const hamburger = document.getElementById('hamburger-icon');
             const close = document.getElementById('close-icon');
+            let mobileMenuTimer = null;
 
             if (btn && menu) {
                 btn.addEventListener('click', function () {
-                    const isExpanded = !menu.classList.contains('hidden');
+                    const isExpanded = !menu.classList.contains('hidden') && !menu.classList.contains('menu-slide-out');
+                    if (mobileMenuTimer) {
+                        clearTimeout(mobileMenuTimer);
+                        mobileMenuTimer = null;
+                    }
                     if (isExpanded) {
-                        menu.classList.add('hidden');
                         if (hamburger) hamburger.classList.remove('hidden');
                         if (close) close.classList.add('hidden');
+                        if (window.MeowUI.prefersReducedMotion()) {
+                            menu.classList.add('hidden');
+                        } else {
+                            menu.classList.remove('menu-slide-in');
+                            menu.classList.add('menu-slide-out');
+                            mobileMenuTimer = setTimeout(() => {
+                                menu.classList.add('hidden');
+                                menu.classList.remove('menu-slide-out');
+                                mobileMenuTimer = null;
+                            }, 150);
+                        }
                     } else {
-                        menu.classList.remove('hidden');
+                        menu.classList.remove('hidden', 'menu-slide-out');
+                        if (!window.MeowUI.prefersReducedMotion()) {
+                            menu.classList.add('menu-slide-in');
+                        }
                         if (hamburger) hamburger.classList.add('hidden');
                         if (close) close.classList.remove('hidden');
                     }
@@ -967,24 +1186,22 @@
                                 </span>
                             </div>
 
-                            <!-- Image Container with soft background watermark silhouette -->
-                            <div class="h-20 sm:h-24 w-full flex items-center justify-center p-1.5 my-1 relative overflow-hidden bg-stone-50/70 rounded-lg sm:rounded-xl group-hover:scale-102 transition-transform duration-300">
-                                <svg class="absolute inset-0 w-full h-full text-stone-200/40 pointer-events-none p-2" viewBox="0 0 100 100" fill="currentColor">
-                                    <path d="M50 20c-16.5 0-30 13.5-30 30 0 12 7.1 22.3 17.3 27v3h25.4v-3C72.9 72.3 80 62 80 50c0-16.5-13.5-30-30-30zm-12 25c2.8 0 5 2.2 5 5s-2.2 5-5 5-5-2.2-5-5 2.2-5 5-5zm24 0c2.8 0 5 2.2 5 5s-2.2 5-5 5-5-2.2-5-5 2.2-5 5-5z" opacity="0.4"/>
-                                </svg>
+                            <!-- Product Image Container -->
+                            <div class="aspect-square w-full my-1.5 relative overflow-hidden bg-stone-50 rounded-xl border border-stone-100">
                                 <img src="${product.image}" 
                                      alt="${product.fullName}" 
                                      loading="lazy"
-                                     class="max-h-full max-w-full object-contain relative z-10 transition-transform duration-300 group-hover:scale-105">
+                                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                                 <button type="button" 
-                                        class="wishlist-toggle-btn absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-stone-400 hover:text-rose-500 shadow-xs flex items-center justify-center transition-all z-20 cursor-pointer"
+                                        class="wishlist-toggle-btn absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-stone-400 hover:text-rose-500 border border-stone-200/70 shadow-sm flex items-center justify-center transition-all z-20 active:scale-90 cursor-pointer"
                                         data-id="${product.id}"
                                         data-name="${product.fullName}"
                                         data-price="${parseInt(product.price.replace(/[^0-9]/g, '')) || 0}"
                                         data-price-label="${product.price}"
                                         data-image="${product.image}"
-                                        title="Tambah ke Favorit">
-                                    <i data-lucide="heart" class="w-3 h-3"></i>
+                                        title="Tambah ke Favorit"
+                                        aria-label="Tambah ke Favorit">
+                                    <i data-lucide="heart" class="w-4 h-4 transition-colors"></i>
                                 </button>
                             </div>
                         </div>
@@ -1389,6 +1606,17 @@
                 window.dispatchEvent(new CustomEvent('meow:cart-updated', { detail: { cart: [] } }));
             }
 
+            function removeOrderedCartItems(orderedIds) {
+                if (!Array.isArray(orderedIds) || orderedIds.length === 0) return;
+                const orderedSet = new Set(orderedIds.map(id => String(id)));
+                const remaining = getCart().filter(item => !orderedSet.has(String(item.id)));
+                if (remaining.length === 0) {
+                    clearCart();
+                } else {
+                    saveCart(remaining);
+                }
+            }
+
             function getWishlist() {
                 try {
                     return JSON.parse(localStorage.getItem(MEOW_WISHLIST_KEY) || '[]');
@@ -1460,6 +1688,7 @@
                 const existingIndex = cart.findIndex(item => String(item.id) === String(product.id));
                 if (existingIndex > -1) {
                     cart[existingIndex].qty += qtyToAdd;
+                    cart[existingIndex].selected = true;
                 } else {
                     cart.push({
                         id: product.id,
@@ -1467,7 +1696,8 @@
                         price: Number(product.price) || 0,
                         priceLabel: product.priceLabel || formatRupiah(product.price),
                         image: product.image || '',
-                        qty: qtyToAdd
+                        qty: qtyToAdd,
+                        selected: true
                     });
                 }
                 saveCart(cart);
@@ -1499,19 +1729,35 @@
 
             function updateCartQty(id, delta) {
                 let cart = getCart();
-                const item = cart.find(i => i.id === id);
+                const item = cart.find(i => String(i.id) === String(id));
                 if (!item) return;
 
                 item.qty += delta;
                 if (item.qty <= 0) {
-                    cart = cart.filter(i => i.id !== id);
+                    cart = cart.filter(i => String(i.id) !== String(id));
                 }
                 saveCart(cart);
             }
 
             function removeFromCart(id) {
                 let cart = getCart();
-                cart = cart.filter(i => i.id !== id);
+                cart = cart.filter(i => String(i.id) !== String(id));
+                saveCart(cart);
+            }
+
+            function toggleCartItem(id, isChecked) {
+                const cart = getCart();
+                const item = cart.find(i => String(i.id) === String(id));
+                if (!item) return;
+                item.selected = Boolean(isChecked);
+                saveCart(cart);
+            }
+
+            function toggleAllCartItems(isChecked) {
+                const cart = getCart().map(item => ({
+                    ...item,
+                    selected: Boolean(isChecked)
+                }));
                 saveCart(cart);
             }
 
@@ -1538,20 +1784,30 @@
             function updateCartUI() {
                 const cart = getCart();
                 const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-                const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+                const selectedItems = cart.filter(item => item.selected !== false);
+                const selectedQty = selectedItems.reduce((sum, item) => sum + item.qty, 0);
+                const selectedPrice = selectedItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
                 syncCartBadgeCount(totalQty);
 
                 const headerCount = document.getElementById('cart-header-count');
                 if (headerCount) {
-                    headerCount.textContent = `${totalQty} produk terpilih`;
+                    headerCount.textContent = selectedQty === totalQty
+                        ? `${selectedQty} produk terpilih`
+                        : `${selectedQty} dari ${totalQty} produk dipilih`;
                 }
 
                 const itemsContainer = document.getElementById('cart-items-container');
+                const selectAllBar = document.getElementById('cart-select-all-bar');
+                const selectAllCheckbox = document.getElementById('cart-select-all-checkbox');
+                const selectAllLabel = document.getElementById('cart-select-all-label');
+                const selectedSummary = document.getElementById('cart-selected-summary');
                 const emptyState = document.getElementById('cart-empty-state');
                 const footer = document.getElementById('cart-footer');
                 const subtotalEl = document.getElementById('cart-subtotal');
                 const totalEl = document.getElementById('cart-total');
+                const checkoutLink = document.getElementById('cart-checkout-link');
+                const checkoutLabel = document.getElementById('cart-checkout-label');
                 const checkoutBtn = document.getElementById('cart-checkout-wa-btn');
 
                 if (!itemsContainer || !emptyState) return;
@@ -1559,49 +1815,95 @@
                 if (cart.length === 0) {
                     itemsContainer.classList.add('hidden');
                     itemsContainer.innerHTML = '';
+                    if (selectAllBar) {
+                        selectAllBar.classList.add('hidden');
+                        selectAllBar.classList.remove('flex');
+                    }
                     if (footer) footer.classList.add('hidden');
                     emptyState.classList.remove('hidden');
                     return;
                 }
 
                 emptyState.classList.add('hidden');
+                if (selectAllBar) {
+                    selectAllBar.classList.remove('hidden');
+                    selectAllBar.classList.add('flex');
+                }
+                if (selectAllCheckbox) {
+                    const allSelected = selectedItems.length === cart.length;
+                    selectAllCheckbox.checked = allSelected;
+                    selectAllCheckbox.indeterminate = selectedItems.length > 0 && !allSelected;
+                }
+                if (selectAllLabel) {
+                    selectAllLabel.textContent = `Pilih Semua (${cart.length})`;
+                }
+                if (selectedSummary) {
+                    selectedSummary.textContent = `${selectedItems.length}/${cart.length} dipilih`;
+                }
                 itemsContainer.classList.remove('hidden');
                 if (footer) footer.classList.remove('hidden');
 
-                if (subtotalEl) subtotalEl.textContent = formatRupiah(totalPrice);
-                if (totalEl) totalEl.textContent = formatRupiah(totalPrice);
+                if (subtotalEl) subtotalEl.textContent = formatRupiah(selectedPrice);
+                if (totalEl) totalEl.textContent = formatRupiah(selectedPrice);
+
+                if (checkoutLink) {
+                    const hasSelection = selectedItems.length > 0;
+                    checkoutLink.classList.toggle('opacity-50', !hasSelection);
+                    checkoutLink.classList.toggle('pointer-events-none', !hasSelection);
+                    checkoutLink.setAttribute('aria-disabled', hasSelection ? 'false' : 'true');
+                    if (hasSelection) {
+                        checkoutLink.removeAttribute('tabindex');
+                    } else {
+                        checkoutLink.setAttribute('tabindex', '-1');
+                    }
+                }
+                if (checkoutLabel) {
+                    checkoutLabel.textContent = selectedItems.length > 0
+                        ? `Lanjut ke Checkout (${selectedQty})`
+                        : 'Pilih Produk Dulu';
+                }
 
                 if (checkoutBtn) {
                     let msg = `Halo ${STORE_NAME} Purwokerto, saya ingin memesan:\n\n`;
-                    cart.forEach((item, idx) => {
+                    selectedItems.forEach((item, idx) => {
                         msg += `${idx + 1}. ${item.name} (${item.qty}x) = ${formatRupiah(item.price * item.qty)}\n`;
                     });
-                    msg += `\n*Total:* ${formatRupiah(totalPrice)}\n\nMohon konfirmasi ketersediaan dan pengiriman ke alamat saya. Terima kasih!`;
+                    msg += `\n*Total:* ${formatRupiah(selectedPrice)}\n\nMohon konfirmasi ketersediaan dan pengiriman ke alamat saya. Terima kasih!`;
                     checkoutBtn.href = `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
                 }
 
-                itemsContainer.innerHTML = cart.map(item => `
-                    <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-stone-50 border border-stone-200/70 hover:border-orange-200 transition-all">
+                itemsContainer.innerHTML = cart.map(item => {
+                    const isSelected = item.selected !== false;
+                    return `
+                    <div class="flex items-center gap-2.5 sm:gap-3 p-3 rounded-2xl border transition-all ${isSelected ? 'bg-stone-50 border-stone-200/80 hover:border-orange-200' : 'bg-stone-50/50 border-stone-200/50 opacity-65'}">
+                        <label class="flex items-center justify-center p-1 -ml-1 cursor-pointer shrink-0">
+                            <input type="checkbox"
+                                   class="w-4 h-4 accent-[#f97316] rounded cursor-pointer"
+                                   ${isSelected ? 'checked' : ''}
+                                   onchange="window.MeowShop.toggleCartItem('${item.id}', this.checked)"
+                                   aria-label="Pilih ${item.name}">
+                        </label>
                         <div class="w-16 h-16 rounded-xl overflow-hidden bg-white border border-stone-200/80 shrink-0 flex items-center justify-center">
                             <img src="${item.image || PRODUCT_FALLBACK_IMAGE}" alt="${item.name}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${PRODUCT_FALLBACK_IMAGE}';" class="w-full h-full object-cover">
                         </div>
                         <div class="flex-1 min-w-0">
                             <h4 class="font-bold text-[#131b2e] text-xs sm:text-sm truncate" title="${item.name}">${item.name}</h4>
                             <p class="text-xs font-semibold text-[#f97316] mt-0.5">${formatRupiah(item.price)}</p>
-                            <div class="flex items-center justify-between mt-2">
+                            <div class="flex items-center justify-between gap-2 mt-2">
                                 <div class="flex items-center border border-stone-200 rounded-lg bg-white overflow-hidden shadow-2xs">
-                                    <button type="button" onclick="window.MeowShop.updateCartQty('${item.id}', -1)" class="w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer text-xs font-bold" aria-label="Kurang kuantitas">-</button>
+                                    <button type="button" onclick="window.MeowShop.updateCartQty('${item.id}', -1)" class="w-8 h-8 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer text-sm font-bold" aria-label="Kurang kuantitas">-</button>
                                     <span class="w-7 text-center text-xs font-bold text-stone-800">${item.qty}</span>
-                                    <button type="button" onclick="window.MeowShop.updateCartQty('${item.id}', 1)" class="w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer text-xs font-bold" aria-label="Tambah kuantitas">+</button>
+                                    <button type="button" onclick="window.MeowShop.updateCartQty('${item.id}', 1)" class="w-8 h-8 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer text-sm font-bold" aria-label="Tambah kuantitas">+</button>
                                 </div>
-                                <span class="text-xs font-extrabold text-stone-900">${formatRupiah(item.price * item.qty)}</span>
+                                <span class="text-xs font-extrabold text-stone-900 whitespace-nowrap">${formatRupiah(item.price * item.qty)}</span>
                             </div>
                         </div>
-                        <button type="button" onclick="window.MeowShop.removeFromCart('${item.id}')" class="p-2 rounded-xl text-stone-400 hover:text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer" title="Hapus produk" aria-label="Hapus dari keranjang">
+                        <button type="button" onclick="window.MeowShop.removeFromCart('${item.id}')" class="p-1.5 sm:p-2 rounded-xl text-stone-400 hover:text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer shrink-0" title="Hapus produk" aria-label="Hapus dari keranjang">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
-                `).join('');
+                `;
+                }).join('');
 
                 if (window.createLucideIcons) window.createLucideIcons();
             }
@@ -1657,7 +1959,8 @@
                 const badge = document.getElementById('header-wishlist-badge');
                 if (badge) {
                     badge.textContent = wishlist.length;
-                    badge.style.display = wishlist.length > 0 ? 'flex' : 'none';
+                    badge.classList.toggle('hidden', wishlist.length === 0);
+                    badge.classList.toggle('flex', wishlist.length > 0);
                 }
 
                 const headerCount = document.getElementById('wishlist-header-count');
@@ -1737,10 +2040,13 @@
                 getCart,
                 saveCart,
                 clearCart,
+                removeOrderedCartItems,
                 updateCartUI,
                 addToCart,
                 updateCartQty,
                 removeFromCart,
+                toggleCartItem,
+                toggleAllCartItems,
                 toggleWishlist,
                 removeFromWishlist,
                 moveWishlistToCart,
@@ -1897,7 +2203,31 @@
         });
     </script>
 
-    @if(session('clear_cart'))
+    @if(session('clear_cart_ids'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            try {
+                const orderedIds = @json(array_values(session('clear_cart_ids', [])));
+                if (window.MeowShop && typeof window.MeowShop.removeOrderedCartItems === 'function') {
+                    window.MeowShop.removeOrderedCartItems(orderedIds);
+                } else {
+                    const orderedSet = new Set(orderedIds.map(id => String(id)));
+                    const raw = localStorage.getItem('meow_petshop_cart') || localStorage.getItem('meow_cart') || '[]';
+                    const remaining = JSON.parse(raw).filter(item => !orderedSet.has(String(item.id)));
+                    if (remaining.length === 0) {
+                        localStorage.removeItem('meow_petshop_cart');
+                        localStorage.removeItem('meow_cart');
+                    } else {
+                        localStorage.setItem('meow_petshop_cart', JSON.stringify(remaining));
+                        localStorage.setItem('meow_cart', JSON.stringify(remaining));
+                    }
+                }
+            } catch (e) {
+                console.error('Error clearing ordered cart items:', e);
+            }
+        });
+    </script>
+    @elseif(session('clear_cart'))
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             try {
@@ -1915,7 +2245,7 @@
     @endif
 
     @if(session('error') || session('status'))
-    <div id="flash-toast-notification" class="fixed bottom-6 right-6 z-50 max-w-sm w-full bg-white rounded-2xl shadow-xl border {{ session('error') ? 'border-red-200' : 'border-orange-200' }} p-4 flex items-start gap-3 transition-all duration-300 transform translate-y-0 opacity-100">
+    <div id="flash-toast-notification" class="fixed inset-x-4 bottom-20 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 sm:w-full sm:max-w-sm bg-white rounded-2xl shadow-xl border {{ session('error') ? 'border-red-200' : 'border-orange-200' }} p-4 flex items-start gap-3 transition-all duration-300 transform translate-y-0 opacity-100">
         <div class="w-8 h-8 rounded-xl {{ session('error') ? 'bg-red-50 text-red-600' : 'bg-orange-50 text-[#f97316]' }} flex items-center justify-center shrink-0 mt-0.5">
             <i data-lucide="{{ session('error') ? 'alert-circle' : 'check-circle-2' }}" class="w-4 h-4"></i>
         </div>

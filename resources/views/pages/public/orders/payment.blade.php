@@ -338,11 +338,16 @@
                                  alt="Bukti Transfer Pesanan {{ $order->order_code }}" 
                                  class="max-h-56 w-full object-contain mx-auto">
                             <a href="{{ $order->payment_proof_url }}" target="_blank"
-                               class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2 text-white font-bold text-xs transition-opacity backdrop-blur-2xs">
+                               class="hidden sm:flex absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 items-center justify-center gap-2 text-white font-bold text-xs transition-opacity backdrop-blur-2xs">
                                 <i data-lucide="external-link" class="w-4 h-4"></i>
                                 <span>Buka Gambar Penuh</span>
                             </a>
                         </div>
+                        <a href="{{ $order->payment_proof_url }}" target="_blank"
+                           class="sm:hidden inline-flex items-center gap-1.5 text-xs font-bold text-[#ea580c] hover:underline">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span>Buka Gambar Penuh</span>
+                        </a>
                     </div>
                     @endif
 
@@ -417,7 +422,7 @@
 </div>
 
 <!-- Floating Toast Copy Notifier -->
-<div id="copy-toast" class="fixed bottom-6 right-6 z-50 hidden bg-[#1c1917] text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 transition-all">
+<div id="copy-toast" class="fixed inset-x-4 bottom-20 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 hidden bg-[#1c1917] text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 transition-all">
     <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
     <span id="copy-toast-text">Berhasil disalin!</span>
 </div>

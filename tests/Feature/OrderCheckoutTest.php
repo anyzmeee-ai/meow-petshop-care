@@ -476,4 +476,46 @@ class OrderCheckoutTest extends TestCase
             ->assertRedirect(route('account.orders.show', $order->order_code))
             ->assertSessionHas('status', 'Pesanan dengan metode Bayar di Kasir tidak memerlukan unggah bukti transfer. Silakan bayar saat mengambil pesanan di toko.');
     }
+
+    public function test_partial_checkout_keeps_unselected_cart_items_and_flashes_ordered_ids(): void
+    {
+        $user = User::factory()->create(['role' => 'pelanggan']);
+        $products = Product::take(2)->get();
+        $this->assertCount(2, $products);
+
+        $orderedProduct = $products[0];
+        $remainingProduct = $products[1];
+        $orderedProduct->update(['stock' => 10, 'is_active' => true]);
+        $remainingProduct->update(['stock' => 10, 'is_active' => true]);
+
+        $response = $this->actingAs($user)
+            ->withSession([
+                'cart' => [
+                    (string) $orderedProduct->id => [
+                        'id' => $orderedProduct->id,
+                        'qty' => 2,
+                    ],
+                    (string) $remainingProduct->id => [
+                        'id' => $remainingProduct->id,
+                        'qty' => 1,
+                    ],
+                ],
+            ])
+            ->post(route('checkout.store'), [
+                'customer_name' => 'Rina Partial',
+                'customer_phone' => '081234567111',
+                'delivery_method' => 'pickup',
+                'payment_method' => 'cod',
+                'items' => [
+                    ['id' => $orderedProduct->id, 'quantity' => 2],
+                ],
+            ]);
+
+        $order = Order::where('customer_name', 'Rina Partial')->firstOrFail();
+        $response->assertRedirect(route('account.orders.show', $order->order_code));
+        $response->assertSessionHas('clear_cart_ids', [(string) $orderedProduct->id]);
+        $response->assertSessionMissing('clear_cart');
+        $this->assertArrayNotHasKey((string) $orderedProduct->id, session('cart', []));
+        $this->assertArrayHasKey((string) $remainingProduct->id, session('cart', []));
+    }
 }

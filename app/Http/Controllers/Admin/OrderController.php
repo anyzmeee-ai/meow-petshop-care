@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -256,7 +257,7 @@ class OrderController extends Controller
         if ($status !== $order->status
             && ! in_array($status, $allowedTransitions[$order->status] ?? [], true)) {
             return redirect()->back()
-                ->with('status', "Status pesanan #{$order->order_code} tidak dapat diubah dari {$order->status} ke {$status}.");
+                ->withErrors(['status' => "Status pesanan #{$order->order_code} tidak dapat diubah dari {$order->status} ke {$status}."]);
         }
 
         DB::transaction(function () use ($order, $status) {
@@ -341,5 +342,51 @@ class OrderController extends Controller
 
         return redirect()->back()
             ->with('status', "Pembayaran pesanan #{$order->order_code} telah ditolak. Alasan: {$validated['payment_notes']}");
+    }
+
+    /**
+     * Permanently delete a cancelled or pending+unpaid order (Super Admin only).
+     */
+    public function destroy(Order $order): RedirectResponse
+    {
+        $errorMessage = null;
+        $orderCode = $order->order_code;
+        $proofPath = null;
+
+        DB::transaction(function () use ($order, &$errorMessage, &$orderCode, &$proofPath): void {
+            $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $orderCode = $lockedOrder->order_code;
+
+            $isDeletable = $lockedOrder->status === 'cancelled'
+                || ($lockedOrder->status === 'pending' && ($lockedOrder->payment_status ?? 'unpaid') === 'unpaid');
+
+            if (! $isDeletable) {
+                $errorMessage = "Pesanan #{$orderCode} tidak dapat dihapus karena sudah dibayar, menunggu verifikasi, atau sedang diproses/selesai. Gunakan status Dibatalkan terlebih dahulu jika diperlukan.";
+
+                return;
+            }
+
+            // Kembalikan stok jika pesanan masih pending (belum pernah dibatalkan).
+            if ($lockedOrder->status !== 'cancelled') {
+                foreach ($lockedOrder->items()->with('product')->get() as $item) {
+                    $item->product?->increment('stock', $item->quantity);
+                }
+            }
+
+            $proofPath = $lockedOrder->payment_proof;
+            $lockedOrder->items()->delete();
+            $lockedOrder->delete();
+        });
+
+        if ($errorMessage !== null) {
+            return redirect()->back()->withErrors(['delete' => $errorMessage]);
+        }
+
+        if (! empty($proofPath) && Storage::disk('public')->exists($proofPath)) {
+            Storage::disk('public')->delete($proofPath);
+        }
+
+        return redirect()->route('admin.orders.index')
+            ->with('status', "Pesanan #{$orderCode} berhasil dihapus permanen.");
     }
 }

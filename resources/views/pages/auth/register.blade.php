@@ -348,13 +348,17 @@
         <!-- ========================================== -->
         <div class="w-full lg:w-1/2 flex flex-col justify-between p-4 sm:p-6 lg:p-7 xl:p-8 bg-white overflow-y-auto">
             
-            <!-- Top Navigation: Back to Home -->
-            <div class="flex items-center shrink-0">
+            <!-- Top Navigation: Back to Home & Mobile Logo -->
+            <div class="flex items-center justify-between shrink-0">
                 <a href="{{ route('home') }}" 
                    class="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 hover:text-[#f97316] transition-colors px-2.5 py-1 -ml-2 rounded-full hover:bg-orange-50">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                     <span>Kembali ke Beranda</span>
                 </a>
+
+                <div class="lg:hidden flex items-center">
+                    <img src="{{ asset('images/logo-text-only.png') }}" alt="MEOW Pet Shop" class="h-6 w-auto object-contain">
+                </div>
             </div>
 
             <!-- Form Wrapper -->
@@ -412,7 +416,7 @@
                                    required 
                                    autocomplete="name"
                                    placeholder="Contoh: Budi Santoso" 
-                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border {{ $errors->has('name') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border {{ $errors->has('name') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-base sm:text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                         </div>
                         @error('name')
                             <p class="text-[11px] font-medium text-rose-600 mt-1">{{ $message }}</p>
@@ -435,7 +439,7 @@
                                    required 
                                    autocomplete="tel"
                                    placeholder="0812-3456-7890" 
-                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border {{ $errors->has('phone') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border {{ $errors->has('phone') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-base sm:text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                         </div>
                         @error('phone')
                             <p class="text-[11px] font-medium text-rose-600 mt-1">{{ $message }}</p>
@@ -458,7 +462,7 @@
                                    required 
                                    autocomplete="email"
                                    placeholder="nama@email.com" 
-                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border {{ $errors->has('email') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border {{ $errors->has('email') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-base sm:text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                         </div>
                         @error('email')
                             <p class="text-[11px] font-medium text-rose-600 mt-1">{{ $message }}</p>
@@ -482,7 +486,7 @@
                                        required 
                                        autocomplete="new-password"
                                        placeholder="Minimal 8 karakter" 
-                                       class="w-full pl-9.5 pr-9 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                       class="w-full pl-9.5 pr-9 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-base sm:text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                                 
                                 <button type="button" 
                                         id="toggle-password-btn" 
@@ -511,7 +515,7 @@
                                        required 
                                        autocomplete="new-password"
                                        placeholder="Ulangi kata sandi" 
-                                       class="w-full pl-9.5 pr-9 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                       class="w-full pl-9.5 pr-9 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 text-base sm:text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                                 
                                 <button type="button" 
                                         id="toggle-password-confirm-btn" 

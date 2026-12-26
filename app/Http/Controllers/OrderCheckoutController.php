@@ -86,7 +86,7 @@ class OrderCheckoutController extends Controller
             'shipping_maps_link.url' => 'Format tautan Google Maps pengiriman tidak valid.',
         ]);
 
-        $order = DB::transaction(function () use ($validated) {
+        $checkoutResult = DB::transaction(function () use ($validated) {
             $aggregatedQuantities = collect($validated['items'])
                 ->groupBy('id')
                 ->map(fn ($group): int => $group->sum(fn (array $item): int => (int) $item['quantity']));
@@ -156,6 +156,7 @@ class OrderCheckoutController extends Controller
                 'status' => 'pending',
             ]);
 
+            $orderedProductIds = [];
             foreach ($itemsToCreate as $itemData) {
                 OrderItem::create([
                     'order_id' => $order->id,
@@ -166,12 +167,42 @@ class OrderCheckoutController extends Controller
                 ]);
 
                 $itemData['product']->decrement('stock', $itemData['quantity']);
+                $orderedProductIds[] = (string) $itemData['product']->id;
             }
 
-            session()->forget('cart');
+            $orderedProductIds = array_values(array_unique($orderedProductIds));
+            $orderedLookup = array_flip($orderedProductIds);
+            $sessionCart = session('cart', []);
+            if (is_array($sessionCart) && ! empty($sessionCart)) {
+                $remainingCart = array_filter(
+                    $sessionCart,
+                    static function (mixed $item, int|string $key) use ($orderedLookup): bool {
+                        if (is_array($item) && isset($item['id'])) {
+                            return ! isset($orderedLookup[(string) $item['id']]);
+                        }
 
-            return $order;
+                        return ! isset($orderedLookup[(string) $key]);
+                    },
+                    ARRAY_FILTER_USE_BOTH
+                );
+
+                if (empty($remainingCart)) {
+                    session()->forget('cart');
+                } else {
+                    session(['cart' => $remainingCart]);
+                }
+            } else {
+                session()->forget('cart');
+            }
+
+            return [
+                'order' => $order,
+                'ordered_product_ids' => $orderedProductIds,
+            ];
         });
+
+        $order = $checkoutResult['order'];
+        $orderedProductIds = $checkoutResult['ordered_product_ids'];
 
         if ($order->payment_method === 'cod') {
             $statusMessage = $order->delivery_method === 'pickup'
@@ -180,11 +211,11 @@ class OrderCheckoutController extends Controller
 
             return redirect()->route('account.orders.show', $order->order_code)
                 ->with('status', $statusMessage)
-                ->with('clear_cart', true);
+                ->with('clear_cart_ids', $orderedProductIds);
         }
 
         return redirect()->route('orders.payment', $order->id)
             ->with('status', "Pesanan #{$order->order_code} berhasil dibuat! Silakan selesaikan pembayaran.")
-            ->with('clear_cart', true);
+            ->with('clear_cart_ids', $orderedProductIds);
     }
 }

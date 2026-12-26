@@ -1149,6 +1149,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::put('/settings/password', [AdminProfileController::class, 'updatePassword'])->name('settings.password');
     Route::delete('/settings/avatar', [AdminProfileController::class, 'deleteAvatar'])->name('settings.avatar.delete');
 
+    // Khusus Super Admin: Hapus Transaksi (hanya cancelled atau pending+unpaid)
+    Route::middleware('superadmin')->group(function () {
+        Route::delete('/orders/{order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
+        Route::delete('/bookings/{booking}', [AdminBookingController::class, 'destroy'])->name('bookings.destroy');
+    });
+
     // Pengaturan Toko Dinamis (Khusus Super Admin)
     Route::middleware('superadmin')->prefix('settings/store')->name('settings.store.')->group(function () {
         Route::put('/profile', [AdminProfileController::class, 'updateStoreProfile'])->name('profile');

@@ -225,13 +225,13 @@
 
                                     <input type="range" id="price-min-slider" min="0" max="1000000" step="10000" value="{{ $initialMinPrice }}"
                                            class="absolute w-full appearance-none bg-transparent pointer-events-none cursor-pointer z-20
-                                                  [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4.5 [&::-webkit-slider-thumb]:h-4.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#a24d10] [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:transition-transform
-                                                  [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:w-4.5 [&::-moz-range-thumb]:h-4.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#a24d10] [&::-moz-range-thumb]:border-none [&::-moz-range-thumb]:shadow-md [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:hover:scale-110 [&::-moz-range-thumb]:transition-transform">
+                                                  [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#a24d10] [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:transition-transform
+                                                  [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#a24d10] [&::-moz-range-thumb]:border-none [&::-moz-range-thumb]:shadow-md [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:hover:scale-110 [&::-moz-range-thumb]:transition-transform">
 
                                     <input type="range" id="price-max-slider" min="0" max="1000000" step="10000" value="{{ $initialMaxPrice }}"
                                            class="absolute w-full appearance-none bg-transparent pointer-events-none cursor-pointer z-20
-                                                  [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4.5 [&::-webkit-slider-thumb]:h-4.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#a24d10] [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:transition-transform
-                                                  [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:w-4.5 [&::-moz-range-thumb]:h-4.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#a24d10] [&::-moz-range-thumb]:border-none [&::-moz-range-thumb]:shadow-md [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:hover:scale-110 [&::-moz-range-thumb]:transition-transform">
+                                                  [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#a24d10] [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:transition-transform
+                                                  [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#a24d10] [&::-moz-range-thumb]:border-none [&::-moz-range-thumb]:shadow-md [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:hover:scale-110 [&::-moz-range-thumb]:transition-transform">
                                 </div>
 
                                 <!-- 3 Tombol Pilihan Cepat Harga -->
@@ -312,7 +312,7 @@
                                        name="search"
                                        value="{{ $search }}"
                                        placeholder="Cari nama produk, obat, atau merek..."
-                                       class="w-full pl-10 pr-8 py-2.5 rounded-xl border border-stone-200 bg-white text-xs sm:text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] shadow-2xs transition-all">
+                                       class="w-full pl-10 pr-8 py-2.5 rounded-xl border border-stone-200 bg-white text-base sm:text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] shadow-2xs transition-all">
                                 <button type="button"
                                         id="clear-search-btn"
                                         class="{{ $search !== '' ? '' : 'hidden' }} absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1 cursor-pointer"
@@ -321,8 +321,8 @@
                                 </button>
                             </div>
 
-                            <!-- Sort Dropdown -->
-                            <div class="flex items-center gap-2 shrink-0">
+                            <!-- Sort Dropdown (Desktop Only; Mobile uses drawer) -->
+                            <div class="hidden lg:flex items-center gap-2 shrink-0">
                                 <label for="product-sort" class="text-xs font-bold text-stone-500 whitespace-nowrap">Urutkan:</label>
                                 <select id="product-sort"
                                         name="sort"
@@ -409,9 +409,9 @@
 
                         <!-- Grid Container -->
                         @if($products->isNotEmpty())
-                        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                        <div id="product-grid" class="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6">
                             @foreach($products as $product)
-                            <div class="product-card hover-lift reveal-on-scroll reveal-delay-1 bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs hover:shadow-xl hover:border-orange-300 transition-all duration-300 flex flex-col h-full group"
+                            <div class="product-card hover-lift reveal-on-scroll reveal-delay-1 bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-stone-200/90 shadow-xs hover:shadow-xl hover:border-orange-300 transition-all duration-300 flex flex-col h-full group"
                                  data-category="{{ $product->category->slug ?? '' }}"
                                  data-brand="{{ $product->brand_slug }}"
                                  data-pet-type="{{ $product->pet_type ?? 'all' }}"
@@ -419,13 +419,13 @@
                                  data-service="instant{{ $product->is_featured ? ',promo' : '' }}"
                                  data-name="{{ strtolower($product->name . ' ' . ($product->category->name ?? '') . ' ' . $product->description) }}">
                                 <div>
-                                    <div class="flex items-center justify-between gap-2 mb-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 mb-2 sm:mb-3">
                                         @if($product->stock > 0)
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                                            <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                                                 In Stock ({{ $product->stock }})
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">
+                                            <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">
                                                 Stok Habis
                                             </span>
                                         @endif
@@ -437,14 +437,14 @@
                                         @endif
                                     </div>
 
-                                    <div class="aspect-square bg-white rounded-xl p-3 flex items-center justify-center overflow-hidden mb-4 border border-stone-100 relative group/img">
+                                    <div class="aspect-square bg-white rounded-xl p-2 sm:p-3 flex items-center justify-center overflow-hidden mb-2.5 sm:mb-4 border border-stone-100 relative group/img">
                                         <a href="{{ route('catalog.show', $product->slug) }}"
                                            class="w-full h-full flex items-center justify-center"
                                            aria-label="Lihat detail {{ $product->name }}">
                                             <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ \App\Models\Product::fallbackImageUrl() }}';" class="w-full h-full object-contain transition-transform duration-500 {{ $product->stock > 0 ? 'group-hover:scale-105' : 'opacity-60 grayscale-[30%]' }}">
                                         </a>
                                         <button type="button"
-                                                class="wishlist-toggle-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-stone-400 hover:text-rose-500 shadow-sm flex items-center justify-center transition-all z-10 active:scale-90 hover:scale-110 cursor-pointer"
+                                                class="wishlist-toggle-btn absolute top-2 right-2 sm:top-3 sm:right-3 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 hover:bg-white text-stone-400 hover:text-rose-500 shadow-sm flex items-center justify-center transition-all z-10 active:scale-90 hover:scale-110 cursor-pointer"
                                                 data-id="{{ $product->id }}"
                                                 data-slug="{{ $product->slug }}"
                                                 data-name="{{ $product->name }}"
@@ -458,41 +458,41 @@
                                     </div>
 
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">{{ $product->category->name ?? 'PRODUK' }}</span>
-                                    <h3 class="font-bold text-[#131b2e] text-sm mt-0.5 line-clamp-2 min-h-[2.5rem]">
+                                    <h3 class="font-bold text-[#131b2e] text-xs sm:text-sm mt-0.5 line-clamp-2 min-h-[2.25rem] sm:min-h-[2.5rem]">
                                         <a href="{{ route('catalog.show', $product->slug) }}" class="hover:text-[#f97316] transition-colors">
                                             {{ $product->name }}
                                         </a>
                                     </h3>
 
-                                    <div class="flex items-center gap-1 text-xs text-stone-500 mt-2 {{ $product->is_vet_recommended ? 'mb-2.5' : 'mb-4' }}">
+                                    <div class="flex flex-wrap items-center gap-1 text-[11px] sm:text-xs text-stone-500 mt-1.5 sm:mt-2 {{ $product->is_vet_recommended ? 'mb-2 sm:mb-2.5' : 'mb-3 sm:mb-4' }}">
                                         <span>⭐ {{ $product->rating }}</span>
                                         <span>({{ $product->sold_count }}+ Terjual)</span>
                                     </div>
 
                                     @if($product->is_vet_recommended)
-                                        <div class="mb-4 space-y-1">
+                                        <div class="mb-3 sm:mb-4 space-y-1">
                                             <span title="Konsultasikan dosis pemakaian dengan dokter hewan kami."
-                                                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-medium">
+                                                  class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] sm:text-[11px] font-medium">
                                                 <i data-lucide="stethoscope" class="w-3 h-3 shrink-0"></i>
                                                 <span>Rekomendasi Dokter</span>
                                             </span>
-                                            <p class="text-[11px] text-slate-500 leading-snug">
+                                            <p class="hidden sm:block text-[11px] text-slate-500 leading-snug">
                                                 Konsultasikan dosis pemakaian dengan dokter hewan kami.
                                             </p>
                                         </div>
                                     @endif
                                 </div>
 
-                                <div class="pt-4 mt-auto border-t border-stone-100 flex items-center justify-between">
-                                    <div>
+                                <div class="pt-3 sm:pt-4 mt-auto border-t border-stone-100 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
                                         @if($product->original_price)
-                                            <span class="text-[10px] text-stone-400 line-through">Rp {{ number_format($product->original_price, 0, ',', '.') }}</span>
+                                            <span class="text-[10px] text-stone-400 line-through block">Rp {{ number_format($product->original_price, 0, ',', '.') }}</span>
                                         @endif
-                                        <span class="text-base font-extrabold text-[#131b2e] block">{{ $product->formatted_price }}</span>
+                                        <span class="text-sm sm:text-base font-extrabold text-[#131b2e] block truncate">{{ $product->formatted_price }}</span>
                                     </div>
                                     @if($product->stock > 0)
                                         <button type="button"
-                                                class="add-to-cart-btn w-10 h-10 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white flex items-center justify-center shadow-md shadow-orange-500/20 active:scale-90 hover:scale-110 hover:shadow-lg transition-all duration-200 cursor-pointer"
+                                                class="add-to-cart-btn w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white flex items-center justify-center shadow-md shadow-orange-500/20 active:scale-90 hover:scale-110 hover:shadow-lg transition-all duration-200 cursor-pointer"
                                                 data-id="{{ $product->id }}"
                                                 data-slug="{{ $product->slug }}"
                                                 data-name="{{ $product->name }}"
@@ -501,16 +501,16 @@
                                                 data-image="{{ $product->image_url }}"
                                                 title="Tambah ke Keranjang"
                                                 aria-label="Tambah ke Keranjang">
-                                            <i data-lucide="shopping-bag" class="w-4 h-4 pointer-events-none"></i>
+                                            <i data-lucide="shopping-bag" class="w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none"></i>
                                         </button>
                                     @else
                                         <button type="button"
                                                 disabled
                                                 aria-disabled="true"
-                                                class="w-10 h-10 rounded-full bg-slate-300 text-white flex items-center justify-center cursor-not-allowed"
+                                                class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-full bg-slate-300 text-white flex items-center justify-center cursor-not-allowed"
                                                 title="Stok Habis"
                                                 aria-label="Stok Habis">
-                                            <i data-lucide="shopping-bag" class="w-4 h-4 pointer-events-none"></i>
+                                            <i data-lucide="shopping-bag" class="w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none"></i>
                                         </button>
                                     @endif
                                 </div>
@@ -535,7 +535,7 @@
 
                         @if($products->hasPages())
                         <div id="catalog-pagination" class="mt-8 pt-6 border-t border-stone-200/80">
-                            {{ $products->onEachSide(1)->links() }}
+                            {{ $products->onEachSide(1)->links('vendor.pagination.meow') }}
                         </div>
                         @endif
 
@@ -806,9 +806,16 @@
             fetchCatalogResults(buildCatalogUrl(page), options);
         }
 
+        let filterBackdropTimer = null;
+
         function openFilterDrawer() {
             if (filterDrawerBackdrop) {
-                filterDrawerBackdrop.classList.remove('hidden');
+                if (filterBackdropTimer) {
+                    clearTimeout(filterBackdropTimer);
+                    filterBackdropTimer = null;
+                }
+                filterDrawerBackdrop.classList.remove('hidden', 'drawer-fade-out');
+                filterDrawerBackdrop.classList.add('drawer-fade-in');
             }
             if (filterCard) {
                 filterCard.classList.remove('translate-x-full', 'pointer-events-none');
@@ -819,7 +826,17 @@
 
         function closeFilterDrawer() {
             if (filterDrawerBackdrop) {
-                filterDrawerBackdrop.classList.add('hidden');
+                if (filterBackdropTimer) {
+                    clearTimeout(filterBackdropTimer);
+                    filterBackdropTimer = null;
+                }
+                filterDrawerBackdrop.classList.remove('drawer-fade-in');
+                filterDrawerBackdrop.classList.add('drawer-fade-out');
+                filterBackdropTimer = setTimeout(() => {
+                    filterDrawerBackdrop.classList.add('hidden');
+                    filterDrawerBackdrop.classList.remove('drawer-fade-out');
+                    filterBackdropTimer = null;
+                }, 250);
             }
             if (filterCard) {
                 filterCard.classList.add('translate-x-full', 'pointer-events-none');

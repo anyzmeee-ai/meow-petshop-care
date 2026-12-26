@@ -42,10 +42,10 @@
 
                     <!-- Featured Content -->
                     <div class="lg:col-span-6 space-y-4">
-                        <div class="flex items-center gap-3 text-xs text-stone-500">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
                             <span class="flex items-center gap-1 font-semibold text-[#f97316]">
                                 <i data-lucide="user" class="w-3.5 h-3.5"></i>
-                                {{ $featuredPost->user->name ?? 'drh. Maya Sartika' }}
+                                {{ $featuredPost->user->name ?? config('store.lead_vet', 'drh. Ratih Pangestika') }}
                             </span>
                             <span>•</span>
                             <span class="flex items-center gap-1">
@@ -123,7 +123,7 @@
                 <!-- Instant Search Input -->
                 <div class="relative w-full lg:w-60 xl:w-72 shrink-0">
                     <input type="text" id="blog-search" placeholder="Cari artikel, topik..."
-                           class="w-full pl-9 pr-4 py-2 rounded-full border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                           class="w-full pl-9 pr-4 py-2 rounded-full border border-stone-200 bg-stone-50 text-base sm:text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                     <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-2.5"></i>
                 </div>
 

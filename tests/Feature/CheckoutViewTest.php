@@ -90,11 +90,12 @@ class CheckoutViewTest extends TestCase
         $response->assertSee('id="shipping-map"', false);
         $response->assertSee('h-56 w-full rounded-xl border border-slate-200 overflow-hidden', false);
         $response->assertSee('id="shipping_maps_link"', false);
-        $response->assertSee('Cari jalan/kelurahan di Purwokerto...', false);
+        $response->assertDontSee('id="shipping-map-search"', false);
+        $response->assertDontSee('Cek di Google Maps', false);
         $response->assertSee('Gunakan Lokasi Saya (GPS)', false);
-        $response->assertSee('Cek di Google Maps', false);
         $response->assertSee('invalidateSize()', false);
-        $response->assertSee('nominatim.openstreetmap.org/search', false);
+        $response->assertSee('nominatim.openstreetmap.org/reverse', false);
+        $response->assertSee('(Wajib diisi)', false);
 
         $response->assertSee('id="checkout-edit-cart-btn"', false);
         $response->assertSee('openCheckoutCartEditor()', false);

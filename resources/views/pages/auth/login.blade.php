@@ -423,7 +423,7 @@
                                    required 
                                    autocomplete="username"
                                    placeholder="nama@email.com atau username" 
-                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border {{ $errors->has('username') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                   class="w-full pl-9.5 pr-4 py-2.5 rounded-xl border {{ $errors->has('username') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-base sm:text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                         </div>
                         @error('username')
                             <p class="text-[11px] font-medium text-rose-600 mt-1">{{ $message }}</p>
@@ -445,7 +445,7 @@
                                    required 
                                    autocomplete="current-password"
                                    placeholder="Masukkan kata sandi Anda" 
-                                   class="w-full pl-9.5 pr-9 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
+                                   class="w-full pl-9.5 pr-9 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-rose-400 bg-rose-50/40' : 'border-stone-200 bg-stone-50/70' }} text-base sm:text-sm text-[#131b2e] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-transparent focus:bg-white transition-all">
                             
                             <button type="button" 
                                     id="toggle-password-btn" 

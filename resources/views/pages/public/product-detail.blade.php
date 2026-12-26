@@ -23,7 +23,7 @@
         </nav>
 
         <!-- Product Showcase Card -->
-        <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm p-6 sm:p-8 lg:p-10">
+        <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm p-4 sm:p-8 lg:p-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
 
                 <!-- Product Image Frame -->
@@ -133,7 +133,7 @@
                                        value="1"
                                        min="1"
                                        max="{{ max(1, $product->stock) }}"
-                                       class="w-14 h-10 text-center text-sm font-bold text-[#131b2e] border-x border-stone-200 focus:outline-none">
+                                       class="w-14 h-10 text-center text-base sm:text-sm font-bold text-[#131b2e] border-x border-stone-200 focus:outline-none">
                                 <button type="button"
                                         onclick="adjustDetailQty(1)"
                                         class="w-10 h-10 flex items-center justify-center text-stone-600 hover:bg-stone-100 font-bold cursor-pointer"
@@ -178,21 +178,21 @@
                 <h2 class="text-xl font-extrabold text-[#131b2e]">Produk Terkait Lainnya</h2>
                 <a href="{{ route('catalog') }}" class="text-xs font-bold text-[#f97316] hover:underline">Lihat Semua →</a>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                 @foreach($relatedProducts as $related)
-                <div class="bg-white rounded-3xl p-4 border border-stone-200/90 shadow-xs hover:shadow-lg hover:border-orange-300 transition-all flex flex-col h-full group">
-                    <div class="aspect-square bg-white rounded-xl p-3 flex items-center justify-center overflow-hidden mb-3 border border-stone-100 relative">
+                <div class="bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 border border-stone-200/90 shadow-xs hover:shadow-lg hover:border-orange-300 transition-all flex flex-col h-full group">
+                    <div class="aspect-square bg-white rounded-xl p-2 sm:p-3 flex items-center justify-center overflow-hidden mb-2.5 sm:mb-3 border border-stone-100 relative">
                         <a href="{{ route('catalog.show', $related->slug) }}" class="w-full h-full flex items-center justify-center">
                             <img src="{{ $related->image_url }}" alt="{{ $related->name }}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ \App\Models\Product::fallbackImageUrl() }}';" class="w-full h-full object-contain transition-transform duration-300 {{ $related->stock > 0 ? 'group-hover:scale-105' : 'opacity-60 grayscale-[30%]' }}">
                         </a>
                     </div>
-                    <h3 class="font-bold text-[#131b2e] text-sm line-clamp-2 min-h-[2.5rem]">
+                    <h3 class="font-bold text-[#131b2e] text-xs sm:text-sm line-clamp-2 min-h-[2.25rem] sm:min-h-[2.5rem]">
                         <a href="{{ route('catalog.show', $related->slug) }}" class="hover:text-[#f97316] transition-colors">
                             {{ $related->name }}
                         </a>
                     </h3>
-                    <div class="pt-3 mt-auto border-t border-stone-100 flex items-center justify-between">
-                        <span class="text-sm font-extrabold text-[#131b2e]">{{ $related->formatted_price }}</span>
+                    <div class="pt-3 mt-auto border-t border-stone-100 flex items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-extrabold text-[#131b2e] truncate">{{ $related->formatted_price }}</span>
                         @if($related->stock > 0)
                             <button type="button"
                                     class="add-to-cart-btn w-9 h-9 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white flex items-center justify-center shadow-sm cursor-pointer"

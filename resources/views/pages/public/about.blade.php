@@ -31,11 +31,11 @@
                     </div>
 
                     <!-- Stats Highlight with Interactive Animated Counters -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4 pt-2">
                         @foreach ($about['stats'] as $sIdx => $stat)
-                        <div class="reveal-on-scroll reveal-delay-{{ ($sIdx % 4) + 1 }} hover-lift p-5 rounded-2xl bg-white border border-stone-200/80 shadow-xs hover:border-orange-300 hover:shadow-lg transition-all duration-300 group">
+                        <div class="reveal-on-scroll reveal-delay-{{ ($sIdx % 4) + 1 }} hover-lift p-4 sm:p-5 rounded-2xl bg-white border border-stone-200/80 shadow-xs hover:border-orange-300 hover:shadow-lg transition-all duration-300 group">
                             <div class="flex items-baseline gap-1">
-                                <span class="text-3xl sm:text-4xl font-extrabold text-[#f97316] tracking-tight stat-counter" data-target="{{ (int) $stat['target'] }}" data-suffix="{{ $stat['suffix'] }}">0</span>
+                                <span class="text-2xl sm:text-4xl font-extrabold text-[#f97316] tracking-tight stat-counter" data-target="{{ (int) $stat['target'] }}" data-suffix="{{ $stat['suffix'] }}">0</span>
                             </div>
                             <h4 class="font-bold text-sm text-[#131b2e] mt-1 group-hover:text-[#f97316] transition-colors">{{ $stat['label'] }}</h4>
                             <p class="text-xs text-stone-500 mt-0.5">{{ $stat['subtitle'] }}</p>
@@ -54,7 +54,7 @@
                         </div>
 
                         <!-- Floating Decorative Badge -->
-                        <div class="absolute -bottom-4 -left-4 sm:bottom-6 sm:-left-6 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-xl border border-stone-200/90 flex items-center gap-3.5 animate-float-gentle max-w-[270px]">
+                        <div class="absolute bottom-3 left-3 sm:bottom-6 sm:-left-6 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 shadow-xl border border-stone-200/90 flex items-center gap-3 sm:gap-3.5 animate-float-gentle max-w-[calc(100%-1.5rem)] sm:max-w-[270px]">
                             <div class="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center text-[#f97316] shrink-0 shadow-xs">
                                 <i data-lucide="shield-check" class="w-5 h-5"></i>
                             </div>
@@ -215,9 +215,9 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 @foreach ($about['gallery'] as $gIdx => $photo)
-                <div class="reveal-on-scroll reveal-delay-{{ ($gIdx % 4) + 1 }} hover-lift rounded-2xl overflow-hidden border border-stone-200 shadow-xs hover:border-orange-300 hover:shadow-xl group relative h-64 transition-all duration-300">
+                <div class="reveal-on-scroll reveal-delay-{{ ($gIdx % 4) + 1 }} hover-lift rounded-2xl overflow-hidden border border-stone-200 shadow-xs hover:border-orange-300 hover:shadow-xl group relative h-44 sm:h-64 transition-all duration-300">
                     <img src="{{ \App\Support\WebsiteContent::imageUrl($photo['image']) }}" alt="{{ $photo['title'] }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-4">
                         <div class="transform group-hover:-translate-y-1 transition-transform duration-300">
