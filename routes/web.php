@@ -111,17 +111,22 @@ Route::get('/booking', function () use ($getClinicalVetServices) {
     })->all();
 
     $operationalSlots = [
-        ['value' => 'Pagi 09:00 WIB', 'time' => '09:00 WIB', 'session' => 'pagi'],
-        ['value' => 'Pagi 11:00 WIB', 'time' => '11:00 WIB', 'session' => 'pagi'],
-        ['value' => 'Siang 13:30 WIB', 'time' => '13:30 WIB', 'session' => 'siang'],
-        ['value' => 'Sore 15:30 WIB', 'time' => '15:30 WIB', 'session' => 'sore'],
-        ['value' => 'Sore 17:00 WIB', 'time' => '17:00 WIB', 'session' => 'sore'],
-        ['value' => 'Malam 18:30 WIB', 'time' => '18:30 WIB', 'session' => 'sore'],
+        ['value' => 'Pagi 09:00 WIB', 'time' => '09:00 WIB', 'session' => 'pagi', 'minutes' => 9 * 60],
+        ['value' => 'Pagi 11:00 WIB', 'time' => '11:00 WIB', 'session' => 'pagi', 'minutes' => 11 * 60],
+        ['value' => 'Siang 13:30 WIB', 'time' => '13:30 WIB', 'session' => 'siang', 'minutes' => (13 * 60) + 30],
+        ['value' => 'Sore 15:30 WIB', 'time' => '15:30 WIB', 'session' => 'sore', 'minutes' => (15 * 60) + 30],
+        ['value' => 'Sore 17:00 WIB', 'time' => '17:00 WIB', 'session' => 'sore', 'minutes' => 17 * 60],
+        ['value' => 'Malam 18:30 WIB', 'time' => '18:30 WIB', 'session' => 'sore', 'minutes' => (18 * 60) + 30],
     ];
+
+    $appTz = config('app.timezone', 'Asia/Jakarta');
+    $nowWib = Carbon::now($appTz);
+    $todayIso = $nowWib->toDateString();
+    $currentMinutesWib = ($nowWib->hour * 60) + $nowWib->minute;
 
     $upcomingBookings = Booking::query()
         ->where('status', '!=', 'cancelled')
-        ->whereDate('booking_date', '>=', now()->toDateString())
+        ->whereDate('booking_date', '>=', $todayIso)
         ->get(['booking_date', 'session_time', 'special_notes']);
 
     $bookedSlotsByDate = [];
@@ -144,14 +149,85 @@ Route::get('/booking', function () use ($getClinicalVetServices) {
         }
     }
 
-    $bookedSlots = $bookedSlotsByDate[now()->toDateString()] ?? [];
+    $bookedSlots = $bookedSlotsByDate[$todayIso] ?? [];
+    $pastSlotsToday = collect($operationalSlots)
+        ->filter(fn (array $slot): bool => $slot['minutes'] <= $currentMinutesWib)
+        ->pluck('value')
+        ->values()
+        ->all();
+
+    // Ketersediaan kamar / kandang hotel untuk Boarding & Paket Kombo
+    $dbRooms = Schema::hasTable('hotel_rooms')
+        ? HotelRoom::query()->active()->ordered()->get(['id', 'code', 'tier'])
+        : collect();
+
+    $activeRooms = $dbRooms->isNotEmpty()
+        ? $dbRooms->map(static fn (HotelRoom $room): array => [
+            'id' => $room->id,
+            'code' => $room->code,
+            'tier' => $room->tier === 'vip' ? 'vip' : 'standard',
+        ])->values()
+        : collect(config('store.hotel_rooms', []))->map(static fn (array $room): array => [
+            'id' => null,
+            'code' => $room['code'],
+            'tier' => ($room['tier'] ?? 'standard') === 'vip' ? 'vip' : 'standard',
+        ])->values();
+
+    $hotelRoomInventory = [
+        'total' => $activeRooms->count(),
+        'vip' => $activeRooms->where('tier', 'vip')->count(),
+        'standard' => $activeRooms->where('tier', 'standard')->count(),
+    ];
+
+    $activeStayRanges = Booking::with(['servicePackage:id,name,service_type', 'hotelRoom:id,tier'])
+        ->whereIn('status', ['pending', 'confirmed', 'picked_up', 'in_progress', 'delivering'])
+        ->where(function ($query): void {
+            $query->whereHas('servicePackage', function ($q): void {
+                $q->whereIn('service_type', ['boarding', 'hotel', 'combo']);
+            })->orWhereNotNull('hotel_room_id')
+                ->orWhereNotNull('check_out_date')
+                ->orWhere('special_notes', 'like', '%Paket Kombo:%');
+        })
+        ->get(['id', 'service_package_id', 'hotel_room_id', 'booking_date', 'check_out_date', 'duration_nights', 'duration_days', 'special_notes'])
+        ->map(function (Booking $booking): array {
+            $start = Carbon::parse($booking->booking_date)->startOfDay();
+            if ($booking->check_out_date) {
+                $end = Carbon::parse($booking->check_out_date)->startOfDay();
+            } else {
+                $nights = max(1, (int) ($booking->duration_nights ?? $booking->duration_days ?? 1));
+                $end = $start->copy()->addDays($nights);
+            }
+            if ($end->lessThanOrEqualTo($start)) {
+                $end = $start->copy()->addDay();
+            }
+
+            $tier = $booking->hotelRoom?->tier
+                ?? (str_contains(strtolower((string) ($booking->servicePackage?->name ?? '')), 'vip') ? 'vip' : 'standard');
+
+            return [
+                'start' => $start->toDateString(),
+                'end' => $end->toDateString(),
+                'tier' => $tier === 'vip' ? 'vip' : 'standard',
+            ];
+        })
+        ->filter(fn (array $range): bool => $range['end'] > $todayIso)
+        ->values()
+        ->all();
+
+    $pickupDeliveryFee = max(0, (int) store_setting('shipping_flat_fee', 15000));
 
     return view('pages.public.booking', compact(
         'servicePackages',
         'clinicalVetServices',
         'operationalSlots',
         'bookedSlots',
-        'bookedSlotsByDate'
+        'bookedSlotsByDate',
+        'pastSlotsToday',
+        'todayIso',
+        'currentMinutesWib',
+        'hotelRoomInventory',
+        'activeStayRanges',
+        'pickupDeliveryFee'
     ));
 })->name('booking');
 
@@ -293,7 +369,9 @@ Route::post('/booking', function (Request $request) use ($getClinicalVetServices
             'service_package_id' => 'Paket layanan yang dipilih sedang tidak tersedia. Silakan pilih paket lain.',
         ]);
     }
-    $deliveryFee = ($serviceMethod === 'pickup_delivery') ? 15000 : 0;
+    $deliveryFee = ($serviceMethod === 'pickup_delivery')
+        ? max(0, (int) store_setting('shipping_flat_fee', 15000))
+        : 0;
     $durationDays = $durationNights ?? max(1, (int) ($request->input('duration_days', 1)));
 
     $comboSummaryNote = null;
@@ -371,10 +449,64 @@ Route::post('/booking', function (Request $request) use ($getClinicalVetServices
 
     $bookingCode = 'BK-'.strtoupper(Str::random(6));
 
+    // Validasi slot jam yang sudah terlewat untuk hari ini (timezone WIB / Asia/Jakarta).
+    $appTz = config('app.timezone', 'Asia/Jakarta');
+    $nowWib = Carbon::now($appTz);
+    $slotValue = trim((string) $request->input('booking_slot', ''));
+    if ($slotValue !== '' && $bookingDate === $nowWib->toDateString() && preg_match('/(\d{2}):(\d{2})/', $slotValue, $timeMatch)) {
+        $slotMinutes = ((int) $timeMatch[1] * 60) + (int) $timeMatch[2];
+        $nowMinutes = ($nowWib->hour * 60) + $nowWib->minute;
+        if ($slotMinutes <= $nowMinutes) {
+            throw ValidationException::withMessages([
+                'booking_slot' => 'Slot '.$slotValue.' untuk hari ini sudah terlewat. Silakan pilih slot jam berikutnya atau tanggal lain.',
+            ]);
+        }
+    }
+
+    // Validasi ketersediaan kamar / kandang hotel untuk layanan menginap.
+    if ($isStayService && $checkOutDate !== null) {
+        $totalActiveRooms = Schema::hasTable('hotel_rooms')
+            ? HotelRoom::query()->active()->count()
+            : count(config('store.hotel_rooms', []));
+
+        if ($totalActiveRooms > 0) {
+            $stayStart = Carbon::parse($bookingDate)->startOfDay();
+            $stayEnd = Carbon::parse($checkOutDate)->startOfDay();
+
+            $occupiedCount = Booking::query()
+                ->whereIn('status', ['pending', 'confirmed', 'picked_up', 'in_progress', 'delivering'])
+                ->where(function ($query): void {
+                    $query->whereHas('servicePackage', function ($q): void {
+                        $q->whereIn('service_type', ['boarding', 'hotel', 'combo']);
+                    })->orWhereNotNull('hotel_room_id')
+                        ->orWhereNotNull('check_out_date')
+                        ->orWhere('special_notes', 'like', '%Paket Kombo:%');
+                })
+                ->get(['booking_date', 'check_out_date', 'duration_nights', 'duration_days'])
+                ->filter(function (Booking $other) use ($stayStart, $stayEnd): bool {
+                    $otherStart = Carbon::parse($other->booking_date)->startOfDay();
+                    $otherEnd = $other->check_out_date
+                        ? Carbon::parse($other->check_out_date)->startOfDay()
+                        : $otherStart->copy()->addDays(max(1, (int) ($other->duration_nights ?? $other->duration_days ?? 1)));
+                    if ($otherEnd->lessThanOrEqualTo($otherStart)) {
+                        $otherEnd = $otherStart->copy()->addDay();
+                    }
+
+                    return $otherStart->lessThan($stayEnd) && $otherEnd->greaterThan($stayStart);
+                })
+                ->count();
+
+            if ($occupiedCount >= $totalActiveRooms) {
+                throw ValidationException::withMessages([
+                    'check_out_date' => 'Mohon maaf, seluruh kamar penitipan pada rentang tanggal tersebut sudah penuh. Silakan pilih tanggal lain.',
+                ]);
+            }
+        }
+    }
+
     // Kapasitas slot ditegakkan di server (sebelumnya hanya tampilan):
     // satu slot jam per tanggal. Kunci cache menahan dua request bersamaan
     // sampai booking pertama tersimpan, jadi tidak bisa double-booking.
-    $slotValue = trim((string) $request->input('booking_slot', ''));
     $slotLock = null;
     if ($slotValue !== '') {
         $slotLock = Cache::lock('booking-slot:'.$bookingDate.':'.md5($slotValue), 10);

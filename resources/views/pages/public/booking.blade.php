@@ -10,15 +10,22 @@
 @section('content')
 @php
     $operationalSlots = $operationalSlots ?? [
-        ['value' => 'Pagi 09:00 WIB', 'time' => '09:00 WIB', 'session' => 'pagi'],
-        ['value' => 'Pagi 11:00 WIB', 'time' => '11:00 WIB', 'session' => 'pagi'],
-        ['value' => 'Siang 13:30 WIB', 'time' => '13:30 WIB', 'session' => 'siang'],
-        ['value' => 'Sore 15:30 WIB', 'time' => '15:30 WIB', 'session' => 'sore'],
-        ['value' => 'Sore 17:00 WIB', 'time' => '17:00 WIB', 'session' => 'sore'],
-        ['value' => 'Malam 18:30 WIB', 'time' => '18:30 WIB', 'session' => 'sore'],
+        ['value' => 'Pagi 09:00 WIB', 'time' => '09:00 WIB', 'session' => 'pagi', 'minutes' => 9 * 60],
+        ['value' => 'Pagi 11:00 WIB', 'time' => '11:00 WIB', 'session' => 'pagi', 'minutes' => 11 * 60],
+        ['value' => 'Siang 13:30 WIB', 'time' => '13:30 WIB', 'session' => 'siang', 'minutes' => (13 * 60) + 30],
+        ['value' => 'Sore 15:30 WIB', 'time' => '15:30 WIB', 'session' => 'sore', 'minutes' => (15 * 60) + 30],
+        ['value' => 'Sore 17:00 WIB', 'time' => '17:00 WIB', 'session' => 'sore', 'minutes' => 17 * 60],
+        ['value' => 'Malam 18:30 WIB', 'time' => '18:30 WIB', 'session' => 'sore', 'minutes' => (18 * 60) + 30],
     ];
     $bookedSlots = $bookedSlots ?? [];
     $bookedSlotsByDate = $bookedSlotsByDate ?? [];
+    $pastSlotsToday = $pastSlotsToday ?? [];
+    $nowWibFallback = \Carbon\Carbon::now(config('app.timezone', 'Asia/Jakarta'));
+    $todayIso = $todayIso ?? $nowWibFallback->toDateString();
+    $currentMinutesWib = $currentMinutesWib ?? (($nowWibFallback->hour * 60) + $nowWibFallback->minute);
+    $hotelRoomInventory = $hotelRoomInventory ?? ['total' => 0, 'vip' => 0, 'standard' => 0];
+    $activeStayRanges = $activeStayRanges ?? [];
+    $pickupDeliveryFee = $pickupDeliveryFee ?? max(0, (int) store_setting('shipping_flat_fee', 15000));
     $dbVetPackages = isset($servicePackages) ? $servicePackages->where('service_type', 'vet')->values() : collect();
     $vetPackages = $dbVetPackages->isNotEmpty()
         ? $dbVetPackages->map(fn ($pkg): array => [
@@ -66,6 +73,10 @@
                     
                     <form id="booking-form" method="POST" action="{{ route('booking.post') }}" onsubmit="event.preventDefault(); submitBooking();">
                         @csrf
+                        <p class="mb-6 text-xs text-slate-600 bg-orange-50/60 border border-orange-200/80 rounded-2xl px-4 py-2.5 flex items-center gap-2">
+                            <i data-lucide="asterisk" class="w-3.5 h-3.5 text-rose-500 shrink-0"></i>
+                            <span>Kolom bertanda <span class="text-rose-500 font-bold">* (Wajib diisi)</span> harus dilengkapi sebelum menyelesaikan reservasi.</span>
+                        </p>
                         
                         <!-- STEP 1: Pilih Tipe Layanan Utama -->
                         <div class="space-y-4">
@@ -211,6 +222,15 @@
                                     <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                     <span>Pilihan Kamar Hotel Penitipan Ber-AC:</span>
                                 </p>
+
+                                <!-- Informasi Ketersediaan Kandang / Kamar Hotel Dinamis -->
+                                <div id="hotel-room-availability-banner" class="hidden rounded-2xl border px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <i data-lucide="bed-double" class="w-4 h-4 shrink-0"></i>
+                                        <span id="hotel-room-availability-text" class="font-bold">Memuat ketersediaan kamar...</span>
+                                    </div>
+                                    <span id="hotel-room-availability-detail" class="text-[11px] font-semibold"></span>
+                                </div>
                                 
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     @forelse($hotelPackages as $pkg)
@@ -241,7 +261,7 @@
                                            class="mt-1 w-4 h-4 rounded text-[#f97316] focus:ring-[#f97316] border-stone-300 cursor-pointer"
                                            onchange="togglePickupField()">
                                     <label for="pickup_service" class="cursor-pointer text-xs leading-relaxed">
-                                        <span class="font-bold text-[#131b2e] block text-sm">🛵 Butuh Layanan Antar-Jemput Anabul (Area Purwokerto &amp; Sekitarnya)?</span>
+                                        <span class="font-bold text-[#131b2e] block text-sm">🛵 Butuh Layanan Antar-Jemput Anabul (Area Purwokerto &amp; Sekitarnya)? <span class="text-[#f97316] font-extrabold">(+Rp {{ number_format($pickupDeliveryFee, 0, ',', '.') }})</span></span>
                                         <span class="text-stone-600">Petugas kami siap menjemput anabul langsung ke rumah Anda di wilayah Bancarkembar, Purwokerto Timur/Barat/Utara/Selatan.</span>
                                     </label>
                                 </div>
@@ -249,37 +269,21 @@
                                 <!-- Panel Input Alamat Dinamis (Muncul saat checkbox dicentang) -->
                                 <div id="pickup-address-wrapper" class="hidden pt-3 border-t border-orange-200/80 space-y-3">
                                     <div>
-                                        <label for="pickup_address" class="block text-xs font-bold text-stone-700 mb-1">Alamat Lengkap Penjemputan *</label>
+                                        <label for="pickup_address" class="block text-xs font-bold text-stone-700 mb-1">Alamat Lengkap Penjemputan <span class="text-rose-500">* (Wajib diisi)</span></label>
                                         <textarea id="pickup_address" name="pickup_address" rows="2"
-                                                  placeholder="Contoh: Jl. Ringin Tirto No. 12, Kel. Bancarkembar, Purwokerto Utara"
+                                                  placeholder="Klik peta, geser pin, atau tekan Gunakan Lokasi Saya untuk mengisi otomatis — atau ketik manual"
                                                   class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316]"></textarea>
                                     </div>
 
                                     <!-- Pemilih Titik Lokasi Peta Interaktif (Leaflet.js + OpenStreetMap) -->
                                     <div class="space-y-2.5">
                                         <div class="flex flex-wrap items-center justify-between gap-2">
-                                            <label for="pickup-map-search" class="block text-xs font-bold text-stone-700">
-                                                Tandai Titik Lokasi Penjemputan (Peta) <span class="text-stone-400 font-normal">(Opsional)</span>
-                                            </label>
-                                            <span class="text-[11px] text-stone-500">Klik peta atau geser pin ke titik rumah Anda</span>
-                                        </div>
-
-                                        <div class="flex flex-col sm:flex-row gap-2">
-                                            <div class="flex flex-1 gap-2">
-                                                <input type="text"
-                                                       id="pickup-map-search"
-                                                       placeholder="Cari jalan/kelurahan di Purwokerto..."
-                                                       onkeydown="handlePickupSearchKeydown(event)"
-                                                       class="flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-xs sm:text-sm text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316]">
-                                                <button type="button"
-                                                        id="pickup-map-search-btn"
-                                                        onclick="searchPickupLocation()"
-                                                        class="px-4 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold shadow-xs transition-colors shrink-0 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
-                                                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
-                                                    <span>Cari</span>
-                                                </button>
+                                            <div>
+                                                <span class="block text-xs font-bold text-stone-700">
+                                                    Pilih Lokasi di Peta <span class="text-stone-400 font-normal">(Opsional)</span>
+                                                </span>
+                                                <span class="text-[11px] text-stone-500">Klik peta atau geser pin — alamat lengkap di atas terisi otomatis.</span>
                                             </div>
-
                                             <button type="button"
                                                     id="pickup-gps-btn"
                                                     onclick="useCurrentPickupLocation()"
@@ -296,21 +300,6 @@
                                         </div>
 
                                         <input type="hidden" id="pickup_maps_link" name="pickup_maps_link" value="">
-                                        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-orange-200/80 text-xs">
-                                            <div class="flex items-center gap-2 min-w-0">
-                                                <span id="pickup-coords-dot" class="w-2 h-2 rounded-full bg-stone-300 shrink-0"></span>
-                                                <span id="pickup-coords-status" class="text-stone-500 truncate">
-                                                    Belum ditandai — klik peta, cari lokasi, atau gunakan GPS
-                                                </span>
-                                            </div>
-                                            <a id="pickup-maps-preview-link"
-                                               href="#"
-                                               target="_blank"
-                                               rel="noopener noreferrer"
-                                               class="hidden inline-flex items-center gap-1 text-xs font-bold text-[#f97316] hover:text-[#ea580c] underline decoration-orange-300 shrink-0">
-                                                <span>Cek di Google Maps ↗</span>
-                                            </a>
-                                        </div>
                                     </div>
 
                                     <div>
@@ -322,7 +311,7 @@
 
                                     <p class="text-[11px] text-amber-800/90 flex items-start gap-1.5 leading-relaxed">
                                         <i data-lucide="info" class="w-3.5 h-3.5 text-[#f97316] shrink-0 mt-0.5"></i>
-                                        <span>Estimasi biaya antar-jemput akan dikonfirmasi admin via WhatsApp sesuai jarak dari lokasi toko.</span>
+                                        <span>Biaya layanan antar-jemput flat area lokal Rp {{ number_format($pickupDeliveryFee, 0, ',', '.') }} otomatis ditambahkan ke estimasi biaya. Untuk jarak di luar area lokal, penyesuaian akan dikonfirmasi admin via WhatsApp.</span>
                                     </p>
                                 </div>
                             </div>
@@ -340,14 +329,14 @@
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label for="pet_name" class="block text-xs font-bold text-stone-700 mb-1">Nama Anabul *</label>
+                                    <label for="pet_name" class="block text-xs font-bold text-stone-700 mb-1">Nama Anabul <span class="text-rose-500">* (Wajib diisi)</span></label>
                                     <input type="text" id="pet_name" name="pet_name" required placeholder="Contoh: Mochi / Oyen / Milo"
                                            class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
                                            oninput="calculateSummary()">
                                 </div>
 
                                 <div>
-                                    <span class="block text-xs font-bold text-stone-700 mb-1">Jenis Hewan *</span>
+                                    <span class="block text-xs font-bold text-stone-700 mb-1">Jenis Hewan <span class="text-rose-500">* (Wajib diisi)</span></span>
                                     <div class="grid grid-cols-2 gap-2.5">
                                         <label class="pet-type-pill relative flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border-2 border-orange-500 bg-orange-50/40 text-orange-700 font-semibold ring-1 ring-orange-500/20 text-sm cursor-pointer transition" onclick="selectPetType('kucing')">
                                             <input type="radio" name="pet_type" value="kucing" data-label="Kucing" class="sr-only" checked onchange="selectPetType('kucing')">
@@ -415,7 +404,7 @@
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label for="booking_date" class="block text-xs font-bold text-stone-700 mb-1">Tanggal Kedatangan / Check-in *</label>
+                                    <label for="booking_date" class="block text-xs font-bold text-stone-700 mb-1">Tanggal Kedatangan / Check-in <span class="text-rose-500">* (Wajib diisi)</span></label>
                                     <input type="date" id="booking_date" name="booking_date" required
                                            class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
                                            onchange="handleCheckinDateChange()">
@@ -424,10 +413,10 @@
                                 <!-- Check out date for Hotel / Boarding -->
                                 <div id="checkout-date-wrapper" class="hidden space-y-2">
                                     <div>
-                                        <label for="checkout_date" class="block text-xs font-bold text-stone-700 mb-1">Tanggal Check-out / Penjemputan Boarding *</label>
+                                        <label for="checkout_date" class="block text-xs font-bold text-stone-700 mb-1">Tanggal Check-out / Penjemputan Boarding <span class="text-rose-500">* (Wajib diisi)</span></label>
                                         <input type="date" id="checkout_date" name="check_out_date"
                                                class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
-                                               onchange="calculateSummary()">
+                                               onchange="handleCheckoutDateChange()">
                                     </div>
                                     <div id="duration-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-[#9d4300] text-xs font-bold">
                                         <i data-lucide="moon" class="w-3.5 h-3.5 text-[#f97316]"></i>
@@ -437,34 +426,43 @@
 
                                 <div class="sm:col-span-2 space-y-2">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <label class="block text-xs font-bold text-stone-700">Pilihan Slot Jam *</label>
+                                        <label class="block text-xs font-bold text-stone-700">Pilihan Slot Jam <span class="text-rose-500">* (Wajib diisi)</span></label>
                                         <span class="text-[11px] text-slate-500">Pilih jam kedatangan operasional (09:00 - 18:30 WIB)</span>
                                     </div>
 
                                     <input type="hidden" id="booking_slot" name="booking_slot" value="{{ $operationalSlots[0]['value'] ?? 'Pagi 09:00 WIB' }}" required>
 
                                     <div id="booking-slots-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                        @php $defaultPicked = false; @endphp
                                         @foreach($operationalSlots as $slot)
                                         @php
                                             $isBooked = in_array($slot['value'], $bookedSlots, true);
-                                            $isDefaultSelected = ! $isBooked && $loop->first;
+                                            $isPast = in_array($slot['value'], $pastSlotsToday, true);
+                                            $isDisabled = $isBooked || $isPast;
+                                            $isDefaultSelected = false;
+                                            if (! $isDisabled && ! $defaultPicked) {
+                                                $isDefaultSelected = true;
+                                                $defaultPicked = true;
+                                            }
+                                            $slotMinutes = $slot['minutes'] ?? 0;
                                         @endphp
                                         <button type="button"
                                                 data-slot-value="{{ $slot['value'] }}"
                                                 data-slot-time="{{ $slot['time'] }}"
+                                                data-slot-minutes="{{ $slotMinutes }}"
                                                 onclick="selectTimeSlot('{{ $slot['value'] }}')"
-                                                {{ $isBooked ? 'disabled' : '' }}
-                                                class="time-slot-btn relative flex flex-col items-start justify-between p-3 rounded-2xl text-left transition {{ $isBooked ? 'border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed' : ($isDefaultSelected ? 'border-2 border-orange-500 bg-orange-50/40 text-orange-700 font-semibold cursor-pointer' : 'border border-slate-200 bg-white hover:border-orange-300 text-[#131b2e] cursor-pointer') }}">
+                                                {{ $isDisabled ? 'disabled' : '' }}
+                                                class="time-slot-btn relative flex flex-col items-start justify-between p-3 rounded-2xl text-left transition {{ $isDisabled ? 'border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed' : ($isDefaultSelected ? 'border-2 border-orange-500 bg-orange-50/40 text-orange-700 font-semibold cursor-pointer' : 'border border-slate-200 bg-white hover:border-orange-300 text-[#131b2e] cursor-pointer') }}">
                                             <span class="slot-time text-sm font-bold leading-tight">{{ $slot['time'] }}</span>
-                                            <span class="slot-status text-[10px] font-semibold mt-1 {{ $isBooked ? 'text-slate-400' : 'text-emerald-600' }}">
-                                                {{ $isBooked ? 'Penuh' : 'Tersedia' }}
+                                            <span class="slot-status text-[10px] font-semibold mt-1 {{ $isDisabled ? 'text-slate-400' : 'text-emerald-600' }}">
+                                                {{ $isBooked ? 'Penuh' : ($isPast ? 'Sudah Lewat' : 'Tersedia') }}
                                             </span>
                                         </button>
                                         @endforeach
                                     </div>
 
                                     <p id="slots-full-notice" class="hidden text-xs text-rose-600 font-medium pt-1">
-                                        Semua slot jam pada tanggal ini sudah penuh. Silakan pilih tanggal lain.
+                                        Semua slot jam pada tanggal ini sudah terlewat atau penuh. Silakan pilih tanggal lain.
                                     </p>
                                 </div>
                             </div>
@@ -481,14 +479,14 @@
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label for="owner_name" class="block text-xs font-bold text-stone-700 mb-1">Nama Lengkap Pemilik *</label>
+                                    <label for="owner_name" class="block text-xs font-bold text-stone-700 mb-1">Nama Lengkap Pemilik <span class="text-rose-500">* (Wajib diisi)</span></label>
                                     <input type="text" id="owner_name" name="owner_name" required placeholder="Nama Anda"
                                            class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
                                            oninput="calculateSummary()">
                                 </div>
 
                                 <div>
-                                    <label for="owner_phone" class="block text-xs font-bold text-stone-700 mb-1">Nomor WhatsApp Aktif *</label>
+                                    <label for="owner_phone" class="block text-xs font-bold text-stone-700 mb-1">Nomor WhatsApp Aktif <span class="text-rose-500">* (Wajib diisi)</span></label>
                                     <input type="tel" id="owner_phone" name="owner_phone" required placeholder="Contoh: 081234567890"
                                            class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]"
                                            oninput="calculateSummary()">
@@ -526,8 +524,8 @@
                                     <div class="payment-icon w-9 h-9 rounded-xl bg-orange-100 text-[#f97316] flex items-center justify-center mb-2 transition-colors">
                                         <i data-lucide="store" class="w-5 h-5"></i>
                                     </div>
-                                    <h4 class="font-extrabold text-sm text-[#131b2e]">Bayar di Kasir</h4>
-                                    <p class="text-[11px] text-stone-500 mt-1 leading-snug">Bayar saat kedatangan / selesai treatment di toko MEOW.</p>
+                                    <h4 id="pay-on-site-title" class="font-extrabold text-sm text-[#131b2e]">Bayar di Kasir</h4>
+                                    <p id="pay-on-site-desc" class="text-[11px] text-stone-500 mt-1 leading-snug">Bayar saat kedatangan / selesai treatment di toko MEOW.</p>
                                 </label>
 
                                 <!-- QRIS Toko -->
@@ -610,10 +608,10 @@
                                        onchange="toggleTermsValidationState()"
                                        class="mt-0.5 w-4 h-4 rounded text-[#f97316] focus:ring-[#f97316] border-slate-300 shrink-0 cursor-pointer">
                                 <span class="text-xs text-slate-700 leading-relaxed">
-                                    Saya menyatakan anabul dalam kondisi sehat sesuai syarat, serta telah membaca dan menyetujui
+                                    <span id="terms-consent-text">Saya menyatakan anabul dalam kondisi sehat sesuai syarat, serta telah membaca dan menyetujui</span>
                                     <a href="#ketentuan-reservasi"
                                        onclick="scrollToTerms(event)"
-                                       class="text-[#f97316] font-bold underline decoration-orange-300 hover:text-[#ea580c]">Ketentuan Reservasi MEOW Purwokerto</a>. *
+                                       class="text-[#f97316] font-bold underline decoration-orange-300 hover:text-[#ea580c]">Ketentuan Reservasi MEOW Purwokerto</a>. <span class="text-rose-500 font-semibold">* (Wajib dicentang)</span>
                                 </span>
                             </label>
                             <p id="terms-error-msg" class="hidden text-xs text-rose-600 font-medium pl-1">
@@ -677,7 +675,7 @@
                             <h5>Ketentuan Reservasi MEOW Purwokerto:</h5>
                         </div>
                         <ul class="text-xs text-stone-600 space-y-2 list-disc list-inside leading-relaxed">
-                            <li>Anabul tidak dalam kondisi hamil tua atau sakit virus menular (seperti Panleukopenia).</li>
+                            <li>Khusus <strong>Grooming &amp; Boarding</strong>, anabul tidak dalam kondisi hamil tua atau sakit virus menular (seperti Panleukopenia). Jika anabul sedang sakit, silakan pilih layanan <strong>Dokter Hewan</strong>.</li>
                             <li>Untuk penitipan hotel lebih dari 3 hari, wajib menyertakan buku vaksin.</li>
                             <li>Mohon hadir 10-15 menit sebelum slot waktu reservasi agar penanganan optimal.</li>
                             <li>Pembatalan atau perubahan jadwal mohon konfirmasi via WhatsApp minimal 2 jam sebelumnya.</li>
@@ -719,6 +717,7 @@
     let pickupMap = null;
     let pickupMarker = null;
     const STORE_WHATSAPP_NUMBER = @json(config('store.whatsapp_number'));
+    const PICKUP_DELIVERY_FEE = {{ (int) $pickupDeliveryFee }};
     const SHORT_MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
     function formatDateIndonesian(dateStr) {
@@ -770,14 +769,144 @@
     function handleCheckinDateChange() {
         syncCheckoutMinAndValue();
         renderTimeSlotsForDate();
+        updateHotelRoomAvailability();
+    }
+
+    function handleCheckoutDateChange() {
+        calculateSummary();
+        updateHotelRoomAvailability();
+    }
+
+    const SERVER_TODAY_WIB = @json($todayIso);
+    const SERVER_MINUTES_WIB = {{ (int) $currentMinutesWib }};
+    const HOTEL_ROOM_INVENTORY = @json($hotelRoomInventory);
+    const ACTIVE_STAY_RANGES = @json($activeStayRanges);
+
+    function getCurrentWibDateAndMinutes() {
+        try {
+            const now = new Date();
+            const dateStr = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Jakarta',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).format(now);
+            const parts = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Jakarta',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            }).formatToParts(now);
+            const hour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
+            const minute = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
+            return {
+                date: dateStr || SERVER_TODAY_WIB,
+                minutes: Number.isNaN(hour) || Number.isNaN(minute) ? SERVER_MINUTES_WIB : (hour * 60) + minute
+            };
+        } catch (e) {
+            return { date: SERVER_TODAY_WIB, minutes: SERVER_MINUTES_WIB };
+        }
+    }
+
+    function isSlotPastForDate(dateVal, slotMinutes) {
+        if (!dateVal) return false;
+        const nowWib = getCurrentWibDateAndMinutes();
+        if (dateVal < nowWib.date) return true;
+        if (dateVal > nowWib.date) return false;
+        return Number(slotMinutes) <= nowWib.minutes;
+    }
+
+    function computeAvailableHotelRooms(checkinDate, checkoutDate) {
+        const total = Number(HOTEL_ROOM_INVENTORY.total || 0);
+        const totalVip = Number(HOTEL_ROOM_INVENTORY.vip || 0);
+        const totalStd = Number(HOTEL_ROOM_INVENTORY.standard || 0);
+
+        if (total <= 0) {
+            return { total: 0, available: 0, vipAvailable: 0, vipTotal: 0, stdAvailable: 0, stdTotal: 0 };
+        }
+
+        const effectiveStart = checkinDate || SERVER_TODAY_WIB;
+        const effectiveEnd = checkoutDate && checkoutDate > effectiveStart
+            ? checkoutDate
+            : addDaysToIsoDate(effectiveStart, 1);
+
+        let occupiedVip = 0;
+        let occupiedStd = 0;
+        ACTIVE_STAY_RANGES.forEach(range => {
+            if (!range.start || !range.end) return;
+            if (range.start < effectiveEnd && range.end > effectiveStart) {
+                if (range.tier === 'vip') {
+                    occupiedVip++;
+                } else {
+                    occupiedStd++;
+                }
+            }
+        });
+
+        const totalOccupied = occupiedVip + occupiedStd;
+        const available = Math.max(0, total - totalOccupied);
+        const vipAvailable = Math.max(0, totalVip - occupiedVip);
+        const stdAvailable = Math.max(0, totalStd - occupiedStd);
+
+        return { total, available, vipAvailable, vipTotal: totalVip, stdAvailable, stdTotal: totalStd };
+    }
+
+    function updateHotelRoomAvailability() {
+        const banner = document.getElementById('hotel-room-availability-banner');
+        const textEl = document.getElementById('hotel-room-availability-text');
+        const detailEl = document.getElementById('hotel-room-availability-detail');
+        if (!banner || !textEl || !detailEl) return;
+
+        const selectedService = document.querySelector('input[name="service_type"]:checked')?.value || 'grooming';
+        const isStayService = selectedService === 'hotel' || selectedService === 'combo';
+        if (!isStayService) {
+            banner.classList.add('hidden');
+            return;
+        }
+
+        const checkinDate = document.getElementById('booking_date')?.value || SERVER_TODAY_WIB;
+        const checkoutDate = document.getElementById('checkout_date')?.value || addDaysToIsoDate(checkinDate, 1);
+        const stats = computeAvailableHotelRooms(checkinDate, checkoutDate);
+        const rangeLabel = `${formatDateIndonesian(checkinDate)} - ${formatDateIndonesian(checkoutDate)}`;
+
+        banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-rose-50', 'border-rose-200', 'text-rose-800');
+
+        if (stats.total === 0) {
+            banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+            textEl.textContent = 'Ketersediaan kamar akan dikonfirmasi oleh admin via WhatsApp.';
+            detailEl.textContent = '';
+            return;
+        }
+
+        if (stats.available === 0) {
+            banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+            textEl.textContent = `Kamar penuh untuk ${rangeLabel} (0 dari ${stats.total} tersedia).`;
+            detailEl.textContent = 'Silakan pilih tanggal lain';
+        } else if (stats.available <= 2) {
+            banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+            textEl.textContent = `Segera pesan! Sisa ${stats.available} dari ${stats.total} kamar (${rangeLabel})`;
+            detailEl.textContent = `VIP: ${stats.vipAvailable}/${stats.vipTotal} • Standard: ${stats.stdAvailable}/${stats.stdTotal}`;
+        } else {
+            banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+            textEl.textContent = `Kamar Tersedia (${rangeLabel}): ${stats.available} dari ${stats.total} kamar kosong`;
+            detailEl.textContent = `VIP: ${stats.vipAvailable}/${stats.vipTotal} • Standard: ${stats.stdAvailable}/${stats.stdTotal}`;
+        }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-        const today = new Date().toISOString().split('T')[0];
+        const nowWib = getCurrentWibDateAndMinutes();
+        const today = nowWib.date;
         const dateInput = document.getElementById('booking_date');
         if (dateInput) {
             dateInput.min = today;
-            dateInput.value = today;
+            const slotButtons = Array.from(document.querySelectorAll('.time-slot-btn'));
+            const bookedToday = Array.isArray(BOOKED_SLOTS_BY_DATE[today]) ? BOOKED_SLOTS_BY_DATE[today] : [];
+            const hasAnyOpenToday = slotButtons.some(b => {
+                const val = b.dataset.slotValue || '';
+                const mins = parseInt(b.dataset.slotMinutes || '0', 10);
+                return !bookedToday.includes(val) && !isSlotPastForDate(today, mins);
+            });
+            dateInput.value = hasAnyOpenToday ? today : addDaysToIsoDate(today, 1);
         }
 
         syncCheckoutMinAndValue();
@@ -786,6 +915,7 @@
         updateFormContext(false);
         selectPaymentMethod(document.querySelector('input[name="payment_method"]:checked')?.value || 'pay_on_site');
         syncPackageCards();
+        updateHotelRoomAvailability();
         calculateSummary();
 
         if (window.createLucideIcons) {
@@ -797,7 +927,8 @@
     const PAYMENT_INFO_MESSAGES = {
         qris: 'Kode QRIS resmi MEOW Petshop & Care dapat dipindai di kasir atau akan muncul pada halaman konfirmasi & pesan WhatsApp setelah Anda menyelesaikan reservasi.',
         transfer: 'Nomor rekening resmi MEOW Petshop & Care dan panduan pengiriman bukti transfer akan ditampilkan di halaman konfirmasi berikutnya serta dikirimkan melalui WhatsApp.',
-        pay_on_site: 'Pembayaran dilakukan langsung di meja kasir MEOW Petshop & Care saat kedatangan atau setelah layanan selesai.'
+        pay_on_site: 'Pembayaran dilakukan langsung di meja kasir MEOW Petshop & Care saat kedatangan atau setelah layanan selesai.',
+        pay_on_site_pickup: 'Pembayaran dapat dilakukan tunai kepada petugas saat penjemputan/pengantaran anabul (termasuk biaya antar-jemput sesuai konfirmasi admin), atau pilih QRIS / Transfer Bank.'
     };
     const PET_BREED_CONFIG = {
         kucing: {
@@ -890,11 +1021,17 @@
         const buttons = Array.from(document.querySelectorAll('.time-slot-btn'));
         const fullNotice = document.getElementById('slots-full-notice');
 
+        const isUnavailable = (btn) => {
+            const val = btn.dataset.slotValue || '';
+            const mins = parseInt(btn.dataset.slotMinutes || '0', 10);
+            return bookedForDate.includes(val) || isSlotPastForDate(dateVal, mins);
+        };
+
         let currentVal = slotInput ? slotInput.value : '';
-        const currentIsValid = currentVal && buttons.some(b => b.dataset.slotValue === currentVal && !bookedForDate.includes(b.dataset.slotValue));
+        const currentIsValid = currentVal && buttons.some(b => b.dataset.slotValue === currentVal && !isUnavailable(b));
 
         if (!currentIsValid) {
-            const firstAvailable = buttons.find(b => !bookedForDate.includes(b.dataset.slotValue));
+            const firstAvailable = buttons.find(b => !isUnavailable(b));
             currentVal = firstAvailable ? firstAvailable.dataset.slotValue : '';
             if (slotInput) {
                 slotInput.value = currentVal;
@@ -904,17 +1041,20 @@
         let availableCount = 0;
         buttons.forEach(btn => {
             const slotVal = btn.dataset.slotValue || '';
+            const slotMins = parseInt(btn.dataset.slotMinutes || '0', 10);
             const isBooked = bookedForDate.includes(slotVal);
-            const isSelected = !isBooked && slotVal === currentVal;
+            const isPast = !isBooked && isSlotPastForDate(dateVal, slotMins);
+            const isDisabled = isBooked || isPast;
+            const isSelected = !isDisabled && slotVal === currentVal;
             const statusEl = btn.querySelector('.slot-status');
 
-            btn.disabled = isBooked;
-            if (!isBooked) {
+            btn.disabled = isDisabled;
+            if (!isDisabled) {
                 availableCount++;
             }
 
             btn.className = 'time-slot-btn relative flex flex-col items-start justify-between p-3 rounded-2xl text-left transition ' + (
-                isBooked
+                isDisabled
                     ? 'border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
                     : (isSelected
                         ? 'border-2 border-orange-500 bg-orange-50/40 text-orange-700 font-semibold cursor-pointer'
@@ -922,8 +1062,8 @@
             );
 
             if (statusEl) {
-                statusEl.textContent = isBooked ? 'Penuh' : 'Tersedia';
-                statusEl.className = 'slot-status text-[10px] font-semibold mt-1 ' + (isBooked ? 'text-slate-400' : 'text-emerald-600');
+                statusEl.textContent = isBooked ? 'Penuh' : (isPast ? 'Sudah Lewat' : 'Tersedia');
+                statusEl.className = 'slot-status text-[10px] font-semibold mt-1 ' + (isDisabled ? 'text-slate-400' : 'text-emerald-600');
             }
         });
 
@@ -965,6 +1105,37 @@
         el.className = `text-[11px] font-medium rounded-xl px-3 py-2 ${palette[type] || palette.info}`;
     }
 
+    async function reverseGeocodePickupAddress(lat, lng) {
+        const addressInput = document.getElementById('pickup_address');
+        if (!addressInput) return;
+
+        showPickupMapFeedback('Mengambil alamat lengkap dari titik peta...', 'info');
+
+        try {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=id`;
+            const response = await fetch(url, {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+            if (data && data.display_name) {
+                addressInput.value = data.display_name;
+                showPickupMapFeedback('Alamat lengkap berhasil diisi otomatis dari peta. Silakan tambahkan detail nomor rumah jika perlu.', 'success');
+            } else {
+                showPickupMapFeedback('Alamat tidak terdeteksi otomatis. Silakan lengkapi alamat penjemputan secara manual.', 'info');
+            }
+        } catch (err) {
+            console.error('Nominatim reverse geocode error:', err);
+            showPickupMapFeedback('Gagal mengambil alamat otomatis dari peta. Silakan ketik alamat penjemputan secara manual.', 'error');
+        }
+    }
+
     function setPickupCoordinates(lat, lng, options = {}) {
         const numericLat = Number(lat);
         const numericLng = Number(lng);
@@ -988,23 +1159,8 @@
             mapsInput.value = mapsUrl;
         }
 
-        const dot = document.getElementById('pickup-coords-dot');
-        if (dot) {
-            dot.classList.remove('bg-stone-300');
-            dot.classList.add('bg-emerald-500');
-        }
-
-        const statusEl = document.getElementById('pickup-coords-status');
-        if (statusEl) {
-            statusEl.textContent = `Titik lokasi sudah ditandai (${numericLat.toFixed(5)}, ${numericLng.toFixed(5)})`;
-            statusEl.classList.remove('text-stone-500');
-            statusEl.classList.add('text-emerald-700', 'font-semibold');
-        }
-
-        const previewLink = document.getElementById('pickup-maps-preview-link');
-        if (previewLink) {
-            previewLink.href = mapsUrl;
-            previewLink.classList.remove('hidden');
+        if (options.reverseGeocode !== false) {
+            reverseGeocodePickupAddress(latFixed, lngFixed);
         }
     }
 
@@ -1037,12 +1193,10 @@
         pickupMarker.on('dragend', function (event) {
             const pos = event.target.getLatLng();
             setPickupCoordinates(pos.lat, pos.lng);
-            showPickupMapFeedback('');
         });
 
         pickupMap.on('click', function (event) {
             setPickupCoordinates(event.latlng.lat, event.latlng.lng, { pan: true });
-            showPickupMapFeedback('');
         });
 
         setTimeout(() => {
@@ -1050,61 +1204,6 @@
                 pickupMap.invalidateSize();
             }
         }, 150);
-    }
-
-    function handlePickupSearchKeydown(event) {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            searchPickupLocation();
-        }
-    }
-
-    async function searchPickupLocation() {
-        const searchInput = document.getElementById('pickup-map-search');
-        const searchBtn = document.getElementById('pickup-map-search-btn');
-        const rawQuery = searchInput ? searchInput.value.trim() : '';
-
-        if (!rawQuery) {
-            showPickupMapFeedback('Ketikkan nama jalan atau kelurahan di Purwokerto terlebih dahulu.', 'error');
-            searchInput?.focus();
-            return;
-        }
-
-        initPickupMap();
-        const contextualQuery = /purwokerto|banyumas/i.test(rawQuery)
-            ? rawQuery
-            : `${rawQuery}, Purwokerto, Banyumas`;
-
-        if (searchBtn) searchBtn.disabled = true;
-        showPickupMapFeedback(`Mencari lokasi "${rawQuery}" di area Purwokerto...`, 'info');
-
-        try {
-            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&q=${encodeURIComponent(contextualQuery)}`;
-            const response = await fetch(url, {
-                headers: {
-                    'Accept': 'application/json'
-                }
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            const results = await response.json();
-            if (!Array.isArray(results) || results.length === 0) {
-                showPickupMapFeedback('Lokasi tidak ditemukan di area Purwokerto. Coba kata kunci lain atau geser pin langsung pada peta.', 'error');
-                return;
-            }
-
-            const firstMatch = results[0];
-            setPickupCoordinates(firstMatch.lat, firstMatch.lon, { zoom: 16 });
-            showPickupMapFeedback(`Lokasi ditemukan: ${firstMatch.display_name}`, 'success');
-        } catch (err) {
-            console.error('Nominatim search error:', err);
-            showPickupMapFeedback('Gagal mencari lokasi saat ini. Silakan klik atau geser pin langsung pada peta.', 'error');
-        } finally {
-            if (searchBtn) searchBtn.disabled = false;
-        }
     }
 
     function useCurrentPickupLocation() {
@@ -1126,7 +1225,6 @@
                 if (gpsBtn) gpsBtn.disabled = false;
                 if (gpsLabel) gpsLabel.textContent = 'Gunakan Lokasi Saya (GPS)';
                 setPickupCoordinates(position.coords.latitude, position.coords.longitude, { zoom: 16 });
-                showPickupMapFeedback('Titik lokasi GPS Anda berhasil ditandai pada peta.', 'success');
             },
             function (error) {
                 if (gpsBtn) gpsBtn.disabled = false;
@@ -1148,6 +1246,27 @@
                 maximumAge: 60000
             }
         );
+    }
+
+    function syncPayOnSiteLabels() {
+        const isPickup = !!document.getElementById('pickup_service')?.checked;
+        const titleEl = document.getElementById('pay-on-site-title');
+        const descEl = document.getElementById('pay-on-site-desc');
+        if (titleEl) {
+            titleEl.textContent = isPickup ? 'Bayar ke Petugas / Kasir' : 'Bayar di Kasir';
+        }
+        if (descEl) {
+            descEl.textContent = isPickup
+                ? 'Bayar tunai saat penjemputan/pengantaran anabul, atau saat melunasi di toko.'
+                : 'Bayar saat kedatangan / selesai treatment di toko MEOW.';
+        }
+
+        const currentMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'pay_on_site';
+        const paymentInfoText = document.getElementById('payment-info-text');
+        if (paymentInfoText) {
+            const key = currentMethod === 'pay_on_site' && isPickup ? 'pay_on_site_pickup' : currentMethod;
+            paymentInfoText.textContent = PAYMENT_INFO_MESSAGES[key] || PAYMENT_INFO_MESSAGES.pay_on_site;
+        }
     }
 
     function togglePickupField() {
@@ -1173,7 +1292,8 @@
             }
         }
 
-        setSummaryValue('pickup', isPickup ? 'Ya' : 'Tidak');
+        syncPayOnSiteLabels();
+        calculateSummary();
     }
 
     function resetPackageSelectionsForService(selectedService) {
@@ -1236,7 +1356,17 @@
             }
         }
 
+        const termsTextEl = document.getElementById('terms-consent-text');
+        if (termsTextEl) {
+            if (selectedService === 'vet') {
+                termsTextEl.textContent = 'Saya telah menginformasikan kondisi/keluhan kesehatan anabul dengan jujur untuk keperluan pemeriksaan medis, serta telah membaca dan menyetujui';
+            } else {
+                termsTextEl.textContent = 'Saya menyatakan anabul dalam kondisi sehat sesuai syarat, serta telah membaca dan menyetujui';
+            }
+        }
+
         syncPackageCards();
+        updateHotelRoomAvailability();
         calculateSummary();
 
         if (window.createLucideIcons) {
@@ -1278,10 +1408,7 @@
             }
         });
 
-        const paymentInfoText = document.getElementById('payment-info-text');
-        if (paymentInfoText) {
-            paymentInfoText.textContent = PAYMENT_INFO_MESSAGES[method] || PAYMENT_INFO_MESSAGES.pay_on_site;
-        }
+        syncPayOnSiteLabels();
 
         const submitBtnLabel = document.getElementById('submit-btn-label');
         if (submitBtnLabel) {
@@ -1464,7 +1591,13 @@
         setSummaryValue('date', dateDisplay);
         setSummaryValue('owner', ownerName);
 
-        const formattedPrice = 'Rp ' + totalPrice.toLocaleString('id-ID');
+        const isPickupChecked = !!document.getElementById('pickup_service')?.checked;
+        const deliveryFee = isPickupChecked ? PICKUP_DELIVERY_FEE : 0;
+        const grandTotalPrice = totalPrice + deliveryFee;
+
+        setSummaryValue('pickup', isPickupChecked ? `Ya (+Rp ${PICKUP_DELIVERY_FEE.toLocaleString('id-ID')})` : 'Tidak');
+
+        const formattedPrice = 'Rp ' + grandTotalPrice.toLocaleString('id-ID');
         setSummaryValue('price', selectedService === 'vet' ? `Mulai dari ${formattedPrice}` : formattedPrice, { isAccent: true });
 
         const priceNoteText = selectedService === 'vet'
@@ -1476,7 +1609,9 @@
 
         const paymentInput = document.querySelector('input[name="payment_method"]:checked');
         const paymentVal = paymentInput ? paymentInput.value : 'pay_on_site';
-        const paymentLabel = paymentVal === 'qris' ? 'QRIS (Toko)' : (paymentVal === 'transfer' ? 'Transfer Bank' : 'Bayar di Kasir');
+        const paymentLabel = paymentVal === 'qris'
+            ? 'QRIS (Toko)'
+            : (paymentVal === 'transfer' ? 'Transfer Bank' : (isPickupChecked ? 'Bayar ke Petugas / Kasir' : 'Bayar di Kasir'));
         setSummaryValue('payment', paymentLabel, { isAccent: true });
     }
 
@@ -1506,13 +1641,21 @@
         const termsCheckbox = document.getElementById('terms_accepted');
 
         if (!bookingSlot) {
-            showFormError('Semua slot jam pada tanggal yang dipilih sudah penuh. Silakan pilih tanggal kedatangan lain.');
+            showFormError('Semua slot jam pada tanggal yang dipilih sudah terlewat atau penuh. Silakan pilih tanggal kedatangan lain.');
             return;
         }
 
         if (isStayService && (!checkoutDate || checkoutDate <= bookingDate)) {
             showFormError('Tanggal check-out wajib diisi minimal 1 hari setelah tanggal check-in.');
             return;
+        }
+
+        if (isStayService && Number(HOTEL_ROOM_INVENTORY.total || 0) > 0) {
+            const roomStats = computeAvailableHotelRooms(bookingDate, checkoutDate);
+            if (roomStats.available <= 0) {
+                showFormError('Mohon maaf, seluruh kamar penitipan pada rentang tanggal tersebut sudah penuh. Silakan pilih tanggal lain.');
+                return;
+            }
         }
 
         if (!termsCheckbox || !termsCheckbox.checked) {

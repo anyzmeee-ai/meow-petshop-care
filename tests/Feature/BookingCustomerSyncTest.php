@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Booking;
+use App\Models\HotelRoom;
 use App\Models\ServicePackage;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -71,7 +73,7 @@ class BookingCustomerSyncTest extends TestCase
             'pet_type' => 'anjing',
             'pet_breed' => 'Pomeranian',
             'pet_weight' => 3.1,
-            'booking_date' => now()->toDateString(),
+            'booking_date' => now()->addDay()->toDateString(),
             'booking_slot' => 'Pagi 11:00 WIB',
             'pickup_service' => true,
             'pickup_address' => 'Jl. Jend. Sudirman No. 10, Purwokerto',
@@ -286,13 +288,19 @@ class BookingCustomerSyncTest extends TestCase
         $pageResponse->assertSee('relative z-0 isolate', false);
         $pageResponse->assertSee('id="pickup-map"', false);
         $pageResponse->assertSee('id="pickup_maps_link"', false);
-        $pageResponse->assertSee('Cari jalan/kelurahan di Purwokerto...', false);
+        $pageResponse->assertDontSee('id="pickup-map-search"', false);
+        $pageResponse->assertDontSee('Cek di Google Maps', false);
         $pageResponse->assertSee('Gunakan Lokasi Saya (GPS)', false);
-        $pageResponse->assertSee('Cek di Google Maps', false);
         $pageResponse->assertSee('invalidateSize()', false);
-        $pageResponse->assertSee('nominatim.openstreetmap.org/search', false);
+        $pageResponse->assertSee('nominatim.openstreetmap.org/reverse', false);
         $pageResponse->assertSee('https://www.google.com/maps?q=', false);
         $pageResponse->assertSee('lg:col-span-4 self-start space-y-6', false);
+        $pageResponse->assertSee('hotel-room-availability-banner', false);
+        $pageResponse->assertSee('(Wajib diisi)', false);
+        $pageResponse->assertSee('Bayar ke Petugas / Kasir', false);
+        $pageResponse->assertSee('menginformasikan kondisi/keluhan kesehatan anabul', false);
+        $pageResponse->assertSee('PICKUP_DELIVERY_FEE =', false);
+        $pageResponse->assertSee('(+Rp 15.000)', false);
 
         $package = ServicePackage::first() ?? ServicePackage::create([
             'name' => 'Grooming Maps Test',
@@ -363,5 +371,94 @@ class BookingCustomerSyncTest extends TestCase
         $adminResponse->assertOk();
         $adminResponse->assertSee($mapsUrl, false);
         $adminResponse->assertSee('Buka Rute di Google Maps', false);
+    }
+
+    public function test_booking_disables_and_rejects_past_slots_for_today_wib(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-26 14:00:00', 'Asia/Jakarta'));
+        try {
+            $package = ServicePackage::where('service_type', 'grooming')->where('is_active', true)->firstOrFail();
+
+            $page = $this->get(route('booking'));
+            $page->assertOk();
+            $page->assertSee('Sudah Lewat', false);
+
+            $this->postJson(route('booking.post'), [
+                'service_type' => 'grooming',
+                'service_package_id' => $package->id,
+                'customer_name' => 'Test Lewat',
+                'customer_phone' => '081234567001',
+                'pet_name' => 'Oyen',
+                'pet_type' => 'kucing',
+                'booking_date' => '2026-12-26',
+                'booking_slot' => 'Pagi 09:00 WIB',
+                'terms_accepted' => true,
+            ])->assertStatus(422)->assertJsonValidationErrors(['booking_slot']);
+
+            $this->postJson(route('booking.post'), [
+                'service_type' => 'grooming',
+                'service_package_id' => $package->id,
+                'customer_name' => 'Test Nanti',
+                'customer_phone' => '081234567002',
+                'pet_name' => 'Milo',
+                'pet_type' => 'kucing',
+                'booking_date' => '2026-12-26',
+                'booking_slot' => 'Sore 15:30 WIB',
+                'terms_accepted' => true,
+            ])->assertOk()->assertJson(['success' => true]);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_booking_exposes_hotel_room_availability_and_rejects_when_all_rooms_full(): void
+    {
+        $boarding = ServicePackage::where('service_type', 'boarding')->where('is_active', true)->firstOrFail();
+        $activeCount = HotelRoom::query()->active()->count();
+        $this->assertGreaterThan(0, $activeCount);
+
+        $checkIn = now()->addDays(2)->toDateString();
+        $checkOut = now()->addDays(4)->toDateString();
+
+        for ($i = 0; $i < $activeCount; $i++) {
+            Booking::create([
+                'booking_code' => 'BK-FULL-'.($i + 1),
+                'service_package_id' => $boarding->id,
+                'customer_name' => 'Tamu '.$i,
+                'customer_phone' => '0812000000'.$i,
+                'pet_name' => 'Pet '.$i,
+                'pet_type' => 'kucing',
+                'pet_weight' => 4.0,
+                'booking_date' => $checkIn,
+                'check_out_date' => $checkOut,
+                'session_time' => 'pagi',
+                'duration_days' => 2,
+                'duration_nights' => 2,
+                'service_method' => 'walk_in',
+                'total_price' => 90000,
+                'final_amount' => 90000,
+                'payment_method' => 'pay_on_site',
+                'payment_status' => 'unpaid',
+                'status' => 'confirmed',
+            ]);
+        }
+
+        $page = $this->get(route('booking'));
+        $page->assertOk();
+        $page->assertViewHas('hotelRoomInventory', fn (array $inv): bool => $inv['total'] === $activeCount);
+        $page->assertViewHas('activeStayRanges', fn (array $ranges): bool => count($ranges) >= $activeCount);
+
+        $this->postJson(route('booking.post'), [
+            'service_type' => 'hotel',
+            'service_package_id' => $boarding->id,
+            'customer_name' => 'Tamu Kelebihan',
+            'customer_phone' => '081299998888',
+            'pet_name' => 'Luna',
+            'pet_type' => 'kucing',
+            'booking_date' => $checkIn,
+            'check_out_date' => $checkOut,
+            'booking_slot' => 'Pagi 09:00 WIB',
+            'terms_accepted' => true,
+        ])->assertStatus(422)->assertJsonValidationErrors(['check_out_date']);
     }
 }
