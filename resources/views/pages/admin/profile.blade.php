@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Pengaturan Akun & Profil')
-@section('page_title', 'Pengaturan Akun')
+@section('page_title', 'Pengaturan')
 @section('page_subtitle', 'Kelola foto profil, biodata personal, dan keamanan kata sandi akun MEOW.')
 
 @section('content')
@@ -26,8 +26,34 @@
         $isSuperAdmin = $isSuperAdmin ?? ($user?->isSuperAdmin() ?? false);
     @endphp
 
-    <!-- Tab Navigation -->
-    <div class="flex flex-wrap items-center gap-2 bg-[#FCFAF6] p-2 rounded-2xl border border-[#E2E0D8] shadow-xs w-fit">
+    <!-- Mobile Underline Navigation Tabs (< sm, Super Admin) -->
+    @if($isSuperAdmin)
+    <nav class="sm:hidden grid grid-cols-4 border-b border-[#E2E0D8]" aria-label="Menu Pengaturan Toko">
+        <a href="{{ route('admin.settings.index', ['tab' => 'account']) }}"
+           class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] border-b-2 -mb-px transition-colors {{ $activeTab === 'account' ? 'border-[#f97316] text-[#f97316] font-bold' : 'border-transparent text-[#6A6C70] hover:text-[#2D2E31] font-semibold' }}">
+            <i data-lucide="user-circle" class="w-4 h-4"></i>
+            <span class="leading-none">Akun</span>
+        </a>
+        <a href="{{ route('admin.settings.index', ['tab' => 'store']) }}"
+           class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] border-b-2 -mb-px transition-colors {{ $activeTab === 'store' ? 'border-[#f97316] text-[#f97316] font-bold' : 'border-transparent text-[#6A6C70] hover:text-[#2D2E31] font-semibold' }}">
+            <i data-lucide="store" class="w-4 h-4"></i>
+            <span class="leading-none">Toko</span>
+        </a>
+        <a href="{{ route('admin.settings.index', ['tab' => 'payment']) }}"
+           class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] border-b-2 -mb-px transition-colors {{ $activeTab === 'payment' ? 'border-[#f97316] text-[#f97316] font-bold' : 'border-transparent text-[#6A6C70] hover:text-[#2D2E31] font-semibold' }}">
+            <i data-lucide="credit-card" class="w-4 h-4"></i>
+            <span class="leading-none">Bayar</span>
+        </a>
+        <a href="{{ route('admin.settings.index', ['tab' => 'shipping']) }}"
+           class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] border-b-2 -mb-px transition-colors {{ $activeTab === 'shipping' ? 'border-[#f97316] text-[#f97316] font-bold' : 'border-transparent text-[#6A6C70] hover:text-[#2D2E31] font-semibold' }}">
+            <i data-lucide="truck" class="w-4 h-4"></i>
+            <span class="leading-none">Layanan</span>
+        </a>
+    </nav>
+    @endif
+
+    <!-- Desktop Tab Navigation -->
+    <div class="{{ $isSuperAdmin ? 'hidden sm:flex' : 'flex' }} flex-wrap items-center gap-2 bg-[#FCFAF6] p-2 rounded-2xl border border-[#E2E0D8] shadow-xs w-fit">
         <a href="{{ route('admin.settings.index', ['tab' => 'account']) }}"
            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap {{ $activeTab === 'account' ? 'bg-[#f97316] text-white shadow-sm' : 'text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#EFEFEA]' }}">
             <i data-lucide="user-circle" class="w-4 h-4"></i>

@@ -16,7 +16,7 @@ class ServicePackageController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = ServicePackage::query()->withCount('bookings')->latest();
+        $query = ServicePackage::query()->withCount('bookings');
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -28,6 +28,21 @@ class ServicePackageController extends Controller
         if (in_array($type = (string) $request->input('service_type', ''), ['grooming', 'boarding', 'vet'], true)) {
             $query->where('service_type', $type);
         }
+
+        $activeStatus = (string) $request->input('is_active', '');
+        if ($activeStatus === '1') {
+            $query->where('is_active', true);
+        } elseif ($activeStatus === '0') {
+            $query->where('is_active', false);
+        }
+
+        $sort = (string) $request->input('sort', 'latest');
+        match ($sort) {
+            'price_asc' => $query->orderBy('price')->orderBy('name'),
+            'price_desc' => $query->orderByDesc('price')->orderBy('name'),
+            'name_asc' => $query->orderBy('name'),
+            default => $query->latest()->orderByDesc('id'),
+        };
 
         $services = $query->paginate(12)->withQueryString();
 

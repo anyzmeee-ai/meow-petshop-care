@@ -22,7 +22,7 @@ class BookingController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Booking::with(['servicePackage', 'hotelRoom'])->latest();
+        $query = Booking::with(['servicePackage', 'hotelRoom']);
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -37,6 +37,21 @@ class BookingController extends Controller
             $query->where('status', $status);
         }
 
+        $allowedPaymentStatuses = ['unpaid', 'pending_verification', 'paid', 'rejected'];
+        if (in_array($paymentStatus = (string) $request->input('payment_status', ''), $allowedPaymentStatuses, true)) {
+            $query->where('payment_status', $paymentStatus);
+        }
+
+        $allowedMethods = ['in_store', 'pickup_delivery'];
+        if (in_array($serviceMethod = (string) $request->input('service_method', ''), $allowedMethods, true)) {
+            $query->where('service_method', $serviceMethod);
+        }
+
+        $allowedSessions = ['pagi', 'siang', 'sore'];
+        if (in_array($sessionTime = (string) $request->input('session_time', ''), $allowedSessions, true)) {
+            $query->where('session_time', $sessionTime);
+        }
+
         if ($serviceType = $request->input('service_type')) {
             $query->whereHas('servicePackage', function ($q) use ($serviceType) {
                 if ($serviceType === 'hotel') {
@@ -48,9 +63,30 @@ class BookingController extends Controller
         }
 
         $bookingDate = trim((string) $request->input('booking_date', ''));
+        $dateFrom = trim((string) $request->input('date_from', ''));
+        $dateTo = trim((string) $request->input('date_to', ''));
         $datePreset = trim((string) $request->input('date_preset', ''));
 
-        if ($bookingDate !== '') {
+        if ($dateFrom !== '' || $dateTo !== '') {
+            if ($dateFrom !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom)) {
+                try {
+                    $parsedFrom = Carbon::createFromFormat('Y-m-d', $dateFrom);
+                    if ($parsedFrom && $parsedFrom->format('Y-m-d') === $dateFrom) {
+                        $query->whereDate('booking_date', '>=', $parsedFrom->toDateString());
+                    }
+                } catch (\Throwable) {
+                }
+            }
+            if ($dateTo !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo)) {
+                try {
+                    $parsedTo = Carbon::createFromFormat('Y-m-d', $dateTo);
+                    if ($parsedTo && $parsedTo->format('Y-m-d') === $dateTo) {
+                        $query->whereDate('booking_date', '<=', $parsedTo->toDateString());
+                    }
+                } catch (\Throwable) {
+                }
+            }
+        } elseif ($bookingDate !== '') {
             try {
                 $parsedDate = Carbon::createFromFormat('Y-m-d', $bookingDate);
                 if ($parsedDate && $parsedDate->format('Y-m-d') === $bookingDate) {
@@ -71,6 +107,14 @@ class BookingController extends Controller
                 ]);
             }
         }
+
+        $sort = (string) $request->input('sort', 'latest');
+        match ($sort) {
+            'schedule_asc' => $query->orderBy('booking_date')->orderBy('session_time')->orderBy('id'),
+            'total_desc' => $query->orderByRaw('CASE WHEN final_amount > 0 THEN final_amount ELSE total_price END DESC')->orderByDesc('id'),
+            'total_asc' => $query->orderByRaw('CASE WHEN final_amount > 0 THEN final_amount ELSE total_price END ASC')->orderBy('id'),
+            default => $query->latest()->orderByDesc('id'),
+        };
 
         $bookings = $query->paginate(10)->withQueryString();
 

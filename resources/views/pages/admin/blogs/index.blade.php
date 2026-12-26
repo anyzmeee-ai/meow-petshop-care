@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Kelola Blog & Edukasi Anabul')
-@section('page_title', 'Kelola Artikel & Edukasi Blog')
+@section('page_title', 'Artikel Blog')
 @section('page_subtitle', 'Tulis, kelola, dan publikasikan tips kesehatan, panduan nutrisi, dan edukasi dokter hewan.')
 
 @section('content')
@@ -23,48 +23,48 @@
     @endif
 
     <!-- 4 Quick Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Total Artikel</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalPosts }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Terdaftar di sistem</span>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Total Artikel</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalPosts }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Terdaftar di sistem</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="file-text" class="w-5 h-5"></i>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Artikel Terbit</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $publishedCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Tayang di website</span>
-            </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="file-text" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Draf Artikel</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $draftCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Menunggu dipublikasikan</span>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Artikel Terbit</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $publishedCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Tayang di website</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="file-edit" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="check-circle-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Topik Kategori</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $categories->count() }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Bidang edukasi hewan</span>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Draf Artikel</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $draftCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Menunggu dipublikasikan</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="tags" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="file-edit" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Topik Kategori</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $categories->count() }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Bidang edukasi hewan</span>
+            </div>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="tags" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
     </div>
@@ -73,44 +73,63 @@
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
         
         <!-- Header Controls: Search, Filters & Action Button -->
-        <div class="p-5 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="p-4 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
             
-            <form method="GET" action="{{ route('admin.blogs.index') }}" class="flex flex-wrap items-center gap-2.5 flex-1">
+            <form method="GET" action="{{ route('admin.blogs.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
                 <!-- Search Input -->
-                <div class="relative w-full sm:w-64">
+                <div class="relative w-full sm:w-60">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul / isi artikel..."
                            class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                     <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
                 </div>
 
-                <!-- Category Filter -->
-                <select name="category" onchange="this.form.submit()"
-                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
-                    <option value="">Semua Kategori</option>
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat }}" {{ request('category') === $cat ? 'selected' : '' }}>
-                            {{ $cat }}
-                        </option>
-                    @endforeach
-                </select>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+                    <!-- Category Filter -->
+                    <select name="category" onchange="this.form.submit()"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <option value="">Semua Kategori</option>
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat }}" {{ request('category') === $cat ? 'selected' : '' }}>
+                                {{ $cat }}
+                            </option>
+                        @endforeach
+                    </select>
 
-                <!-- Status Filter -->
-                <select name="status" onchange="this.form.submit()"
-                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
-                    <option value="">Semua Status</option>
-                    <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Terbit</option>
-                    <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draf</option>
-                </select>
+                    <!-- Status Filter -->
+                    <select name="status" onchange="this.form.submit()"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <option value="">Semua Status</option>
+                        <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Terbit</option>
+                        <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draf</option>
+                    </select>
 
-                <button type="submit" class="px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-xl text-xs font-bold transition-all shadow-xs">
-                    Filter
-                </button>
+                    <!-- Sort Filter -->
+                    <select name="sort" onchange="this.form.submit()" aria-label="Urutkan artikel"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all col-span-2 sm:col-span-1">
+                        <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
+                        <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Urutkan: Terlama</option>
+                    </select>
+                </div>
 
-                @if(request()->hasAny(['search', 'category', 'status']))
-                <a href="{{ route('admin.blogs.index') }}" class="px-3 py-2 text-xs font-semibold text-stone-500 hover:text-stone-800 transition-colors">
-                    Reset
-                </a>
-                @endif
+                <x-admin.date-range-picker
+                    start-name="date_from"
+                    end-name="date_to"
+                    :start-value="request('date_from', '')"
+                    :end-value="request('date_to', '')"
+                    placeholder="Tanggal terbit"
+                />
+
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer">
+                        Filter
+                    </button>
+
+                    @if(request()->hasAny(['search', 'category', 'status', 'date_from', 'date_to']) || (request('sort') && request('sort') !== 'latest'))
+                    <a href="{{ route('admin.blogs.index') }}" class="px-3 py-2 text-xs font-semibold text-stone-500 hover:text-stone-800 transition-colors">
+                        Reset
+                    </a>
+                    @endif
+                </div>
             </form>
 
             <!-- Add Blog Button -->

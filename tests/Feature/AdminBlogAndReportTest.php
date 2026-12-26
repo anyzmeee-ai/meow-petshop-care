@@ -24,7 +24,7 @@ class AdminBlogAndReportTest extends TestCase
         $response = $this->get(route('admin.blogs.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Kelola Artikel', false);
+        $response->assertSee('Artikel Blog', false);
         $response->assertSee('Total Artikel', false);
         $response->assertSee('Tulis Artikel Baru', false);
     }

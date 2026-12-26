@@ -18,7 +18,7 @@ class BlogController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Post::with('user')->latest();
+        $query = Post::with('user');
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -38,6 +38,23 @@ class BlogController extends Controller
             } elseif ($status === 'draft') {
                 $query->where('is_published', false);
             }
+        }
+
+        $dateFrom = trim((string) $request->input('date_from', ''));
+        if ($dateFrom !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom) && strtotime($dateFrom) !== false) {
+            $query->whereRaw('DATE(COALESCE(published_at, created_at)) >= ?', [$dateFrom]);
+        }
+
+        $dateTo = trim((string) $request->input('date_to', ''));
+        if ($dateTo !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo) && strtotime($dateTo) !== false) {
+            $query->whereRaw('DATE(COALESCE(published_at, created_at)) <= ?', [$dateTo]);
+        }
+
+        $sort = (string) $request->input('sort', 'latest');
+        if ($sort === 'oldest') {
+            $query->oldest()->orderBy('id');
+        } else {
+            $query->latest()->orderByDesc('id');
         }
 
         $posts = $query->paginate(10)->withQueryString();

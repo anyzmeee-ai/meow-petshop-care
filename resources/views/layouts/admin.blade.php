@@ -479,11 +479,11 @@
             <header class="h-20 shrink-0 bg-[#EFEFEA] border-b border-[#E2E0D8] sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 lg:px-8 shadow-xs print:hidden">
                 
                 <!-- Left: Single Hamburger Toggle & Page Title / Breadcrumbs -->
-                <div class="flex items-center gap-3 sm:gap-4">
+                <div class="flex items-center gap-2.5 sm:gap-4 min-w-0 flex-1 pr-2">
                     <button type="button" 
                             id="admin-sidebar-toggle"
                             onclick="toggleSidebar()" 
-                            class="p-2.5 rounded-xl text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#E5E4DE] transition-colors focus:outline-none cursor-pointer"
+                            class="p-2.5 rounded-xl text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#E5E4DE] transition-colors focus:outline-none cursor-pointer shrink-0"
                             aria-label="Buka/Tutup Navigasi"
                             aria-controls="admin-sidebar"
                             aria-expanded="true"
@@ -491,18 +491,18 @@
                         <i data-lucide="menu" class="w-6 h-6"></i>
                     </button>
 
-                    <div>
-                        <h1 class="text-lg sm:text-xl font-extrabold text-[#2D2E31] tracking-tight">
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-xl font-extrabold text-[#2D2E31] tracking-tight truncate">
                             @yield('page_title', 'Dashboard')
                         </h1>
-                        <p class="hidden sm:block text-xs text-[#6A6C70] font-medium">
+                        <p class="hidden sm:block text-xs text-[#6A6C70] font-medium truncate">
                             @yield('page_subtitle', 'Sistem Manajemen Toko & Klinik MEOW Pet Shop')
                         </p>
                     </div>
                 </div>
 
                 <!-- Right: Theme Toggle, Notifications & Profile -->
-                <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
 
                     <!-- Dark / Light Mode Toggle -->
                     <button type="button"

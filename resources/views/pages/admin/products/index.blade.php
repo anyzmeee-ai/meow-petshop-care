@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Kelola Katalog Produk')
-@section('page_title', 'Kelola Katalog Produk')
+@section('page_title', 'Katalog Produk')
 @section('page_subtitle', 'Tambah produk baru, kelola stok fisik, kategori, update harga, dan status aktif.')
 
 @section('content')
@@ -23,48 +23,48 @@
     @endif
 
     <!-- 4 Quick Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Total Produk</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalProducts }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Tersedia di katalog toko</span>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Total Produk</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalProducts }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Tersedia di katalog toko</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="package" class="w-5 h-5"></i>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Stok Kritis</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $lowStockCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Sisa di bawah 5 pcs</span>
-            </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="package" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Stok Habis</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $outOfStockCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Perlu segera restock</span>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Stok Kritis</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $lowStockCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Sisa di bawah 5 pcs</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="alert-circle" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="alert-triangle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Produk Aktif</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $activeCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Tampil di katalog toko</span>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Stok Habis</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $outOfStockCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Perlu segera restock</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="alert-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Produk Aktif</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $activeCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Tampil di katalog toko</span>
+            </div>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="check-circle-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
     </div>
@@ -73,38 +73,67 @@
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
         
         <!-- Header Controls: Search, Filters & Action Button -->
-        <div class="p-5 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="p-4 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
             
-            <form method="GET" action="{{ route('admin.products.index') }}" class="flex flex-wrap items-center gap-2.5 flex-1">
+            <form method="GET" action="{{ route('admin.products.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
                 <!-- Search Input -->
-                <div class="relative w-full sm:w-64">
+                <div class="relative w-full sm:w-60">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama produk / deskripsi..."
                            class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                     <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
                 </div>
 
-                <!-- Category Filter -->
-                <select name="category_id" onchange="this.form.submit()" 
-                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
-                    <option value="">Semua Kategori</option>
-                    @foreach($categories as $category)
-                        <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
-                            {{ $category->name }} ({{ $category->products_count }})
-                        </option>
-                    @endforeach
-                </select>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+                    <!-- Category Filter -->
+                    <select name="category_id" onchange="this.form.submit()" 
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <option value="">Semua Kategori</option>
+                        @foreach($categories as $category)
+                            <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
+                                {{ $category->name }} ({{ $category->products_count }})
+                            </option>
+                        @endforeach
+                    </select>
 
-                <!-- Stock Filter -->
-                <select name="stock_status" onchange="this.form.submit()" 
-                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
-                    <option value="">Semua Stok</option>
-                    <option value="available" {{ request('stock_status') === 'available' ? 'selected' : '' }}>Stok Aman (&ge; 5)</option>
-                    <option value="low" {{ request('stock_status') === 'low' ? 'selected' : '' }}>Stok Kritis (1-4)</option>
-                    <option value="out" {{ request('stock_status') === 'out' ? 'selected' : '' }}>Habis (0)</option>
-                </select>
+                    <!-- Stock Filter -->
+                    <select name="stock_status" onchange="this.form.submit()" 
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <option value="">Semua Stok</option>
+                        <option value="available" {{ request('stock_status') === 'available' ? 'selected' : '' }}>Stok Aman (&ge; 5)</option>
+                        <option value="low" {{ request('stock_status') === 'low' ? 'selected' : '' }}>Stok Kritis (1-4)</option>
+                        <option value="out" {{ request('stock_status') === 'out' ? 'selected' : '' }}>Habis (0)</option>
+                    </select>
 
-                @if(request()->hasAny(['search', 'category_id', 'stock_status']))
-                    <a href="{{ route('admin.products.index') }}" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-semibold transition-colors">
+                    <!-- Pet Type Filter -->
+                    <select name="pet_type" onchange="this.form.submit()" aria-label="Jenis hewan"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <option value="">Semua Hewan</option>
+                        <option value="cat" {{ request('pet_type') === 'cat' ? 'selected' : '' }}>Kucing</option>
+                        <option value="dog" {{ request('pet_type') === 'dog' ? 'selected' : '' }}>Anjing</option>
+                        <option value="all" {{ request('pet_type') === 'all' ? 'selected' : '' }}>Umum (Semua)</option>
+                    </select>
+
+                    <!-- Active Status Filter -->
+                    <select name="is_active" onchange="this.form.submit()" aria-label="Status tayang"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <option value="">Semua Status</option>
+                        <option value="1" {{ request('is_active') === '1' ? 'selected' : '' }}>Aktif Tayang</option>
+                        <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>Nonaktif</option>
+                    </select>
+
+                    <!-- Sort Filter -->
+                    <select name="sort" onchange="this.form.submit()" aria-label="Urutkan produk"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all col-span-2 sm:col-span-1">
+                        <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
+                        <option value="stock_asc" {{ request('sort') === 'stock_asc' ? 'selected' : '' }}>Stok Terdikit</option>
+                        <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Harga Termurah</option>
+                        <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>Harga Termahal</option>
+                        <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>Nama A–Z</option>
+                    </select>
+                </div>
+
+                @if(request()->hasAny(['search', 'category_id', 'stock_status', 'pet_type', 'is_active']) || (request('sort') && request('sort') !== 'latest'))
+                    <a href="{{ route('admin.products.index') }}" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-semibold transition-colors self-start sm:self-center">
                         Reset
                     </a>
                 @endif

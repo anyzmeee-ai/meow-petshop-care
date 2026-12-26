@@ -23,7 +23,7 @@ class WebsiteContentTest extends TestCase
             $this->actingAs($user)
                 ->get(route('admin.content.index'))
                 ->assertOk()
-                ->assertSee('Kelola Halaman Website')
+                ->assertSee('Konten Website')
                 ->assertSee('Banner Beranda')
                 ->assertSee('Tentang Kami')
                 ->assertSee('Lokasi & Kontak', false);

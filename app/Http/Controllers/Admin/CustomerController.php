@@ -31,8 +31,7 @@ class CustomerController extends Controller
                     ->with('servicePackage:id,name')
                     ->select('id', 'booking_code', 'user_id', 'service_package_id', 'customer_phone', 'pet_name', 'pet_type', 'pet_weight', 'booking_date', 'session_time', 'status', 'payment_status', 'total_price', 'final_amount', 'created_at')
                     ->latest(),
-            ])
-            ->latest();
+            ]);
 
         if ($search !== '') {
             $query->where(function ($q) use ($search): void {
@@ -49,6 +48,31 @@ class CustomerController extends Controller
                     });
             });
         }
+
+        $activity = (string) $request->input('activity', '');
+        if ($activity === 'active') {
+            $query->where(function ($q): void {
+                $q->has('orders')->orHas('bookings');
+            });
+        } elseif ($activity === 'orders') {
+            $query->has('orders');
+        } elseif ($activity === 'bookings') {
+            $query->has('bookings');
+        } elseif ($activity === 'none') {
+            $query->doesntHave('orders')->doesntHave('bookings');
+        }
+
+        $sort = (string) $request->input('sort', 'latest');
+        match ($sort) {
+            'transactions_desc' => $query->orderByRaw(
+                '((SELECT COUNT(*) FROM orders WHERE orders.user_id = users.id) + (SELECT COUNT(*) FROM bookings WHERE bookings.user_id = users.id)) DESC'
+            )->latest('id'),
+            'spend_desc' => $query->orderByRaw(
+                "(COALESCE((SELECT SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END) FROM orders WHERE orders.user_id = users.id AND orders.status != 'cancelled'), 0) + COALESCE((SELECT SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_price END) FROM bookings WHERE bookings.user_id = users.id AND bookings.status != 'cancelled'), 0)) DESC"
+            )->latest('id'),
+            'name_asc' => $query->orderBy('name'),
+            default => $query->latest()->orderByDesc('id'),
+        };
 
         $customers = $query->paginate(12)->withQueryString();
 

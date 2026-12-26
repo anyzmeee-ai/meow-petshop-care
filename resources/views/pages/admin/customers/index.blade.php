@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Pelanggan & Anabul')
-@section('page_title', 'Master Data: Pelanggan & Anabul')
+@section('page_title', 'Pelanggan & Anabul')
 @section('page_subtitle', 'Direktori read-only pelanggan terdaftar, kontak WhatsApp, data anabul unik, dan ringkasan riwayat transaksi.')
 
 @section('content')
@@ -46,30 +46,51 @@
     <!-- Main Table Container -->
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
 
-        <!-- Search Header -->
-        <div class="p-5 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <form method="GET" action="{{ route('admin.customers.index') }}" class="flex flex-wrap items-center gap-2.5 flex-1">
-                <div class="relative w-full sm:w-96">
+        <!-- Search & Filter Header -->
+        <div class="p-4 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+            <form method="GET" action="{{ route('admin.customers.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
+                <div class="relative w-full sm:w-80">
                     <input type="text"
                            name="search"
                            value="{{ request('search') }}"
-                           placeholder="Cari nama, email/username, no. WA, atau nama anabul..."
+                           placeholder="Cari nama, email/username, no. WA, atau anabul..."
                            class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                     <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
                 </div>
 
-                <button type="submit"
-                        class="px-4 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap">
-                    Cari
-                </button>
+                <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+                    <select name="activity" onchange="this.form.submit()" aria-label="Aktivitas transaksi"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Aktivitas</option>
+                        <option value="active" {{ request('activity') === 'active' ? 'selected' : '' }}>Pernah Transaksi</option>
+                        <option value="orders" {{ request('activity') === 'orders' ? 'selected' : '' }}>Pernah Belanja</option>
+                        <option value="bookings" {{ request('activity') === 'bookings' ? 'selected' : '' }}>Pernah Reservasi</option>
+                        <option value="none" {{ request('activity') === 'none' ? 'selected' : '' }}>Belum Pernah</option>
+                    </select>
 
-                @if(request('search'))
-                    <a href="{{ route('admin.customers.index') }}"
-                       class="px-3 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 whitespace-nowrap">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                        <span>Reset</span>
-                    </a>
-                @endif
+                    <select name="sort" onchange="this.form.submit()" aria-label="Urutkan pelanggan"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
+                        <option value="transactions_desc" {{ request('sort') === 'transactions_desc' ? 'selected' : '' }}>Transaksi Terbanyak</option>
+                        <option value="spend_desc" {{ request('sort') === 'spend_desc' ? 'selected' : '' }}>Belanja Tertinggi</option>
+                        <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>Nama A–Z</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="submit"
+                            class="px-4 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap">
+                        Cari
+                    </button>
+
+                    @if(request('search') || request('activity') || (request('sort') && request('sort') !== 'latest'))
+                        <a href="{{ route('admin.customers.index') }}"
+                           class="px-3 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 whitespace-nowrap">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Reset</span>
+                        </a>
+                    @endif
+                </div>
             </form>
 
             <div class="text-xs text-stone-400 font-medium self-end lg:self-center whitespace-nowrap">

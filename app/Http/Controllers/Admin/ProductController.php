@@ -18,7 +18,7 @@ class ProductController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Product::with('category')->latest();
+        $query = Product::with('category');
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -40,6 +40,26 @@ class ProductController extends Controller
                 $query->where('stock', '>=', 5);
             }
         }
+
+        if (in_array($petType = (string) $request->input('pet_type', ''), ['cat', 'dog', 'all'], true)) {
+            $query->where('pet_type', $petType);
+        }
+
+        $activeStatus = (string) $request->input('is_active', '');
+        if ($activeStatus === '1') {
+            $query->where('is_active', true);
+        } elseif ($activeStatus === '0') {
+            $query->where('is_active', false);
+        }
+
+        $sort = (string) $request->input('sort', 'latest');
+        match ($sort) {
+            'stock_asc' => $query->orderBy('stock')->orderBy('name'),
+            'price_asc' => $query->orderBy('price')->orderBy('name'),
+            'price_desc' => $query->orderByDesc('price')->orderBy('name'),
+            'name_asc' => $query->orderBy('name'),
+            default => $query->latest()->orderByDesc('id'),
+        };
 
         $products = $query->paginate(12)->withQueryString();
         $categories = Category::withCount('products')->get();

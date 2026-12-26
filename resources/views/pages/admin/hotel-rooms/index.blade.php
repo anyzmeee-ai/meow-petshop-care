@@ -22,48 +22,48 @@
     @endif
 
     <!-- 4 Quick Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Total Kamar</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalRooms }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">{{ $activeCount }} aktif siap pakai</span>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Total Kamar</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalRooms }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">{{ $activeCount }} aktif siap pakai</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60">
-                <i data-lucide="hotel" class="w-5 h-5"></i>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Kamar VIP</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $vipCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Ruang privat ber-AC</span>
-            </div>
-            <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-200/60">
-                <i data-lucide="crown" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60">
+                <i data-lucide="hotel" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Kamar Standard</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $standardCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Ruang nyaman harian</span>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Kamar VIP</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $vipCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Ruang privat ber-AC</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-200/60">
-                <i data-lucide="home" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200/60">
+                <i data-lucide="crown" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Terisi Hari Ini</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $occupiedTodayCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Booking terpasang kamar</span>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Kamar Standard</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $standardCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Ruang nyaman harian</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-200/60">
-                <i data-lucide="paw-print" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200/60">
+                <i data-lucide="home" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Terisi Hari Ini</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $occupiedTodayCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Booking terpasang kamar</span>
+            </div>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200/60">
+                <i data-lucide="paw-print" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
     </div>
@@ -72,29 +72,38 @@
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
 
         <div class="p-4 sm:p-5 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <form method="GET" action="{{ route('admin.hotel-rooms.index') }}" class="flex flex-wrap items-center gap-2.5 flex-1">
+            <form method="GET" action="{{ route('admin.hotel-rooms.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
                 <div class="relative w-full sm:w-56">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode atau label kamar..."
                            class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
                     <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
                 </div>
 
-                <select name="tier" onchange="this.form.submit()"
-                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                    <option value="">Semua Tipe</option>
-                    <option value="vip" {{ request('tier') === 'vip' ? 'selected' : '' }}>VIP</option>
-                    <option value="standard" {{ request('tier') === 'standard' ? 'selected' : '' }}>Standard</option>
-                </select>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+                    <select name="tier" onchange="this.form.submit()"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Tipe</option>
+                        <option value="vip" {{ request('tier') === 'vip' ? 'selected' : '' }}>VIP</option>
+                        <option value="standard" {{ request('tier') === 'standard' ? 'selected' : '' }}>Standard</option>
+                    </select>
 
-                <select name="status" onchange="this.form.submit()"
-                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                    <option value="">Semua Status</option>
-                    <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
-                    <option value="maintenance" {{ request('status') === 'maintenance' ? 'selected' : '' }}>Perawatan</option>
-                </select>
+                    <select name="status" onchange="this.form.submit()"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Status</option>
+                        <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
+                        <option value="maintenance" {{ request('status') === 'maintenance' ? 'selected' : '' }}>Perawatan</option>
+                    </select>
 
-                @if (request('search') || request('tier') || request('status'))
-                    <a href="{{ route('admin.hotel-rooms.index') }}" class="px-2.5 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 flex items-center gap-1">
+                    <select name="occupancy" onchange="this.form.submit()" aria-label="Ketersediaan hari ini"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white col-span-2 sm:col-span-1">
+                        <option value="">Semua Ketersediaan</option>
+                        <option value="vacant" {{ request('occupancy') === 'vacant' ? 'selected' : '' }}>Kosong Hari Ini</option>
+                        <option value="occupied" {{ request('occupancy') === 'occupied' ? 'selected' : '' }}>Terisi Hari Ini</option>
+                    </select>
+                </div>
+
+                @if (request('search') || request('tier') || request('status') || request('occupancy'))
+                    <a href="{{ route('admin.hotel-rooms.index') }}" class="px-2.5 py-1.5 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 self-start sm:self-center">
                         <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
                     </a>
                 @endif

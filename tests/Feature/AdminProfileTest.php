@@ -23,7 +23,7 @@ class AdminProfileTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.settings.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Pengaturan Akun', false);
+        $response->assertSee('Pengaturan', false);
         $response->assertSee('Biodata & Data Diri Akun', false);
         $response->assertSee('Perbarui nama lengkap, email, dan nomor telepon kontak Anda.', false);
         $response->assertSee('Username bersifat permanen dan tidak dapat diubah.', false);

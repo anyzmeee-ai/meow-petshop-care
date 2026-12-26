@@ -36,8 +36,6 @@ class HotelRoomController extends Controller
             $query->where('status', $status);
         }
 
-        $rooms = $query->paginate(12)->withQueryString();
-
         $today = Carbon::today();
         $todayDate = $today->toDateString();
 
@@ -55,6 +53,18 @@ class HotelRoomController extends Controller
                 return $today->greaterThanOrEqualTo($checkIn) && $today->lessThanOrEqualTo($checkOut);
             })
             ->keyBy('hotel_room_id');
+
+        $occupiedRoomIds = $activeOccupants->keys()->all();
+        $occupancy = (string) $request->input('occupancy', '');
+        if ($occupancy === 'occupied') {
+            $query->whereIn('id', $occupiedRoomIds !== [] ? $occupiedRoomIds : [0]);
+        } elseif ($occupancy === 'vacant') {
+            if ($occupiedRoomIds !== []) {
+                $query->whereNotIn('id', $occupiedRoomIds);
+            }
+        }
+
+        $rooms = $query->paginate(12)->withQueryString();
 
         $totalRooms = HotelRoom::count();
         $vipCount = HotelRoom::where('tier', 'vip')->count();

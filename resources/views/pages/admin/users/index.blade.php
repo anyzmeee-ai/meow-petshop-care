@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Kelola Akun Pengguna | Superadmin')
-@section('page_title', 'Kelola Akun & Hak Akses')
+@section('page_title', 'Kelola Akun')
 @section('page_subtitle', 'Manajemen akun terdaftar, hak akses Superadmin, Admin Toko, Staff Groomer, dan Akun Pelanggan.')
 
 @section('content')
@@ -23,48 +23,48 @@
     @endif
 
     <!-- 4 Quick Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Total Akun</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalUsers }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Terdaftar di database</span>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Total Akun</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalUsers }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Terdaftar di database</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="users" class="w-5 h-5"></i>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Admin & Superadmin</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $adminCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Pengelola sistem utama</span>
-            </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="shield-check" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="users" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Staff & Groomer</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $staffCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Operasional & perawatan</span>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Admin & Superadmin</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $adminCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Pengelola sistem utama</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="badge-check" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="shield-check" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Akun Pelanggan</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $customerCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Member & pembeli</span>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Staff & Groomer</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $staffCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Operasional & perawatan</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="user-check" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="badge-check" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Akun Pelanggan</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $customerCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Member & pembeli</span>
+            </div>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="user-check" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
     </div>
@@ -73,36 +73,56 @@
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
         
         <!-- Header Controls: Search, Filter Role & Add Button -->
-        <div class="p-5 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="p-4 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
             
-            <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-wrap items-center gap-2.5 flex-1">
+            <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
                 <!-- Search Input -->
-                <div class="relative w-full sm:w-72">
+                <div class="relative w-full sm:w-64">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, email, username..."
                            class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                     <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
                 </div>
 
-                <!-- Role Filter -->
-                <select name="role" onchange="this.form.submit()"
-                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316]">
-                    <option value="">Semua Peran (Role)</option>
-                    <option value="superadmin" {{ request('role') === 'superadmin' ? 'selected' : '' }}>Khusus Superadmin</option>
-                    <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin Toko</option>
-                    <option value="staff" {{ request('role') === 'staff' ? 'selected' : '' }}>Staff Toko & Groomer</option>
-                    <option value="pelanggan" {{ request('role') === 'pelanggan' ? 'selected' : '' }}>Pelanggan</option>
-                </select>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+                    <!-- Role Filter -->
+                    <select name="role" onchange="this.form.submit()"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316]">
+                        <option value="">Semua Peran</option>
+                        <option value="superadmin" {{ request('role') === 'superadmin' ? 'selected' : '' }}>Khusus Superadmin</option>
+                        <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin Toko</option>
+                        <option value="staff" {{ request('role') === 'staff' ? 'selected' : '' }}>Staff Toko &amp; Groomer</option>
+                        <option value="pelanggan" {{ request('role') === 'pelanggan' ? 'selected' : '' }}>Pelanggan</option>
+                    </select>
 
-                <button type="submit" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold rounded-xl transition-colors">
-                    Filter
-                </button>
+                    <!-- Auth Provider Filter -->
+                    <select name="auth_provider" onchange="this.form.submit()" aria-label="Metode login"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316]">
+                        <option value="">Semua Metode</option>
+                        <option value="email" {{ request('auth_provider') === 'email' ? 'selected' : '' }}>Akun Email</option>
+                        <option value="google" {{ request('auth_provider') === 'google' ? 'selected' : '' }}>Akun Google</option>
+                    </select>
 
-                @if(request('search') || request('role'))
-                <a href="{{ route('admin.users.index') }}" class="px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl transition-colors flex items-center gap-1">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                    <span>Reset</span>
-                </a>
-                @endif
+                    <!-- Sort Filter -->
+                    <select name="sort" onchange="this.form.submit()" aria-label="Urutkan akun"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] col-span-2 sm:col-span-1">
+                        <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
+                        <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Urutkan: Terlama</option>
+                        <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>Nama A–Z</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold rounded-xl transition-colors cursor-pointer">
+                        Filter
+                    </button>
+
+                    @if(request('search') || request('role') || request('auth_provider') || (request('sort') && request('sort') !== 'latest'))
+                    <a href="{{ route('admin.users.index') }}" class="px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl transition-colors flex items-center gap-1">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Reset</span>
+                    </a>
+                    @endif
+                </div>
             </form>
 
             <!-- Action: Add User Modal Button -->

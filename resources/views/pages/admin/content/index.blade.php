@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Kelola Halaman Website')
-@section('page_title', 'Kelola Halaman Website')
+@section('page_title', 'Konten Website')
 @section('page_subtitle', 'Atur banner slider Beranda, seluruh konten Tentang Kami (kecuali banner CTA), serta halaman Lokasi & Kontak.')
 
 @section('content')
@@ -21,8 +21,29 @@
         </div>
     @endif
 
-    <!-- Tab Navigation -->
-    <div class="flex flex-wrap items-center gap-2 bg-[#FCFAF6] p-2 rounded-2xl border border-[#E2E0D8] shadow-xs w-fit">
+    <!-- Mobile Underline Navigation Tabs (< sm) -->
+    <nav class="sm:hidden grid grid-cols-3 border-b border-[#E2E0D8]" aria-label="Menu Konten Website">
+        <a href="{{ route('admin.content.index', ['tab' => 'banners']) }}"
+           class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] border-b-2 -mb-px transition-colors {{ $activeTab === 'banners' ? 'border-[#f97316] text-[#f97316] font-bold' : 'border-transparent text-[#6A6C70] hover:text-[#2D2E31] font-semibold' }}">
+            <i data-lucide="images" class="w-4 h-4"></i>
+            <span class="leading-none">Banner</span>
+        </a>
+
+        <a href="{{ route('admin.content.index', ['tab' => 'about']) }}"
+           class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] border-b-2 -mb-px transition-colors {{ $activeTab === 'about' ? 'border-[#f97316] text-[#f97316] font-bold' : 'border-transparent text-[#6A6C70] hover:text-[#2D2E31] font-semibold' }}">
+            <i data-lucide="info" class="w-4 h-4"></i>
+            <span class="leading-none">Tentang</span>
+        </a>
+
+        <a href="{{ route('admin.content.index', ['tab' => 'location']) }}"
+           class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] border-b-2 -mb-px transition-colors {{ $activeTab === 'location' ? 'border-[#f97316] text-[#f97316] font-bold' : 'border-transparent text-[#6A6C70] hover:text-[#2D2E31] font-semibold' }}">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="leading-none">Lokasi</span>
+        </a>
+    </nav>
+
+    <!-- Desktop Tab Navigation -->
+    <div class="hidden sm:flex flex-wrap items-center gap-2 bg-[#FCFAF6] p-2 rounded-2xl border border-[#E2E0D8] shadow-xs w-fit">
         <a href="{{ route('admin.content.index', ['tab' => 'banners']) }}"
            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap {{ $activeTab === 'banners' ? 'bg-[#f97316] text-white shadow-sm' : 'text-[#6A6C70] hover:text-[#2D2E31] hover:bg-[#EFEFEA]' }}">
             <i data-lucide="images" class="w-4 h-4"></i>

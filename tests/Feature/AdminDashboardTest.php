@@ -29,7 +29,7 @@ class AdminDashboardTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Dashboard Utama', false);
-        $response->assertSee('Dashboard Ringkasan', false);
+        $response->assertSee('Dashboard', false);
         $response->assertSee('Okupansi Hotel Ber-AC', false);
         $response->assertDontSee('Antrean Booking Layanan Terkini', false);
         $response->assertDontSee('Transaksi Produk Terbaru', false);
@@ -652,7 +652,8 @@ class AdminDashboardTest extends TestCase
         $bookingsPage->assertSee('1 dibatalkan', false);
         $bookingsPage->assertSee('Anabul Dijemput', false);
         $bookingsPage->assertDontSee('>Sedang Proses<', false);
-        $bookingsPage->assertSee('✓ Lunas', false);
+        $bookingsPage->assertSee('Lunas', false);
+        $bookingsPage->assertDontSee('✓ Lunas', false);
         $bookingsPage->assertSee('Belum Lunas', false);
         $bookingsPage->assertSee('Menunggu Verifikasi', false);
         $bookingsPage->assertDontSee('bg-stone-100 text-stone-700 border border-stone-200 whitespace-nowrap">'."\n".'                                            Bayar di Kasir', false);

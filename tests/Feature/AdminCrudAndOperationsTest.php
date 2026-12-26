@@ -27,7 +27,7 @@ class AdminCrudAndOperationsTest extends TestCase
         $response = $this->get(route('admin.products.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Kelola Katalog Produk', false);
+        $response->assertSee('Katalog Produk', false);
         $response->assertSee('Total Produk', false);
         $response->assertSee('Tambah Produk Baru', false);
     }
@@ -115,7 +115,7 @@ class AdminCrudAndOperationsTest extends TestCase
         $response = $this->get(route('admin.services.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Kelola Layanan Pet Care', false);
+        $response->assertSee('Layanan Pet Care', false);
         $response->assertSee('Tambah Paket Layanan', false);
     }
 
@@ -196,7 +196,7 @@ class AdminCrudAndOperationsTest extends TestCase
         $response = $this->get(route('admin.orders.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Operasional Toko: Transaksi Produk', false);
+        $response->assertSee('Transaksi Produk', false);
         $response->assertSee('Total Transaksi', false);
         $response->assertSee('Omzet Selesai', false);
     }
@@ -239,7 +239,7 @@ class AdminCrudAndOperationsTest extends TestCase
         $response = $this->get(route('admin.bookings.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Operasional Toko: Transaksi Layanan', false);
+        $response->assertSee('Transaksi Layanan', false);
         $response->assertSee('Total Booking', false);
     }
 

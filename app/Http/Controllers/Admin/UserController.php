@@ -29,7 +29,7 @@ class UserController extends Controller
     {
         $this->ensureSuperAdmin();
 
-        $query = User::latest();
+        $query = User::query();
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -46,6 +46,20 @@ class UserController extends Controller
                 $query->where('role', $role);
             }
         }
+
+        $authProvider = (string) $request->input('auth_provider', '');
+        if ($authProvider === 'google') {
+            $query->whereNotNull('google_id');
+        } elseif ($authProvider === 'email') {
+            $query->whereNull('google_id');
+        }
+
+        $sort = (string) $request->input('sort', 'latest');
+        match ($sort) {
+            'oldest' => $query->oldest()->orderBy('id'),
+            'name_asc' => $query->orderBy('name'),
+            default => $query->latest()->orderByDesc('id'),
+        };
 
         $users = $query->paginate(10)->withQueryString();
 

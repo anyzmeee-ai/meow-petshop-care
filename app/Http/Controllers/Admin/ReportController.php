@@ -20,6 +20,12 @@ class ReportController extends Controller
         $period = $request->input('period', 'all');
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
+        $source = in_array((string) $request->input('source', 'all'), ['all', 'product', 'service'], true)
+            ? (string) $request->input('source', 'all')
+            : 'all';
+        $paymentMethod = in_array((string) $request->input('payment_method', 'all'), ['all', 'qris', 'bank_transfer', 'cod'], true)
+            ? (string) $request->input('payment_method', 'all')
+            : 'all';
 
         $start = null;
         $end = null;
@@ -30,7 +36,9 @@ class ReportController extends Controller
                 $start = Carbon::parse($startDate)->startOfDay();
                 $end = Carbon::parse($endDate)->endOfDay();
                 $period = 'custom';
-                $periodLabel = $start->translatedFormat('d M Y').' - '.$end->translatedFormat('d M Y');
+                $periodLabel = $start->isSameDay($end)
+                    ? $start->translatedFormat('d M Y')
+                    : $start->translatedFormat('d M Y').' - '.$end->translatedFormat('d M Y');
             } catch (\Throwable) {
                 // Tanggal tidak valid: tampilkan semua periode, jangan 500.
                 $start = null;
@@ -64,8 +72,13 @@ class ReportController extends Controller
         if ($start && $end) {
             $orderQuery->whereBetween('created_at', [$start, $end]);
         }
+        if ($paymentMethod === 'bank_transfer') {
+            $orderQuery->whereIn('payment_method', ['bank_transfer', 'transfer']);
+        } elseif (in_array($paymentMethod, ['qris', 'cod'], true)) {
+            $orderQuery->where('payment_method', $paymentMethod);
+        }
 
-        $allOrders = (clone $orderQuery)->latest()->get();
+        $allOrders = $source === 'service' ? collect() : (clone $orderQuery)->latest()->get();
         $completedOrders = $allOrders->where('status', 'completed');
         $productRevenue = (int) $completedOrders->sum(fn (Order $order): int => (int) ($order->final_amount ?: $order->total_amount));
         $completedOrdersCount = $completedOrders->count();
@@ -80,8 +93,15 @@ class ReportController extends Controller
                     ->orWhereBetween('created_at', [$start, $end]);
             });
         }
+        if ($paymentMethod === 'bank_transfer') {
+            $bookingQuery->whereIn('payment_method', ['bank_transfer', 'transfer']);
+        } elseif ($paymentMethod === 'cod') {
+            $bookingQuery->whereIn('payment_method', ['cod', 'pay_on_site']);
+        } elseif ($paymentMethod === 'qris') {
+            $bookingQuery->where('payment_method', 'qris');
+        }
 
-        $allBookings = (clone $bookingQuery)->latest()->get();
+        $allBookings = $source === 'product' ? collect() : (clone $bookingQuery)->latest()->get();
         $completedBookings = $allBookings->where('status', 'completed');
 
         // If there are few completed in demo, include confirmed/in_progress for potential if completed is 0,
@@ -118,33 +138,53 @@ class ReportController extends Controller
         }
 
         // Top Selling Products (Aggregated from OrderItems)
-        $topProductsQuery = OrderItem::selectRaw('product_id, SUM(quantity) as total_qty, SUM(subtotal) as total_sales')
-            ->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->where('orders.status', 'completed');
+        if ($source === 'service') {
+            $topProducts = collect();
+        } else {
+            $topProductsQuery = OrderItem::selectRaw('product_id, SUM(quantity) as total_qty, SUM(subtotal) as total_sales')
+                ->join('orders', 'orders.id', '=', 'order_items.order_id')
+                ->where('orders.status', 'completed');
 
-        if ($start && $end) {
-            $topProductsQuery->whereBetween('orders.created_at', [$start, $end]);
+            if ($start && $end) {
+                $topProductsQuery->whereBetween('orders.created_at', [$start, $end]);
+            }
+            if ($paymentMethod === 'bank_transfer') {
+                $topProductsQuery->whereIn('orders.payment_method', ['bank_transfer', 'transfer']);
+            } elseif (in_array($paymentMethod, ['qris', 'cod'], true)) {
+                $topProductsQuery->where('orders.payment_method', $paymentMethod);
+            }
+
+            $topProducts = $topProductsQuery->groupBy('product_id')
+                ->orderByDesc('total_sales')
+                ->take(5)
+                ->with('product')
+                ->get();
         }
-
-        $topProducts = $topProductsQuery->groupBy('product_id')
-            ->orderByDesc('total_sales')
-            ->take(5)
-            ->with('product')
-            ->get();
 
         // Top Service Packages
-        $topServicesQuery = Booking::selectRaw('service_package_id, COUNT(*) as booking_count, SUM(COALESCE(NULLIF(final_amount, 0), total_price)) as total_revenue')
-            ->where('status', 'completed');
+        if ($source === 'product') {
+            $topServices = collect();
+        } else {
+            $topServicesQuery = Booking::selectRaw('service_package_id, COUNT(*) as booking_count, SUM(COALESCE(NULLIF(final_amount, 0), total_price)) as total_revenue')
+                ->where('status', 'completed');
 
-        if ($start && $end) {
-            $topServicesQuery->whereBetween('created_at', [$start, $end]);
+            if ($start && $end) {
+                $topServicesQuery->whereBetween('created_at', [$start, $end]);
+            }
+            if ($paymentMethod === 'bank_transfer') {
+                $topServicesQuery->whereIn('payment_method', ['bank_transfer', 'transfer']);
+            } elseif ($paymentMethod === 'cod') {
+                $topServicesQuery->whereIn('payment_method', ['cod', 'pay_on_site']);
+            } elseif ($paymentMethod === 'qris') {
+                $topServicesQuery->where('payment_method', 'qris');
+            }
+
+            $topServices = $topServicesQuery->groupBy('service_package_id')
+                ->orderByDesc('total_revenue')
+                ->take(5)
+                ->with('servicePackage')
+                ->get();
         }
-
-        $topServices = $topServicesQuery->groupBy('service_package_id')
-            ->orderByDesc('total_revenue')
-            ->take(5)
-            ->with('servicePackage')
-            ->get();
 
         // Unified Recent Transactions List
         $combinedTransactions = collect();
@@ -194,6 +234,8 @@ class ReportController extends Controller
             'periodLabel',
             'startDate',
             'endDate',
+            'source',
+            'paymentMethod',
             'totalRevenue',
             'productRevenue',
             'serviceRevenue',

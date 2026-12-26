@@ -167,7 +167,16 @@
 
     <!-- 4. Tim Dokter & Ahli -->
     <div class="bg-[#FCFAF6] rounded-3xl p-6 sm:p-7 border border-[#E2E0D8] shadow-xs space-y-4">
-        <h3 class="font-bold text-base text-[#2D2E31] pb-3 border-b border-[#EAE8E1]">4. Tim Dokter & Staf Ahli</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE8E1]">
+            <h3 class="font-bold text-base text-[#2D2E31]">4. Tim Dokter &amp; Staf Ahli</h3>
+            <button type="button"
+                    id="add-team-member-btn"
+                    onclick="addTeamMemberCard()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#D95D28] border border-orange-200 text-xs font-bold transition-colors cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Tambah Anggota</span>
+            </button>
+        </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
@@ -181,35 +190,132 @@
                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-800">
             </div>
 
-            @foreach ($about['team'] as $tIdx => $member)
-                <div class="sm:col-span-2 p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row gap-4">
-                    <img src="{{ \App\Support\WebsiteContent::imageUrl($member['image'], 'images/avatar-risa.jpg') }}"
-                         alt="{{ $member['name'] }}" class="w-24 h-24 rounded-xl object-cover object-top border border-slate-200 shrink-0">
-                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <input type="hidden" name="team[{{ $tIdx }}][image]" value="{{ $member['image'] }}">
-                        <input type="text" name="team[{{ $tIdx }}][name]" required value="{{ old("team.$tIdx.name", $member['name']) }}" placeholder="Nama"
-                               class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800">
-                        <input type="text" name="team[{{ $tIdx }}][badge]" value="{{ old("team.$tIdx.badge", $member['badge']) }}" placeholder="Badge (mis. Head Groomer)"
-                               class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800">
-                        <input type="text" name="team[{{ $tIdx }}][role]" value="{{ old("team.$tIdx.role", $member['role']) }}" placeholder="Jabatan"
-                               class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800">
-                        <textarea name="team[{{ $tIdx }}][bio]" rows="2" placeholder="Profil singkat"
-                                  class="sm:col-span-3 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800">{{ old("team.$tIdx.bio", $member['bio']) }}</textarea>
-                        <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-2">
-                            <input type="file" name="team[{{ $tIdx }}][image_file]" accept="image/jpeg,image/png,image/webp"
-                                   class="text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-50 file:text-[#D95D28] cursor-pointer">
-                            @if (count($about['team']) > 1)
-                                <label class="inline-flex items-center gap-1.5 text-rose-600 font-semibold cursor-pointer">
-                                    <input type="checkbox" name="team[{{ $tIdx }}][remove]" value="1" class="w-3.5 h-3.5 rounded text-rose-600">
+            <div id="team-members-list" data-next-index="{{ count($about['team']) }}" class="sm:col-span-2 space-y-3">
+                @foreach ($about['team'] as $tIdx => $member)
+                    <div class="team-member-card p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row gap-4">
+                        <img src="{{ \App\Support\WebsiteContent::imageUrl($member['image'], 'images/avatar-risa.jpg') }}"
+                             alt="{{ $member['name'] }}" class="w-24 h-24 rounded-xl object-cover object-top border border-slate-200 shrink-0">
+                        <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <input type="hidden" name="team[{{ $tIdx }}][image]" value="{{ $member['image'] }}">
+                            <input type="text" name="team[{{ $tIdx }}][name]" required value="{{ old("team.$tIdx.name", $member['name']) }}" placeholder="Nama *"
+                                   class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800">
+                            <input type="text" name="team[{{ $tIdx }}][badge]" value="{{ old("team.$tIdx.badge", $member['badge']) }}" placeholder="Badge (mis. Head Groomer)"
+                                   class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800">
+                            <input type="text" name="team[{{ $tIdx }}][role]" value="{{ old("team.$tIdx.role", $member['role']) }}" placeholder="Jabatan"
+                                   class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800">
+                            <textarea name="team[{{ $tIdx }}][bio]" rows="2" placeholder="Profil singkat"
+                                      class="sm:col-span-3 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800">{{ old("team.$tIdx.bio", $member['bio']) }}</textarea>
+                            <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-2">
+                                <input type="file" name="team[{{ $tIdx }}][image_file]" accept="image/jpeg,image/png,image/webp"
+                                       class="text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-50 file:text-[#D95D28] cursor-pointer min-w-0">
+                                <button type="button"
+                                        onclick="removeTeamMemberCard(this)"
+                                        class="team-remove-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-bold transition-colors cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                     <span>Hapus</span>
-                                </label>
-                            @endif
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            @endforeach
+                @endforeach
+            </div>
+            <p class="sm:col-span-2 text-[11px] text-[#6A6C70]">
+                Minimal 1 dan maksimal 12 anggota. Setelah menambah atau menghapus, klik <strong>Simpan Halaman Tentang Kami</strong> di bawah untuk menyimpan perubahan.
+            </p>
         </div>
+
+        <template id="team-member-template">
+            <div class="team-member-card p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row gap-4">
+                <img src="{{ asset('images/avatar-risa.jpg') }}"
+                     alt="Foto anggota baru" class="w-24 h-24 rounded-xl object-cover object-top border border-slate-200 shrink-0">
+                <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input type="hidden" name="team[__INDEX__][image]" value="images/avatar-risa.jpg">
+                    <input type="text" name="team[__INDEX__][name]" required placeholder="Nama *"
+                           class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800">
+                    <input type="text" name="team[__INDEX__][badge]" placeholder="Badge (mis. Dokter Hewan)"
+                           class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800">
+                    <input type="text" name="team[__INDEX__][role]" placeholder="Jabatan"
+                           class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800">
+                    <textarea name="team[__INDEX__][bio]" rows="2" placeholder="Profil singkat"
+                              class="sm:col-span-3 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800"></textarea>
+                    <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-2">
+                        <input type="file" name="team[__INDEX__][image_file]" accept="image/jpeg,image/png,image/webp"
+                               class="text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-50 file:text-[#D95D28] cursor-pointer min-w-0">
+                        <button type="button"
+                                onclick="removeTeamMemberCard(this)"
+                                class="team-remove-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-bold transition-colors cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Hapus</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </template>
     </div>
+
+    <script>
+        function syncTeamMemberControls() {
+            const list = document.getElementById('team-members-list');
+            if (!list) return;
+            const cards = list.querySelectorAll('.team-member-card');
+            cards.forEach(card => {
+                const btn = card.querySelector('.team-remove-btn');
+                if (btn) {
+                    const disabled = cards.length <= 1;
+                    btn.classList.toggle('hidden', disabled);
+                }
+            });
+            const addBtn = document.getElementById('add-team-member-btn');
+            if (addBtn) {
+                addBtn.disabled = cards.length >= 12;
+                addBtn.classList.toggle('opacity-50', cards.length >= 12);
+                addBtn.classList.toggle('cursor-not-allowed', cards.length >= 12);
+            }
+        }
+
+        function addTeamMemberCard() {
+            const list = document.getElementById('team-members-list');
+            const template = document.getElementById('team-member-template');
+            if (!list || !template) return;
+
+            if (list.querySelectorAll('.team-member-card').length >= 12) {
+                alert('Maksimal 12 anggota tim.');
+                return;
+            }
+
+            const nextIndex = parseInt(list.dataset.nextIndex || '0', 10);
+            list.dataset.nextIndex = String(nextIndex + 1);
+
+            const html = template.innerHTML.replace(/__INDEX__/g, String(nextIndex));
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = html.trim();
+            const card = wrapper.firstElementChild;
+            if (!card) return;
+
+            list.appendChild(card);
+            if (window.createLucideIcons) window.createLucideIcons();
+            syncTeamMemberControls();
+
+            const nameInput = card.querySelector('input[name$="[name]"]');
+            if (nameInput) nameInput.focus();
+        }
+
+        function removeTeamMemberCard(btn) {
+            const list = document.getElementById('team-members-list');
+            const card = btn ? btn.closest('.team-member-card') : null;
+            if (!list || !card) return;
+
+            if (list.querySelectorAll('.team-member-card').length <= 1) {
+                alert('Minimal harus ada 1 anggota tim.');
+                return;
+            }
+
+            card.remove();
+            syncTeamMemberControls();
+        }
+
+        document.addEventListener('DOMContentLoaded', syncTeamMemberControls);
+    </script>
 
     <!-- 5. Galeri Fasilitas -->
     <div class="bg-[#FCFAF6] rounded-3xl p-6 sm:p-7 border border-[#E2E0D8] shadow-xs space-y-4">

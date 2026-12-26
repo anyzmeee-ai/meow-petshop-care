@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Transaksi Layanan & Reservasi')
-@section('page_title', 'Operasional Toko: Transaksi Layanan')
+@section('page_title', 'Transaksi Layanan')
 @section('page_subtitle', 'Pantau jadwal reservasi grooming, konsultasi dokter hewan, dan penitipan hotel anabul.')
 
 @section('content')
@@ -30,53 +30,53 @@
     @endif
 
     <!-- 4 Quick Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Total Booking</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalBookingsCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Semua reservasi masuk</span>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Total Booking</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalBookingsCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Semua reservasi masuk</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="calendar" class="w-5 h-5"></i>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Menunggu Konfirmasi</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $pendingCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Perlu cek ketersediaan slot</span>
-            </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="clock" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="calendar" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Aktif / Diproses</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $activeProcessCount ?? 0 }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">Dikonfirmasi, dijemput &amp; dilayani</span>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Menunggu Konfirmasi</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $pendingCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Perlu cek ketersediaan slot</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="activity" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="clock" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex items-center justify-between group hover:shadow-md transition-all">
-            <div>
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">Selesai Dilayani</span>
-                <span class="text-2xl font-black text-[#131b2e] mt-1 block">{{ $completedCount }}</span>
-                <span class="text-[11px] text-stone-500 font-medium">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Aktif / Diproses</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $activeProcessCount ?? 0 }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Dikonfirmasi, dijemput &amp; dilayani</span>
+            </div>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="activity" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
+            <div class="min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Selesai Dilayani</span>
+                <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $completedCount }}</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">
                     Anabul sudah selesai
                     @if(($cancelledCount ?? 0) > 0)
                         • {{ $cancelledCount }} dibatalkan
                     @endif
                 </span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                <i data-lucide="sparkles" class="w-5 h-5"></i>
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                <i data-lucide="sparkles" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
     </div>
@@ -85,33 +85,33 @@
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
 
         <!-- Quick Schedule Date Filter Pills -->
-        <div class="px-5 sm:px-6 py-3 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold bg-stone-50/40">
-            <div class="flex items-center gap-2 overflow-x-auto">
-                <span class="text-stone-400 text-[11px] uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1 whitespace-nowrap">
+        <div class="px-4 sm:px-6 py-3 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs font-semibold bg-stone-50/40">
+            <div class="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <span class="hidden sm:flex text-stone-400 text-[11px] uppercase tracking-wider shrink-0 mr-1 items-center gap-1 whitespace-nowrap">
                     <i data-lucide="calendar-range" class="w-3 h-3"></i> Filter Jadwal:
                 </span>
-                <a href="{{ route('admin.bookings.index', request()->except('date_preset', 'booking_date', 'page')) }}"
-                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap {{ !request('date_preset') && !request('booking_date') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+                <a href="{{ route('admin.bookings.index', request()->except('date_preset', 'booking_date', 'date_from', 'date_to', 'page')) }}"
+                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap {{ !request('date_preset') && !request('booking_date') && !request('date_from') && !request('date_to') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                     Semua Jadwal
                 </a>
-                <a href="{{ route('admin.bookings.index', array_merge(request()->except('date_preset', 'booking_date', 'page'), ['date_preset' => 'today'])) }}"
-                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap flex items-center gap-1.5 {{ request('date_preset') === 'today' && !request('booking_date') ? 'bg-[#f97316] text-white font-bold shadow-xs' : 'bg-orange-50 text-orange-800 hover:bg-orange-100 border border-orange-200' }}">
+                <a href="{{ route('admin.bookings.index', array_merge(request()->except('date_preset', 'booking_date', 'date_from', 'date_to', 'page'), ['date_preset' => 'today'])) }}"
+                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap flex items-center gap-1.5 {{ request('date_preset') === 'today' && !request('booking_date') && !request('date_from') && !request('date_to') ? 'bg-[#f97316] text-white font-bold shadow-xs' : 'bg-orange-50 text-orange-800 hover:bg-orange-100 border border-orange-200' }}">
                     <span>Hari Ini</span>
                     @if(($todayScheduleCount ?? 0) > 0)
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-black {{ request('date_preset') === 'today' && !request('booking_date') ? 'bg-white text-[#f97316]' : 'bg-[#f97316] text-white' }}">{{ $todayScheduleCount }}</span>
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-black {{ request('date_preset') === 'today' && !request('booking_date') && !request('date_from') && !request('date_to') ? 'bg-white text-[#f97316]' : 'bg-[#f97316] text-white' }}">{{ $todayScheduleCount }}</span>
                     @endif
                 </a>
-                <a href="{{ route('admin.bookings.index', array_merge(request()->except('date_preset', 'booking_date', 'page'), ['date_preset' => 'tomorrow'])) }}"
-                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap {{ request('date_preset') === 'tomorrow' && !request('booking_date') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+                <a href="{{ route('admin.bookings.index', array_merge(request()->except('date_preset', 'booking_date', 'date_from', 'date_to', 'page'), ['date_preset' => 'tomorrow'])) }}"
+                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap {{ request('date_preset') === 'tomorrow' && !request('booking_date') && !request('date_from') && !request('date_to') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                     Besok
                 </a>
-                <a href="{{ route('admin.bookings.index', array_merge(request()->except('date_preset', 'booking_date', 'page'), ['date_preset' => 'this_week'])) }}"
-                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap {{ request('date_preset') === 'this_week' && !request('booking_date') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+                <a href="{{ route('admin.bookings.index', array_merge(request()->except('date_preset', 'booking_date', 'date_from', 'date_to', 'page'), ['date_preset' => 'this_week'])) }}"
+                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap {{ request('date_preset') === 'this_week' && !request('booking_date') && !request('date_from') && !request('date_to') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                     Minggu Ini
                 </a>
             </div>
 
-            <form method="GET" action="{{ route('admin.bookings.index') }}" class="flex items-center gap-2 shrink-0">
+            <form method="GET" action="{{ route('admin.bookings.index') }}" class="flex items-center gap-2 w-full sm:w-auto shrink-0">
                 @if(request('search'))
                     <input type="hidden" name="search" value="{{ request('search') }}">
                 @endif
@@ -121,25 +121,43 @@
                 @if(request('service_type'))
                     <input type="hidden" name="service_type" value="{{ request('service_type') }}">
                 @endif
-                <label for="booking_date_filter" class="text-[11px] text-stone-500 font-medium whitespace-nowrap">Tanggal:</label>
-                <input type="date"
-                       id="booking_date_filter"
-                       name="booking_date"
-                       value="{{ request('booking_date') }}"
-                       onchange="this.form.submit()"
-                       class="px-2.5 py-1.5 rounded-xl border {{ request('booking_date') ? 'border-[#f97316] bg-orange-50/40 text-[#131b2e] font-bold' : 'border-stone-200 bg-white text-stone-700 font-medium' }} text-xs focus:outline-none focus:ring-2 focus:ring-[#f97316]">
+                @if(request('payment_status'))
+                    <input type="hidden" name="payment_status" value="{{ request('payment_status') }}">
+                @endif
+                @if(request('service_method'))
+                    <input type="hidden" name="service_method" value="{{ request('service_method') }}">
+                @endif
+                @if(request('session_time'))
+                    <input type="hidden" name="session_time" value="{{ request('session_time') }}">
+                @endif
+                @if(request('sort'))
+                    <input type="hidden" name="sort" value="{{ request('sort') }}">
+                @endif
+                <x-admin.date-range-picker
+                    start-name="date_from"
+                    end-name="date_to"
+                    :start-value="request('date_from', request('booking_date', ''))"
+                    :end-value="request('date_to', request('booking_date', ''))"
+                    placeholder="Pilih tanggal / rentang"
+                />
             </form>
         </div>
         
         <!-- Filter and Search Header -->
-        <div class="p-5 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="p-4 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
             
-            <form method="GET" action="{{ route('admin.bookings.index') }}" class="flex flex-wrap items-center gap-2.5 flex-1">
+            <form method="GET" action="{{ route('admin.bookings.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
                 @if(request('date_preset'))
                     <input type="hidden" name="date_preset" value="{{ request('date_preset') }}">
                 @endif
                 @if(request('booking_date'))
                     <input type="hidden" name="booking_date" value="{{ request('booking_date') }}">
+                @endif
+                @if(request('date_from'))
+                    <input type="hidden" name="date_from" value="{{ request('date_from') }}">
+                @endif
+                @if(request('date_to'))
+                    <input type="hidden" name="date_to" value="{{ request('date_to') }}">
                 @endif
 
                 <!-- Search -->
@@ -149,43 +167,85 @@
                     <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
                 </div>
 
-                <!-- Status Filter -->
-                <select name="status" onchange="this.form.submit()"
-                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                    <option value="">Semua Status Reservasi</option>
-                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Konfirmasi</option>
-                    <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Dikonfirmasi</option>
-                    <option value="picked_up" {{ request('status') === 'picked_up' ? 'selected' : '' }}>Anabul Dijemput</option>
-                    <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>Sedang Dilayani</option>
-                    <option value="delivering" {{ request('status') === 'delivering' ? 'selected' : '' }}>Sedang Diantar Pulang</option>
-                    <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
-                    <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
-                </select>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+                    <!-- Status Filter -->
+                    <select name="status" onchange="this.form.submit()"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Status</option>
+                        <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Konfirmasi</option>
+                        <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Dikonfirmasi</option>
+                        <option value="picked_up" {{ request('status') === 'picked_up' ? 'selected' : '' }}>Anabul Dijemput</option>
+                        <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>Sedang Dilayani</option>
+                        <option value="delivering" {{ request('status') === 'delivering' ? 'selected' : '' }}>Sedang Diantar Pulang</option>
+                        <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
+                        <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
+                    </select>
 
-                <!-- Service Type Filter -->
-                <select name="service_type" onchange="this.form.submit()"
-                        class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                    <option value="">Semua Jenis Layanan</option>
-                    <option value="grooming" {{ request('service_type') === 'grooming' ? 'selected' : '' }}>Grooming Salon</option>
-                    <option value="vet" {{ request('service_type') === 'vet' ? 'selected' : '' }}>Dokter Hewan</option>
-                    <option value="hotel" {{ request('service_type') === 'hotel' ? 'selected' : '' }}>Pet Hotel</option>
-                </select>
+                    <!-- Payment Status Filter -->
+                    <select name="payment_status" onchange="this.form.submit()"
+                            aria-label="Status pembayaran"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Status Bayar</option>
+                        <option value="unpaid" {{ request('payment_status') === 'unpaid' ? 'selected' : '' }}>Belum Lunas</option>
+                        <option value="pending_verification" {{ request('payment_status') === 'pending_verification' ? 'selected' : '' }}>Menunggu Verifikasi</option>
+                        <option value="paid" {{ request('payment_status') === 'paid' ? 'selected' : '' }}>Lunas</option>
+                        <option value="rejected" {{ request('payment_status') === 'rejected' ? 'selected' : '' }}>Ditolak</option>
+                    </select>
 
-                @if(request('search') || request('status') || request('service_type') || request('date_preset') || request('booking_date'))
-                <a href="{{ route('admin.bookings.index') }}" class="px-3 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 flex items-center gap-1">
+                    <!-- Service Type Filter -->
+                    <select name="service_type" onchange="this.form.submit()"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Layanan</option>
+                        <option value="grooming" {{ request('service_type') === 'grooming' ? 'selected' : '' }}>Grooming Salon</option>
+                        <option value="vet" {{ request('service_type') === 'vet' ? 'selected' : '' }}>Dokter Hewan</option>
+                        <option value="hotel" {{ request('service_type') === 'hotel' ? 'selected' : '' }}>Pet Hotel</option>
+                    </select>
+
+                    <!-- Service Method Filter -->
+                    <select name="service_method" onchange="this.form.submit()"
+                            aria-label="Metode layanan"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Metode</option>
+                        <option value="in_store" {{ request('service_method') === 'in_store' ? 'selected' : '' }}>Datang ke Toko</option>
+                        <option value="pickup_delivery" {{ request('service_method') === 'pickup_delivery' ? 'selected' : '' }}>Antar-Jemput</option>
+                    </select>
+
+                    <!-- Session Filter -->
+                    <select name="session_time" onchange="this.form.submit()"
+                            aria-label="Sesi reservasi"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Sesi</option>
+                        <option value="pagi" {{ request('session_time') === 'pagi' ? 'selected' : '' }}>Sesi Pagi</option>
+                        <option value="siang" {{ request('session_time') === 'siang' ? 'selected' : '' }}>Sesi Siang</option>
+                        <option value="sore" {{ request('session_time') === 'sore' ? 'selected' : '' }}>Sesi Sore</option>
+                    </select>
+
+                    <!-- Sort Filter -->
+                    <select name="sort" onchange="this.form.submit()"
+                            aria-label="Urutkan reservasi"
+                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
+                        <option value="schedule_asc" {{ request('sort') === 'schedule_asc' ? 'selected' : '' }}>Jadwal Terdekat</option>
+                        <option value="total_desc" {{ request('sort') === 'total_desc' ? 'selected' : '' }}>Biaya Tertinggi</option>
+                        <option value="total_asc" {{ request('sort') === 'total_asc' ? 'selected' : '' }}>Biaya Terendah</option>
+                    </select>
+                </div>
+
+                @if(request('search') || request('status') || request('payment_status') || request('service_type') || request('service_method') || request('session_time') || (request('sort') && request('sort') !== 'latest') || request('date_preset') || request('booking_date') || request('date_from') || request('date_to'))
+                <a href="{{ route('admin.bookings.index') }}" class="px-3 py-1.5 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 self-start sm:self-center">
                     <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
                 </a>
                 @endif
             </form>
 
-            <div class="flex flex-wrap items-center gap-3 self-end lg:self-center">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between lg:justify-end gap-2.5 pt-2.5 border-t border-stone-100 lg:border-0 lg:pt-0">
                 <span class="text-xs text-stone-400 font-medium whitespace-nowrap">
                     Total <strong class="text-stone-700">{{ $bookings->total() }}</strong> reservasi
                 </span>
                 @unless($isStaff)
                 <button type="button"
                         onclick="openCreateBookingModal()"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold transition-colors shadow-xs whitespace-nowrap cursor-pointer">
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold transition-colors shadow-xs whitespace-nowrap cursor-pointer">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>Tambah Reservasi Manual</span>
                 </button>
@@ -362,7 +422,7 @@
                                 $bookingPayState = $booking->payment_status ?? 'unpaid';
                                 if ($bookingPayState === 'paid' || ($booking->status === 'completed' && $bookingPayState !== 'rejected')) {
                                     $payBadgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-                                    $payBadgeLabel = '✓ Lunas';
+                                    $payBadgeLabel = 'Lunas';
                                 } elseif ($bookingPayState === 'pending_verification') {
                                     $payBadgeClass = 'bg-sky-50 text-sky-700 border border-sky-200';
                                     $payBadgeLabel = 'Menunggu Verifikasi';
@@ -834,7 +894,7 @@
         pBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold ';
         if (b.payment_status === 'paid' || (b.status === 'completed' && b.payment_status !== 'rejected')) {
             pBadge.className += 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-            pBadge.innerText = '✓ Lunas';
+            pBadge.innerText = 'Lunas';
         } else if (b.payment_status === 'pending_verification') {
             pBadge.className += 'bg-sky-50 text-sky-700 border border-sky-200';
             pBadge.innerText = 'Menunggu Verifikasi';

@@ -37,6 +37,13 @@
             transform: scale(1.03);
         }
 
+        @media (max-width: 1023px) {
+            .mascot-wrapper {
+                width: 118px;
+                height: 104px;
+            }
+        }
+
         /* Mascot Head Breathing / Idle Float */
         @keyframes mascotFloat {
             0%, 100% {
@@ -170,17 +177,26 @@
     <div class="min-h-screen lg:h-screen lg:max-h-screen flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
         
         <!-- ========================================== -->
-        <!-- SISI KIRI: Branding Simpel (Background Oren) -->
+        <!-- SISI KIRI / HEADER MOBILE: Branding Oren   -->
         <!-- ========================================== -->
-        <div class="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-[#f97316] via-[#ea580c] to-[#c2410c] flex-col justify-between p-6 lg:p-8 xl:p-10 overflow-hidden select-none">
+        <div class="flex lg:w-1/2 relative bg-gradient-to-br from-[#f97316] via-[#ea580c] to-[#c2410c] flex-col justify-between px-4 pt-3 pb-5 lg:p-8 xl:p-10 rounded-b-[2rem] shadow-md lg:rounded-none lg:shadow-none shrink-0 overflow-hidden select-none">
             
             <!-- Subtle Decorative Ambient Light for Rich Aesthetics -->
-            <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-black/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -top-16 -right-16 w-56 h-56 lg:-top-24 lg:-right-24 lg:w-96 lg:h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-16 -left-16 w-56 h-56 lg:-bottom-24 lg:-left-24 lg:w-96 lg:h-96 bg-black/15 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/10 via-transparent to-black/10 pointer-events-none"></div>
 
-            <!-- Top Spacer for Visual Balance -->
-            <div class="h-4"></div>
+            <!-- Mobile Top Back Link -->
+            <div class="relative z-10 flex items-center justify-start lg:hidden mb-1">
+                <a href="{{ route('home') }}"
+                   class="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-white/15 hover:bg-white/25 border border-white/20 rounded-full px-3 py-1.5 backdrop-blur-xs transition-colors">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Beranda</span>
+                </a>
+            </div>
+
+            <!-- Top Spacer for Visual Balance (Desktop) -->
+            <div class="hidden lg:block h-4"></div>
 
             <!-- Centered Branding Content -->
             <div class="relative z-10 flex flex-col items-center text-center max-w-sm w-full mx-auto px-4 my-auto">
@@ -320,12 +336,12 @@
                     <!-- MEOW Brand Text Underneath Ledge -->
                     <img src="{{ asset('images/logo-text-only.png') }}" 
                          alt="MEOW pet shop n care" 
-                         class="w-44 sm:w-48 xl:w-52 h-auto object-contain mt-1 drop-shadow-xs">
+                         class="w-28 sm:w-32 lg:w-44 xl:w-52 h-auto object-contain mt-0.5 lg:mt-1 drop-shadow-xs">
                     <span class="sr-only">pet shop n care</span>
                 </div>
 
-                <!-- Slogan Pendukung MEOW Pet Shop -->
-                <div class="mt-4 flex flex-col items-center text-center max-w-xs sm:max-w-sm">
+                <!-- Slogan Pendukung MEOW Pet Shop (Desktop) -->
+                <div class="hidden lg:flex mt-4 flex-col items-center text-center max-w-xs sm:max-w-sm">
                     <h2 class="text-lg sm:text-xl xl:text-2xl font-extrabold text-white tracking-tight drop-shadow-sm leading-snug">
                         Tempat Terbaik untuk si Kesayangan
                     </h2>
@@ -336,8 +352,8 @@
 
             </div>
 
-            <!-- Footer Note: Copyright Sisi Kiri (Panel Oranye) -->
-            <div class="relative z-10 text-center text-xs text-orange-100/75 font-medium py-1">
+            <!-- Footer Note: Copyright Sisi Kiri (Panel Oranye, Desktop) -->
+            <div class="hidden lg:block relative z-10 text-center text-xs text-orange-100/75 font-medium py-1">
                 &copy; {{ date('Y') }} MEOW Pet Shop n Care
             </div>
 
@@ -346,19 +362,15 @@
         <!-- ========================================== -->
         <!-- SISI KANAN: Formulir Masuk Akun            -->
         <!-- ========================================== -->
-        <div class="w-full lg:w-1/2 flex flex-col justify-between p-4 sm:p-6 lg:p-7 xl:p-8 bg-white overflow-y-auto">
+        <div class="w-full lg:w-1/2 flex-1 lg:flex-none flex flex-col justify-between px-5 py-6 sm:p-6 lg:p-7 xl:p-8 bg-white lg:overflow-y-auto">
             
-            <!-- Top Navigation: Back to Home & Mobile Logo -->
-            <div class="flex items-center justify-between shrink-0">
+            <!-- Top Navigation: Back to Home (Desktop) -->
+            <div class="hidden lg:flex items-center justify-between shrink-0">
                 <a href="{{ route('home') }}" 
                    class="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 hover:text-[#f97316] transition-colors px-2.5 py-1 -ml-2 rounded-full hover:bg-orange-50">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                     <span>Kembali ke Beranda</span>
                 </a>
-
-                <div class="lg:hidden flex items-center">
-                    <img src="{{ asset('images/logo-text-only.png') }}" alt="MEOW Pet Shop" class="h-6 w-auto object-contain">
-                </div>
             </div>
 
             <!-- Form Wrapper -->

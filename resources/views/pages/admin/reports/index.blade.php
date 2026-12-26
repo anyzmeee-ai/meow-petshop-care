@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Laporan & Rekapitulasi Omzet')
-@section('page_title', 'Laporan Keuangan & Rekap Omzet')
+@section('page_title', 'Laporan Keuangan')
 @section('page_subtitle', 'Pantau akumulasi omzet penjualan produk, pendapatan layanan salon & hotel, dan rincian transaksi.')
 
 @section('content')
@@ -27,62 +27,69 @@
     </div>
 
     <!-- Filter & Action Toolbar (Hidden on Print) -->
-    <div class="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4 print:hidden">
+    <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-stone-200/90 shadow-xs space-y-3 print:hidden">
         
-        <!-- Period Quick Filter Pills -->
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span class="text-xs font-bold text-stone-400 mr-1 uppercase tracking-wider">Periode:</span>
-            
-            <a href="{{ route('admin.reports.index', ['period' => 'all']) }}" 
-               class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all {{ $period === 'all' ? 'bg-[#f97316] text-white shadow-md shadow-orange-500/20' : 'bg-stone-100 hover:bg-stone-200 text-stone-700' }}">
-                Semua Waktu
-            </a>
-            
-            <a href="{{ route('admin.reports.index', ['period' => 'today']) }}" 
-               class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all {{ $period === 'today' ? 'bg-[#f97316] text-white shadow-md shadow-orange-500/20' : 'bg-stone-100 hover:bg-stone-200 text-stone-700' }}">
-                Hari Ini
-            </a>
-
-            <a href="{{ route('admin.reports.index', ['period' => 'this_week']) }}" 
-               class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all {{ $period === 'this_week' ? 'bg-[#f97316] text-white shadow-md shadow-orange-500/20' : 'bg-stone-100 hover:bg-stone-200 text-stone-700' }}">
-                Minggu Ini
-            </a>
-
-            <a href="{{ route('admin.reports.index', ['period' => 'this_month']) }}" 
-               class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all {{ $period === 'this_month' ? 'bg-[#f97316] text-white shadow-md shadow-orange-500/20' : 'bg-stone-100 hover:bg-stone-200 text-stone-700' }}">
-                Bulan Ini
-            </a>
-
-            <a href="{{ route('admin.reports.index', ['period' => 'this_year']) }}" 
-               class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all {{ $period === 'this_year' ? 'bg-[#f97316] text-white shadow-md shadow-orange-500/20' : 'bg-stone-100 hover:bg-stone-200 text-stone-700' }}">
-                Tahun Ini
-            </a>
-        </div>
-
-        <!-- Custom Date Range & Print Button -->
-        <div class="flex flex-wrap items-center gap-3">
-            <form method="GET" action="{{ route('admin.reports.index') }}" class="flex items-center gap-2">
-                <input type="date" name="start_date" value="{{ $startDate }}"
-                       class="px-3 py-1.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316]">
-                <span class="text-xs text-stone-400">s/d</span>
-                <input type="date" name="end_date" value="{{ $endDate }}"
-                       class="px-3 py-1.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316]">
-                <button type="submit" class="px-3.5 py-1.5 bg-stone-800 hover:bg-stone-900 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer">
-                    Terapkan
-                </button>
-            </form>
+        <!-- Row 1: Period Quick Filter Pills & Print -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <span class="hidden sm:inline text-xs font-bold text-stone-400 mr-1 uppercase tracking-wider shrink-0">Periode:</span>
+                
+                @foreach (['all' => 'Semua Waktu', 'today' => 'Hari Ini', 'this_week' => 'Minggu Ini', 'this_month' => 'Bulan Ini', 'this_year' => 'Tahun Ini'] as $periodKey => $periodText)
+                    <a href="{{ route('admin.reports.index', array_filter(['period' => $periodKey, 'source' => $source !== 'all' ? $source : null, 'payment_method' => $paymentMethod !== 'all' ? $paymentMethod : null])) }}" 
+                       class="whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all {{ $period === $periodKey ? 'bg-[#f97316] text-white shadow-md shadow-orange-500/20' : 'bg-stone-100 hover:bg-stone-200 text-stone-700' }}">
+                        {{ $periodText }}
+                    </a>
+                @endforeach
+            </div>
 
             <button type="button" onclick="window.print()"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-600/20 active:scale-95 cursor-pointer">
+                    class="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-600/20 active:scale-95 cursor-pointer whitespace-nowrap shrink-0">
                 <i data-lucide="printer" class="w-4 h-4"></i>
                 <span>Cetak / Ekspor PDF</span>
             </button>
         </div>
 
+        <!-- Row 2: Source, Payment Method, Date Picker & Reset -->
+        <form method="GET" action="{{ route('admin.reports.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 pt-3 border-t border-stone-100">
+            @if($period && $period !== 'custom' && $period !== 'all')
+                <input type="hidden" name="period" value="{{ $period }}">
+            @endif
+            <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+                <select name="source" onchange="this.form.submit()" aria-label="Sumber omzet"
+                        class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                    <option value="all" {{ $source === 'all' ? 'selected' : '' }}>Semua Sumber</option>
+                    <option value="product" {{ $source === 'product' ? 'selected' : '' }}>Produk Saja</option>
+                    <option value="service" {{ $source === 'service' ? 'selected' : '' }}>Layanan Saja</option>
+                </select>
+
+                <select name="payment_method" onchange="this.form.submit()" aria-label="Metode pembayaran"
+                        class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                    <option value="all" {{ $paymentMethod === 'all' ? 'selected' : '' }}>Semua Pembayaran</option>
+                    <option value="qris" {{ $paymentMethod === 'qris' ? 'selected' : '' }}>QRIS (Toko)</option>
+                    <option value="bank_transfer" {{ $paymentMethod === 'bank_transfer' ? 'selected' : '' }}>Transfer Bank</option>
+                    <option value="cod" {{ $paymentMethod === 'cod' ? 'selected' : '' }}>COD / Bayar Kasir</option>
+                </select>
+            </div>
+
+            <x-admin.date-range-picker
+                start-name="start_date"
+                end-name="end_date"
+                :start-value="$startDate ?? ''"
+                :end-value="$endDate ?? ''"
+                placeholder="Pilih tanggal / rentang"
+            />
+
+            @if($source !== 'all' || $paymentMethod !== 'all' || $period !== 'all' || $startDate || $endDate)
+                <a href="{{ route('admin.reports.index') }}" class="px-2.5 py-1.5 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 self-start sm:self-center whitespace-nowrap">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                </a>
+            @endif
+        </form>
+
     </div>
 
     <!-- Active Period Banner -->
-    <div class="flex items-center justify-between px-1 print:hidden">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1 print:hidden">
         <div class="flex items-center gap-2 text-xs text-stone-500">
             <i data-lucide="calendar" class="w-4 h-4 text-[#f97316]"></i>
             <span>Rentang Laporan: <strong class="text-[#131b2e]">{{ $periodLabel }}</strong></span>
@@ -93,68 +100,68 @@
     </div>
 
     <!-- 4 Key Financial KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 print:grid-cols-4 print:gap-3">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 print:grid-cols-4 print:gap-3">
         
         <!-- Card 1: Total Realized Revenue -->
-        <div class="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-xs hover:shadow-md transition-all group">
-            <div class="flex items-center justify-between mb-3.5">
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">Total Omzet Masuk</span>
-                <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                    <i data-lucide="wallet" class="w-5 h-5"></i>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 border border-stone-200/90 shadow-xs hover:shadow-md transition-all group">
+            <div class="flex items-start sm:items-center justify-between gap-2 mb-2.5 sm:mb-3.5">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight">Total Omzet Masuk</span>
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                    <i data-lucide="wallet" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
             </div>
             <div class="space-y-1">
-                <h3 class="text-2xl font-black text-[#131b2e] tracking-tight">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h3>
-                <p class="flex items-center gap-1.5 text-xs font-medium text-stone-500">
-                    <i data-lucide="check" class="w-3.5 h-3.5 text-stone-400"></i>
+                <h3 class="text-base sm:text-2xl font-black text-[#131b2e] tracking-tight leading-tight break-words">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h3>
+                <p class="flex items-start sm:items-center gap-1 text-[10px] sm:text-xs font-medium text-stone-500 leading-snug">
+                    <i data-lucide="check" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-stone-400 shrink-0 mt-0.5 sm:mt-0"></i>
                     <span>{{ $totalCompletedCount }} Transaksi Lunas / Selesai</span>
                 </p>
             </div>
         </div>
 
         <!-- Card 2: Product Revenue -->
-        <div class="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-xs hover:shadow-md transition-all group">
-            <div class="flex items-center justify-between mb-3.5">
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">Omzet Produk Toko</span>
-                <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 border border-stone-200/90 shadow-xs hover:shadow-md transition-all group">
+            <div class="flex items-start sm:items-center justify-between gap-2 mb-2.5 sm:mb-3.5">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight">Omzet Produk Toko</span>
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                    <i data-lucide="shopping-bag" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
             </div>
             <div class="space-y-1">
-                <h3 class="text-2xl font-black text-[#131b2e] tracking-tight">Rp {{ number_format($productRevenue, 0, ',', '.') }}</h3>
-                <p class="text-xs text-stone-500 font-medium">
+                <h3 class="text-base sm:text-2xl font-black text-[#131b2e] tracking-tight leading-tight break-words">Rp {{ number_format($productRevenue, 0, ',', '.') }}</h3>
+                <p class="text-[10px] sm:text-xs text-stone-500 font-medium leading-snug">
                     <span class="font-semibold text-stone-700">{{ $completedOrdersCount }} Pesanan Lunas</span> • {{ $productSharePercent }}% porsi
                 </p>
             </div>
         </div>
 
         <!-- Card 3: Service Revenue -->
-        <div class="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-xs hover:shadow-md transition-all group">
-            <div class="flex items-center justify-between mb-3.5">
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">Omzet Layanan & Hotel</span>
-                <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 border border-stone-200/90 shadow-xs hover:shadow-md transition-all group">
+            <div class="flex items-start sm:items-center justify-between gap-2 mb-2.5 sm:mb-3.5">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight">Omzet Layanan & Hotel</span>
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                    <i data-lucide="sparkles" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
             </div>
             <div class="space-y-1">
-                <h3 class="text-2xl font-black text-[#131b2e] tracking-tight">Rp {{ number_format($serviceRevenue, 0, ',', '.') }}</h3>
-                <p class="text-xs text-stone-500 font-medium">
+                <h3 class="text-base sm:text-2xl font-black text-[#131b2e] tracking-tight leading-tight break-words">Rp {{ number_format($serviceRevenue, 0, ',', '.') }}</h3>
+                <p class="text-[10px] sm:text-xs text-stone-500 font-medium leading-snug">
                     <span class="font-semibold text-stone-700">{{ $completedBookingsCount }} Reservasi Selesai</span> • {{ $serviceSharePercent }}% porsi
                 </p>
             </div>
         </div>
 
         <!-- Card 4: Potential / Pipeline Revenue -->
-        <div class="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-xs hover:shadow-md transition-all group">
-            <div class="flex items-center justify-between mb-3.5">
-                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">Potensi Omzet Berjalan</span>
-                <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
-                    <i data-lucide="clock" class="w-5 h-5"></i>
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 border border-stone-200/90 shadow-xs hover:shadow-md transition-all group">
+            <div class="flex items-start sm:items-center justify-between gap-2 mb-2.5 sm:mb-3.5">
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight">Potensi Omzet Berjalan</span>
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
+                    <i data-lucide="clock" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
             </div>
             <div class="space-y-1">
-                <h3 class="text-2xl font-black text-[#131b2e] tracking-tight">Rp {{ number_format($potentialRevenue, 0, ',', '.') }}</h3>
-                <p class="text-xs text-stone-500 font-medium">
+                <h3 class="text-base sm:text-2xl font-black text-[#131b2e] tracking-tight leading-tight break-words">Rp {{ number_format($potentialRevenue, 0, ',', '.') }}</h3>
+                <p class="text-[10px] sm:text-xs text-stone-500 font-medium leading-snug">
                     <span class="font-semibold text-stone-700">{{ $pendingOrdersCount + $activeBookingsCount }}</span> Pesanan/Booking aktif
                 </p>
             </div>
