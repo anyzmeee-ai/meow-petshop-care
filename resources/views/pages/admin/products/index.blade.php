@@ -73,20 +73,33 @@
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
         
         <!-- Header Controls: Search, Filters & Action Button -->
-        <div class="p-4 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-            
-            <form method="GET" action="{{ route('admin.products.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
-                <!-- Search Input -->
-                <div class="relative w-full sm:w-60">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama produk / deskripsi..."
-                           class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
-                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+        <div class="p-4 sm:p-5 border-b border-stone-100">
+            <form method="GET" action="{{ route('admin.products.index') }}" class="space-y-3">
+                <!-- Baris 1: Search, Reset & Tambah Produk -->
+                <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+                    <div class="relative w-full lg:flex-1 lg:min-w-[220px]">
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama produk / deskripsi..."
+                               class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+                    </div>
+
+                    @if(request()->hasAny(['search', 'category_id', 'stock_status', 'pet_type', 'is_active']) || (request('sort') && request('sort') !== 'latest'))
+                        <a href="{{ route('admin.products.index') }}" class="px-3 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 whitespace-nowrap self-start lg:self-center shrink-0">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                        </a>
+                    @endif
+
+                    <button type="button" onclick="openCreateModal()" 
+                            class="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 lg:py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs shadow-md shadow-orange-500/25 transition-all active:scale-95 shrink-0 cursor-pointer whitespace-nowrap">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Tambah Produk Baru</span>
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
-                    <!-- Category Filter -->
+                <!-- Baris 2: 5 Dropdown Filter Sejajar Simetris -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
                     <select name="category_id" onchange="this.form.submit()" 
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                         <option value="">Semua Kategori</option>
                         @foreach($categories as $category)
                             <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
@@ -95,35 +108,31 @@
                         @endforeach
                     </select>
 
-                    <!-- Stock Filter -->
                     <select name="stock_status" onchange="this.form.submit()" 
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                         <option value="">Semua Stok</option>
                         <option value="available" {{ request('stock_status') === 'available' ? 'selected' : '' }}>Stok Aman (&ge; 5)</option>
                         <option value="low" {{ request('stock_status') === 'low' ? 'selected' : '' }}>Stok Kritis (1-4)</option>
                         <option value="out" {{ request('stock_status') === 'out' ? 'selected' : '' }}>Habis (0)</option>
                     </select>
 
-                    <!-- Pet Type Filter -->
                     <select name="pet_type" onchange="this.form.submit()" aria-label="Jenis hewan"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                         <option value="">Semua Hewan</option>
                         <option value="cat" {{ request('pet_type') === 'cat' ? 'selected' : '' }}>Kucing</option>
                         <option value="dog" {{ request('pet_type') === 'dog' ? 'selected' : '' }}>Anjing</option>
                         <option value="all" {{ request('pet_type') === 'all' ? 'selected' : '' }}>Umum (Semua)</option>
                     </select>
 
-                    <!-- Active Status Filter -->
                     <select name="is_active" onchange="this.form.submit()" aria-label="Status tayang"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                         <option value="">Semua Status</option>
                         <option value="1" {{ request('is_active') === '1' ? 'selected' : '' }}>Aktif Tayang</option>
                         <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>Nonaktif</option>
                     </select>
 
-                    <!-- Sort Filter -->
                     <select name="sort" onchange="this.form.submit()" aria-label="Urutkan produk"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all col-span-2 sm:col-span-1">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all col-span-2 md:col-span-1">
                         <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
                         <option value="stock_asc" {{ request('sort') === 'stock_asc' ? 'selected' : '' }}>Stok Terdikit</option>
                         <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Harga Termurah</option>
@@ -131,20 +140,7 @@
                         <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>Nama A–Z</option>
                     </select>
                 </div>
-
-                @if(request()->hasAny(['search', 'category_id', 'stock_status', 'pet_type', 'is_active']) || (request('sort') && request('sort') !== 'latest'))
-                    <a href="{{ route('admin.products.index') }}" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-semibold transition-colors self-start sm:self-center">
-                        Reset
-                    </a>
-                @endif
             </form>
-
-            <!-- Create Product Button -->
-            <button type="button" onclick="openCreateModal()" 
-                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs shadow-md shadow-orange-500/25 transition-all active:scale-95 shrink-0 cursor-pointer">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                <span>Tambah Produk Baru</span>
-            </button>
         </div>
 
         <!-- Table Listing -->
@@ -157,14 +153,14 @@
                         <th class="py-3 px-2.5 whitespace-nowrap">Harga Satuan</th>
                         <th class="py-3 px-2.5 whitespace-nowrap">Stok Fisik</th>
                         <th class="py-3 px-2.5 whitespace-nowrap">Status</th>
-                        <th class="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Aksi</th>
+                        <th class="py-3 px-3 sm:px-4 whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
                     @forelse($products as $product)
                     <tr class="hover:bg-orange-50/20 transition-colors">
-                        <td class="py-3 px-3 sm:px-4">
-                            <div class="flex items-center gap-2.5">
+                        <td class="py-3 px-3 sm:px-4 align-middle">
+                            <div class="flex items-center justify-start gap-2.5">
                                 <div class="w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 overflow-hidden shrink-0">
                                     <img src="{{ $product->image_url }}" 
                                          alt="{{ $product->name }}" 
@@ -210,8 +206,8 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="py-3 px-3 sm:px-4 text-right whitespace-nowrap">
-                            <div class="flex items-center justify-end gap-1.5">
+                        <td class="py-3 px-3 sm:px-4 align-middle whitespace-nowrap">
+                            <div class="flex items-center justify-start gap-1.5">
                                 <button type="button" 
                                         onclick="openEditModal({{ json_encode($product) }})"
                                         class="p-2 rounded-xl text-stone-600 hover:text-[#f97316] hover:bg-orange-50 transition-colors cursor-pointer"

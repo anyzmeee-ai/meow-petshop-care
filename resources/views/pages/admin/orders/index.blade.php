@@ -117,114 +117,104 @@
         @endphp
         <div class="p-4 sm:p-5 border-b border-stone-100 space-y-3">
             <form method="GET" action="{{ route('admin.orders.index') }}" class="space-y-3">
-                <!-- Baris 1: Pencarian, Filter Status, Pembayaran, Pengiriman, Metode Bayar & Urutkan -->
-                <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
+                <!-- Baris 1: Pencarian, Date Picker, Terapkan, Reset & Tambah Manual -->
+                <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
                     <!-- Search -->
-                    <div class="relative w-full sm:w-60">
+                    <div class="relative w-full lg:flex-1 lg:min-w-[200px]">
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Kode Order, nama, no HP..."
                                class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                         <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
-                        <!-- Status Filter -->
-                        <select name="status" onchange="this.form.submit()"
-                                class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                            <option value="">Semua Status</option>
-                            <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Konfirmasi</option>
-                            <option value="processing" {{ request('status') === 'processing' ? 'selected' : '' }}>Sedang Diproses</option>
-                            <option value="shipping" {{ request('status') === 'shipping' ? 'selected' : '' }}>Dalam Pengiriman</option>
-                            <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
-                            <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
-                        </select>
+                    <x-admin.date-range-picker
+                        start-name="date_from"
+                        end-name="date_to"
+                        :start-value="request('date_from', '')"
+                        :end-value="request('date_to', '')"
+                        placeholder="Pilih tanggal / rentang"
+                    />
 
-                        <!-- Payment Status Filter -->
-                        <select name="payment_status" onchange="this.form.submit()"
-                                aria-label="Status pembayaran"
-                                class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                            <option value="">Semua Status Bayar</option>
-                            <option value="unpaid" {{ request('payment_status') === 'unpaid' ? 'selected' : '' }}>Belum Lunas</option>
-                            <option value="pending_verification" {{ request('payment_status') === 'pending_verification' ? 'selected' : '' }}>Menunggu Verifikasi</option>
-                            <option value="paid" {{ request('payment_status') === 'paid' ? 'selected' : '' }}>Lunas</option>
-                            <option value="rejected" {{ request('payment_status') === 'rejected' ? 'selected' : '' }}>Ditolak</option>
-                        </select>
+                    <div class="flex items-center gap-2 w-full lg:w-auto shrink-0">
+                        <button type="submit"
+                                class="flex-1 lg:flex-none px-4 py-2 rounded-xl bg-[#131b2e] hover:bg-stone-800 text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap">
+                            Terapkan
+                        </button>
 
-                        <!-- Delivery Method Filter -->
-                        <select name="delivery_method" onchange="this.form.submit()"
-                                class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                            <option value="">Semua Pengiriman</option>
-                            <option value="pickup" {{ request('delivery_method') === 'pickup' ? 'selected' : '' }}>Ambil di Toko</option>
-                            <option value="delivery" {{ request('delivery_method') === 'delivery' ? 'selected' : '' }}>Kurir Antar (Delivery)</option>
-                        </select>
-
-                        <!-- Payment Method Filter -->
-                        <select name="payment_method" onchange="this.form.submit()"
-                                class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                            <option value="">Semua Metode</option>
-                            <option value="qris" {{ request('payment_method') === 'qris' ? 'selected' : '' }}>QRIS (Toko)</option>
-                            <option value="bank_transfer" {{ request('payment_method') === 'bank_transfer' ? 'selected' : '' }}>Transfer Bank</option>
-                            <option value="cod" {{ request('payment_method') === 'cod' ? 'selected' : '' }}>Bayar di Tempat (COD)</option>
-                        </select>
-
-                        <!-- Sort Filter -->
-                        <select name="sort" onchange="this.form.submit()"
-                                aria-label="Urutkan pesanan"
-                                class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                            <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
-                            <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Urutkan: Terlama</option>
-                            <option value="total_desc" {{ request('sort') === 'total_desc' ? 'selected' : '' }}>Total Tertinggi</option>
-                            <option value="total_asc" {{ request('sort') === 'total_asc' ? 'selected' : '' }}>Total Terendah</option>
-                        </select>
-
-                        <!-- Per Page Filter -->
-                        <select name="per_page" onchange="this.form.submit()"
-                                aria-label="Jumlah baris per halaman"
-                                class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                            <option value="10" {{ (int) request('per_page', 10) === 10 ? 'selected' : '' }}>10 / halaman</option>
-                            <option value="25" {{ (int) request('per_page') === 25 ? 'selected' : '' }}>25 / halaman</option>
-                            <option value="50" {{ (int) request('per_page') === 50 ? 'selected' : '' }}>50 / halaman</option>
-                        </select>
+                        @if($hasActiveFilters)
+                        <a href="{{ route('admin.orders.index') }}" class="px-2.5 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                        </a>
+                        @endif
                     </div>
+
+                    @unless($isStaff)
+                    <button type="button"
+                            onclick="openCreateOrderModal()"
+                            class="w-full lg:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 lg:py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold transition-colors shadow-xs whitespace-nowrap cursor-pointer shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Tambah Pesanan Manual</span>
+                    </button>
+                    @endunless
                 </div>
 
-                <!-- Baris 2: Rentang Tanggal, Tombol Terapkan/Reset & Info Total -->
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-                    <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
-                        <x-admin.date-range-picker
-                            start-name="date_from"
-                            end-name="date_to"
-                            :start-value="request('date_from', '')"
-                            :end-value="request('date_to', '')"
-                            placeholder="Pilih tanggal / rentang"
-                        />
+                <!-- Baris 2: 6 Dropdown Filter Sejajar Simetris (2x3 mobile, 3x2 tablet, 6x1 desktop) -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
+                    <select name="status" onchange="this.form.submit()"
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Status</option>
+                        <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Konfirmasi</option>
+                        <option value="processing" {{ request('status') === 'processing' ? 'selected' : '' }}>Sedang Diproses</option>
+                        <option value="shipping" {{ request('status') === 'shipping' ? 'selected' : '' }}>Dalam Pengiriman</option>
+                        <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
+                        <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
+                    </select>
 
-                        <div class="flex items-center gap-2 w-full sm:w-auto">
-                            <button type="submit"
-                                    class="flex-1 sm:flex-none px-4 py-2 sm:py-1.5 rounded-xl bg-[#131b2e] hover:bg-stone-800 text-white text-xs font-bold transition-colors cursor-pointer shrink-0">
-                                Terapkan
-                            </button>
+                    <select name="payment_status" onchange="this.form.submit()"
+                            aria-label="Status pembayaran"
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Status Bayar</option>
+                        <option value="unpaid" {{ request('payment_status') === 'unpaid' ? 'selected' : '' }}>Belum Lunas</option>
+                        <option value="pending_verification" {{ request('payment_status') === 'pending_verification' ? 'selected' : '' }}>Menunggu Verifikasi</option>
+                        <option value="paid" {{ request('payment_status') === 'paid' ? 'selected' : '' }}>Lunas</option>
+                        <option value="rejected" {{ request('payment_status') === 'rejected' ? 'selected' : '' }}>Ditolak</option>
+                    </select>
 
-                            @if($hasActiveFilters)
-                            <a href="{{ route('admin.orders.index') }}" class="px-2.5 py-2 sm:py-1.5 text-xs font-semibold text-rose-500 hover:text-rose-700 flex items-center gap-1 whitespace-nowrap shrink-0">
-                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
-                            </a>
-                            @endif
-                        </div>
-                    </div>
+                    <select name="delivery_method" onchange="this.form.submit()"
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Pengiriman</option>
+                        <option value="pickup" {{ request('delivery_method') === 'pickup' ? 'selected' : '' }}>Ambil di Toko</option>
+                        <option value="delivery" {{ request('delivery_method') === 'delivery' ? 'selected' : '' }}>Kurir Antar</option>
+                    </select>
 
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between lg:justify-end gap-2.5 pt-2.5 border-t border-stone-100 lg:border-0 lg:pt-0">
-                        <span class="text-xs text-stone-400 font-medium whitespace-nowrap">
-                            Menampilkan <strong class="text-stone-700">{{ $orders->total() }}</strong> total transaksi
-                        </span>
-                        @unless($isStaff)
-                        <button type="button"
-                                onclick="openCreateOrderModal()"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold transition-colors shadow-xs whitespace-nowrap cursor-pointer">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span>Tambah Pesanan Manual</span>
-                        </button>
-                        @endunless
-                    </div>
+                    <select name="payment_method" onchange="this.form.submit()"
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Semua Metode</option>
+                        <option value="qris" {{ request('payment_method') === 'qris' ? 'selected' : '' }}>QRIS (Toko)</option>
+                        <option value="bank_transfer" {{ request('payment_method') === 'bank_transfer' ? 'selected' : '' }}>Transfer Bank</option>
+                        <option value="cod" {{ request('payment_method') === 'cod' ? 'selected' : '' }}>COD / Kasir</option>
+                    </select>
+
+                    <select name="sort" onchange="this.form.submit()"
+                            aria-label="Urutkan pesanan"
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
+                        <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Urutkan: Terlama</option>
+                        <option value="total_desc" {{ request('sort') === 'total_desc' ? 'selected' : '' }}>Total Tertinggi</option>
+                        <option value="total_asc" {{ request('sort') === 'total_asc' ? 'selected' : '' }}>Total Terendah</option>
+                    </select>
+
+                    <select name="per_page" onchange="this.form.submit()"
+                            aria-label="Jumlah baris per halaman"
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="10" {{ (int) request('per_page', 10) === 10 ? 'selected' : '' }}>10 / halaman</option>
+                        <option value="25" {{ (int) request('per_page') === 25 ? 'selected' : '' }}>25 / halaman</option>
+                        <option value="50" {{ (int) request('per_page') === 50 ? 'selected' : '' }}>50 / halaman</option>
+                    </select>
+                </div>
+
+                <!-- Baris info total -->
+                <div class="flex items-center justify-between text-xs text-stone-400 font-medium">
+                    <span>Menampilkan <strong class="text-stone-700">{{ $orders->total() }}</strong> total transaksi</span>
                 </div>
             </form>
         </div>
@@ -234,13 +224,13 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-stone-50/70 border-b border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                        <th class="py-3 px-3 whitespace-nowrap">ID Pesanan & Waktu</th>
-                        <th class="py-3 px-2.5 whitespace-nowrap">Nama Pelanggan</th>
-                        <th class="py-3 px-2.5 whitespace-nowrap">Metode Kirim</th>
-                        <th class="py-3 px-2.5 whitespace-nowrap">Rincian Item</th>
-                        <th class="py-3 px-2.5 whitespace-nowrap">Total &amp; Metode</th>
-                        <th class="py-3 px-2.5 whitespace-nowrap">Status & Pembayaran</th>
-                        <th class="py-3 px-3 text-right whitespace-nowrap">Detail & Aksi</th>
+                        <th class="py-3 px-3.5 whitespace-nowrap">ID Pesanan &amp; Waktu</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Pelanggan</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Metode Kirim</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Rincian Item</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Total &amp; Metode</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Status &amp; Bayar</th>
+                        <th class="py-3 px-3.5 whitespace-nowrap">Detail & Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 text-xs text-stone-600">
@@ -248,17 +238,17 @@
                     <tr class="hover:bg-stone-50/50 transition-colors">
                         
                         <!-- Order Code & Date -->
-                        <td class="py-3 px-3 whitespace-nowrap">
-                            <span class="font-extrabold text-[#131b2e] block text-sm whitespace-nowrap">#{{ $order->order_code }}</span>
-                            <span class="text-[11px] text-stone-400 flex items-center gap-1 mt-0.5 whitespace-nowrap">
+                        <td class="py-3 px-3.5 align-middle whitespace-nowrap">
+                            <span class="font-extrabold text-[#131b2e] block text-xs whitespace-nowrap">#{{ $order->order_code }}</span>
+                            <span class="text-[10px] text-stone-400 flex items-center justify-start gap-1 mt-0.5 whitespace-nowrap">
                                 <i data-lucide="calendar" class="w-3 h-3 shrink-0"></i>
                                 {{ $order->created_at->timezone(config('app.timezone', 'Asia/Jakarta'))->locale('id')->translatedFormat('d M Y, H:i') }} WIB
                             </span>
                         </td>
 
                         <!-- Customer Details -->
-                        <td class="py-3 px-2.5">
-                            <h4 class="font-bold text-[#131b2e] whitespace-nowrap">{{ $order->customer_name }}</h4>
+                        <td class="py-3 px-2 align-middle max-w-[155px]">
+                            <h4 class="font-bold text-[#131b2e] truncate" title="{{ $order->customer_name }}">{{ $order->customer_name }}</h4>
                             @php
                                 $rawPhone = (string) ($order->customer_phone ?? '');
                                 $cleanPhone = preg_replace('/[^0-9]/', '', $rawPhone);
@@ -285,31 +275,31 @@
                         </td>
 
                         <!-- Delivery Method -->
-                        <td class="py-3 px-2.5 whitespace-nowrap">
+                        <td class="py-3 px-2 align-middle whitespace-nowrap">
                             @if($order->delivery_method === 'delivery')
                                 <div class="flex flex-col items-start">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
                                         <i data-lucide="truck" class="w-3 h-3 shrink-0"></i> Kurir Antar
                                     </span>
                                     @if($order->shipping_maps_link)
                                         <a href="{{ $order->shipping_maps_link }}"
                                            target="_blank"
                                            rel="noopener noreferrer"
-                                           class="text-xs text-orange-600 hover:underline inline-flex items-center gap-1 mt-1 font-semibold whitespace-nowrap">
-                                            <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
+                                           class="text-[11px] text-orange-600 hover:underline inline-flex items-center gap-1 mt-1 font-semibold whitespace-nowrap">
+                                            <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i>
                                             <span>Maps ↗</span>
                                         </a>
                                     @endif
                                 </div>
                             @else
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
                                     <i data-lucide="store" class="w-3 h-3 shrink-0"></i> Ambil di Toko
                                 </span>
                             @endif
                         </td>
 
                         <!-- Order Items Preview -->
-                        <td class="py-3 px-2.5">
+                        <td class="py-3 px-2 align-middle max-w-[165px]">
                             @php
                                 $firstItem = $order->items->first();
                                 $firstProductName = $firstItem?->product?->name ?? 'Produk MEOW';
@@ -317,12 +307,12 @@
                                 $totalQty = (int) $order->items->sum('quantity');
                             @endphp
                             @if($firstItem)
-                                <div class="flex items-center gap-1 text-xs font-semibold text-[#131b2e]" title="{{ $firstProductName }} (x{{ $firstItem->quantity }})">
+                                <div class="flex items-center justify-start gap-1 text-xs font-semibold text-[#131b2e]" title="{{ $firstProductName }} (x{{ $firstItem->quantity }})">
                                     <span class="line-clamp-1 max-w-[140px] xl:max-w-[190px]">{{ $firstProductName }}</span>
                                     <span class="text-stone-500 font-bold whitespace-nowrap shrink-0">(x{{ $firstItem->quantity }})</span>
                                 </div>
                                 @if($otherProductsCount > 0)
-                                    <span class="text-[11px] text-stone-500 block mt-0.5 whitespace-nowrap">
+                                    <span class="text-[10px] text-stone-500 block mt-0.5 whitespace-nowrap">
                                         +{{ $otherProductsCount }} produk lainnya (total {{ $totalQty }} pcs)
                                     </span>
                                 @endif
@@ -332,17 +322,17 @@
                         </td>
 
                         <!-- Total Amount & Payment Method -->
-                        <td class="py-3 px-2.5 whitespace-nowrap">
-                            <span class="font-black text-[#131b2e] block text-sm whitespace-nowrap">
+                        <td class="py-3 px-2 align-middle whitespace-nowrap">
+                            <span class="font-black text-[#131b2e] block text-xs whitespace-nowrap">
                                 Rp {{ number_format($order->final_amount ?: $order->total_amount, 0, ',', '.') }}
                             </span>
-                            <span class="text-[11px] text-stone-500 font-medium block mt-0.5 whitespace-nowrap">
+                            <span class="text-[10px] text-stone-500 font-medium block mt-0.5 whitespace-nowrap">
                                 {{ $order->payment_method_label }}
                             </span>
                         </td>
 
                         <!-- Status & Payment Badges -->
-                        <td class="py-3 px-2.5 whitespace-nowrap">
+                        <td class="py-3 px-2 align-middle whitespace-nowrap">
                             <div class="flex flex-col items-start gap-1">
                                 <!-- Order Process Status -->
                                 @if($order->status === 'completed')
@@ -389,10 +379,10 @@
                         </td>
 
                         <!-- Action Button -->
-                        <td class="py-3 px-3 text-right whitespace-nowrap">
+                        <td class="py-3 px-3.5 align-middle whitespace-nowrap">
                             <button type="button"
                                     onclick="openOrderDetailModal({{ json_encode($order) }})"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-700 hover:text-[#f97316] font-bold text-xs transition-colors whitespace-nowrap cursor-pointer">
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-700 hover:text-[#f97316] font-bold text-[11px] transition-colors whitespace-nowrap cursor-pointer">
                                 <i data-lucide="eye" class="w-3.5 h-3.5 shrink-0"></i>
                                 <span>Detail & Status</span>
                             </button>
@@ -602,9 +592,9 @@
                         <thead class="bg-stone-50 border-b border-stone-200 text-[10px] font-bold text-stone-400 uppercase">
                             <tr>
                                 <th class="py-2.5 px-4">Produk</th>
-                                <th class="py-2.5 px-3 text-right">Harga</th>
-                                <th class="py-2.5 px-3 text-center">Qty</th>
-                                <th class="py-2.5 px-4 text-right">Subtotal</th>
+                                <th class="py-2.5 px-3">Harga</th>
+                                <th class="py-2.5 px-3">Qty</th>
+                                <th class="py-2.5 px-4">Subtotal</th>
                             </tr>
                         </thead>
                         <tbody id="modal_order_items_body" class="divide-y divide-stone-100 text-stone-600">
@@ -833,9 +823,9 @@
                 let tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td class="py-3 px-4 font-bold text-[#131b2e]">${pName}</td>
-                    <td class="py-3 px-3 text-right font-medium">${formatRupiah(item.unit_price)}</td>
-                    <td class="py-3 px-3 text-center font-bold text-stone-700">${item.quantity}</td>
-                    <td class="py-3 px-4 text-right font-black text-[#131b2e]">${formatRupiah(item.subtotal)}</td>
+                    <td class="py-3 px-3 font-medium">${formatRupiah(item.unit_price)}</td>
+                    <td class="py-3 px-3 font-bold text-stone-700">${item.quantity}</td>
+                    <td class="py-3 px-4 font-black text-[#131b2e]">${formatRupiah(item.subtotal)}</td>
                 `;
                 tbody.appendChild(tr);
             });

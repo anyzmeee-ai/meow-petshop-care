@@ -73,20 +73,45 @@
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
         
         <!-- Header Controls: Search, Filters & Action Button -->
-        <div class="p-4 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-            
-            <form method="GET" action="{{ route('admin.blogs.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
-                <!-- Search Input -->
-                <div class="relative w-full sm:w-60">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul / isi artikel..."
-                           class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
-                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+        <div class="p-4 sm:p-5 border-b border-stone-100">
+            <form method="GET" action="{{ route('admin.blogs.index') }}" class="space-y-3">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+                    <div class="relative w-full lg:flex-1 lg:min-w-[200px]">
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul / isi artikel..."
+                               class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+                    </div>
+
+                    <x-admin.date-range-picker
+                        start-name="date_from"
+                        end-name="date_to"
+                        :start-value="request('date_from', '')"
+                        :end-value="request('date_to', '')"
+                        placeholder="Tanggal terbit"
+                    />
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="submit" class="px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap">
+                            Filter
+                        </button>
+
+                        @if(request()->hasAny(['search', 'category', 'status', 'date_from', 'date_to']) || (request('sort') && request('sort') !== 'latest'))
+                        <a href="{{ route('admin.blogs.index') }}" class="px-2.5 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 whitespace-nowrap">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                        </a>
+                        @endif
+                    </div>
+
+                    <button type="button" onclick="openCreateModal()"
+                            class="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 lg:py-2 bg-[#f97316] hover:bg-[#ea580c] text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-orange-500/20 active:scale-95 shrink-0 cursor-pointer whitespace-nowrap">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Tulis Artikel Baru</span>
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
-                    <!-- Category Filter -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <select name="category" onchange="this.form.submit()"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                         <option value="">Semua Kategori</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat }}" {{ request('category') === $cat ? 'selected' : '' }}>
@@ -95,50 +120,20 @@
                         @endforeach
                     </select>
 
-                    <!-- Status Filter -->
                     <select name="status" onchange="this.form.submit()"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                         <option value="">Semua Status</option>
                         <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Terbit</option>
                         <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draf</option>
                     </select>
 
-                    <!-- Sort Filter -->
                     <select name="sort" onchange="this.form.submit()" aria-label="Urutkan artikel"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all col-span-2 sm:col-span-1">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all col-span-2 sm:col-span-1">
                         <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
                         <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Urutkan: Terlama</option>
                     </select>
                 </div>
-
-                <x-admin.date-range-picker
-                    start-name="date_from"
-                    end-name="date_to"
-                    :start-value="request('date_from', '')"
-                    :end-value="request('date_to', '')"
-                    placeholder="Tanggal terbit"
-                />
-
-                <div class="flex items-center gap-2">
-                    <button type="submit" class="px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer">
-                        Filter
-                    </button>
-
-                    @if(request()->hasAny(['search', 'category', 'status', 'date_from', 'date_to']) || (request('sort') && request('sort') !== 'latest'))
-                    <a href="{{ route('admin.blogs.index') }}" class="px-3 py-2 text-xs font-semibold text-stone-500 hover:text-stone-800 transition-colors">
-                        Reset
-                    </a>
-                    @endif
-                </div>
             </form>
-
-            <!-- Add Blog Button -->
-            <button type="button" onclick="openCreateModal()"
-                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#f97316] hover:bg-[#ea580c] text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-orange-500/20 active:scale-95 shrink-0 cursor-pointer">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Tulis Artikel Baru</span>
-            </button>
-
         </div>
 
         <!-- Table Listing -->
@@ -151,7 +146,7 @@
                         <th class="px-5 py-3.5">Penulis</th>
                         <th class="px-5 py-3.5">Status Publikasi</th>
                         <th class="px-5 py-3.5">Tanggal</th>
-                        <th class="px-5 py-3.5 text-right">Aksi</th>
+                        <th class="px-5 py-3.5">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 font-medium">
@@ -159,8 +154,8 @@
                     <tr class="hover:bg-stone-50/60 transition-colors">
                         
                         <!-- Col 1: Thumbnail & Title & Excerpt -->
-                        <td class="px-5 py-4 max-w-sm sm:max-w-md">
-                            <div class="flex items-start gap-3.5">
+                        <td class="px-5 py-4 max-w-sm sm:max-w-md align-middle">
+                            <div class="flex items-center justify-start gap-3.5">
                                 <div class="w-16 h-12 rounded-xl bg-stone-100 overflow-hidden shrink-0 border border-stone-200">
                                     <img src="{{ $post->thumbnail ? asset($post->thumbnail) : asset('images/rc-babycat.jpg') }}" 
                                          alt="{{ $post->title }}" 
@@ -192,8 +187,8 @@
                         </td>
 
                         <!-- Col 3: Penulis -->
-                        <td class="px-5 py-4 whitespace-nowrap text-stone-600 text-xs font-semibold">
-                            <div class="flex items-center gap-1.5">
+                        <td class="px-5 py-4 whitespace-nowrap text-stone-600 text-xs font-semibold align-middle">
+                            <div class="flex items-center justify-start gap-1.5">
                                 <div class="w-6 h-6 rounded-full bg-stone-200 text-stone-700 flex items-center justify-center font-bold text-[10px]">
                                     {{ strtoupper(substr($post->user->name ?? 'A', 0, 1)) }}
                                 </div>
@@ -227,7 +222,7 @@
                         </td>
 
                         <!-- Col 6: Aksi -->
-                        <td class="px-5 py-4 whitespace-nowrap text-right space-x-1">
+                        <td class="px-5 py-4 whitespace-nowrap space-x-1 align-middle">
                             <button type="button" 
                                     onclick="openPreviewModal({{ json_encode($post) }})"
                                     class="p-2 rounded-xl text-stone-500 hover:text-[#00668a] hover:bg-sky-50 transition-colors inline-block cursor-pointer"

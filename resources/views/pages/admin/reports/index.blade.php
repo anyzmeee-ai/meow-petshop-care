@@ -351,7 +351,7 @@
                         <th class="px-5 py-3.5">Pelanggan</th>
                         <th class="px-5 py-3.5">Rincian Pembelian / Anabul</th>
                         <th class="px-5 py-3.5">Status</th>
-                        <th class="px-5 py-3.5 text-right">Nilai Omzet</th>
+                        <th class="px-5 py-3.5">Nilai Omzet</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 font-medium">
@@ -422,7 +422,7 @@
                         </td>
 
                         <!-- Col 7: Amount -->
-                        <td class="px-5 py-4 whitespace-nowrap text-right font-black {{ $tx['status'] === 'completed' ? 'text-emerald-700 font-extrabold' : 'text-[#131b2e]' }}">
+                        <td class="px-5 py-4 whitespace-nowrap font-black {{ $tx['status'] === 'completed' ? 'text-emerald-700 font-extrabold' : 'text-[#131b2e]' }}">
                             Rp {{ number_format($tx['amount'], 0, ',', '.') }}
                         </td>
 

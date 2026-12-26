@@ -73,57 +73,53 @@
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
         
         <!-- Header Controls: Search, Filters & Action Button -->
-        <div class="p-4 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-            
-            <form method="GET" action="{{ route('admin.services.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
-                <!-- Search Input -->
-                <div class="relative w-full sm:w-60">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama paket layanan..."
-                           class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
-                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+        <div class="p-4 sm:p-5 border-b border-stone-100">
+            <form method="GET" action="{{ route('admin.services.index') }}" class="space-y-3">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+                    <div class="relative w-full lg:flex-1 lg:min-w-[200px]">
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama paket layanan..."
+                               class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+                    </div>
+
+                    @if(request('search') || request('service_type') || request()->filled('is_active') || (request('sort') && request('sort') !== 'latest'))
+                    <a href="{{ route('admin.services.index') }}" class="px-3 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 self-start lg:self-center whitespace-nowrap shrink-0">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                    </a>
+                    @endif
+
+                    <button type="button" onclick="openCreateServiceModal()"
+                            class="w-full lg:w-auto px-4 py-2.5 lg:py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold shadow-md shadow-[#f97316]/20 transition-all inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer whitespace-nowrap">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Tambah Paket Layanan</span>
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
-                    <!-- Service Type Filter -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <select name="service_type" onchange="this.form.submit()"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
                         <option value="">Semua Kategori</option>
                         <option value="grooming" {{ request('service_type') === 'grooming' ? 'selected' : '' }}>Grooming Salon</option>
                         <option value="vet" {{ request('service_type') === 'vet' ? 'selected' : '' }}>Dokter Hewan &amp; Vaksinasi</option>
                         <option value="boarding" {{ request('service_type') === 'boarding' ? 'selected' : '' }}>Pet Hotel / Penitipan</option>
                     </select>
 
-                    <!-- Status Filter -->
                     <select name="is_active" onchange="this.form.submit()" aria-label="Status paket"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
                         <option value="">Semua Status</option>
                         <option value="1" {{ request('is_active') === '1' ? 'selected' : '' }}>Aktif</option>
                         <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>Nonaktif</option>
                     </select>
 
-                    <!-- Sort Filter -->
                     <select name="sort" onchange="this.form.submit()" aria-label="Urutkan layanan"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white col-span-2 sm:col-span-1">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white col-span-2 sm:col-span-1">
                         <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
                         <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Harga Termurah</option>
                         <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>Harga Termahal</option>
                         <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>Nama A–Z</option>
                     </select>
                 </div>
-
-                @if(request('search') || request('service_type') || request()->filled('is_active') || (request('sort') && request('sort') !== 'latest'))
-                <a href="{{ route('admin.services.index') }}" class="px-3 py-1.5 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 self-start sm:self-center">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
-                </a>
-                @endif
             </form>
-
-            <!-- Add Service Button -->
-            <button type="button" onclick="openCreateServiceModal()"
-                    class="px-4 py-2.5 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold shadow-md shadow-[#f97316]/20 transition-all flex items-center justify-center gap-2 shrink-0">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                Tambah Paket Layanan
-            </button>
         </div>
 
         <!-- Table View -->
@@ -131,13 +127,13 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-stone-50/70 border-b border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                        <th class="py-3.5 px-6">Nama Paket & Durasi</th>
-                        <th class="py-3.5 px-4">Tipe Layanan</th>
-                        <th class="py-3.5 px-4">Tarif Layanan</th>
-                        <th class="py-3.5 px-4">Deskripsi Layanan</th>
-                        <th class="py-3.5 px-4">Total Booking</th>
-                        <th class="py-3.5 px-4">Status</th>
-                        <th class="py-3.5 px-6 text-right">Aksi</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Nama Paket &amp; Durasi</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Tipe Layanan</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Tarif</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Deskripsi</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Booking</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Status</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 text-xs text-stone-600">
@@ -145,9 +141,9 @@
                     <tr class="hover:bg-stone-50/50 transition-colors">
                         
                         <!-- Name & Duration -->
-                        <td class="py-4 px-6">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0
+                        <td class="py-3 px-4 align-middle min-w-[165px] max-w-[210px]">
+                            <div class="flex items-center justify-start gap-2.5">
+                                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0
                                     {{ $service->service_type === 'grooming' ? 'bg-blue-50 text-blue-600' : ($service->service_type === 'vet' ? 'bg-emerald-50 text-emerald-600' : 'bg-purple-50 text-purple-600') }}">
                                     @if($service->service_type === 'grooming')
                                         <i data-lucide="scissors" class="w-4 h-4"></i>
@@ -157,73 +153,73 @@
                                         <i data-lucide="home" class="w-4 h-4"></i>
                                     @endif
                                 </div>
-                                <div>
-                                    <h4 class="font-bold text-[#131b2e]">{{ $service->name }}</h4>
-                                    <span class="text-[11px] text-stone-400 font-medium">{{ $service->duration_label ?? 'per sesi' }}</span>
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-[#131b2e] leading-snug">{{ $service->name }}</h4>
+                                    <span class="text-[10px] text-stone-400 font-medium block leading-tight">{{ $service->duration_label ?? 'per sesi' }}</span>
                                 </div>
                             </div>
                         </td>
 
                         <!-- Service Type Badge -->
-                        <td class="py-4 px-4 whitespace-nowrap">
+                        <td class="py-3 px-3 align-middle whitespace-nowrap">
                             @if($service->service_type === 'grooming')
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
                                     Grooming Salon
                                 </span>
                             @elseif($service->service_type === 'vet')
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-                                    Dokter Hewan & Vaksinasi
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                    Dokter Hewan &amp; Vaksinasi
                                 </span>
                             @else
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">
                                     Pet Hotel / Penitipan
                                 </span>
                             @endif
                         </td>
 
                         <!-- Price -->
-                        <td class="py-4 px-4 font-black text-[#131b2e]">
+                        <td class="py-3 px-3 align-middle font-black text-[#131b2e] whitespace-nowrap">
                             Rp {{ number_format($service->price, 0, ',', '.') }}
                         </td>
 
                         <!-- Description -->
-                        <td class="py-4 px-4 max-w-xs truncate text-stone-500 font-normal">
-                            {{ $service->description ?: '-' }}
+                        <td class="py-3 px-3 align-middle max-w-[140px] xl:max-w-[180px] truncate text-stone-500 font-normal" title="{{ $service->description ?: '' }}">
+                            {{ $service->description ? \Illuminate\Support\Str::limit($service->description, 28) : '-' }}
                         </td>
 
                         <!-- Total Booking count -->
-                        <td class="py-4 px-4">
-                            <span class="px-2 py-0.5 rounded-lg bg-stone-100 text-[11px] font-semibold text-stone-600">
-                                {{ $service->bookings_count }}x dipesan
+                        <td class="py-3 px-3 align-middle whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded-lg bg-stone-100 text-[11px] font-semibold text-stone-600 whitespace-nowrap">
+                                {{ $service->bookings_count }}x
                             </span>
                         </td>
 
                         <!-- Status Aktif -->
-                        <td class="py-4 px-4">
+                        <td class="py-3 px-3 align-middle whitespace-nowrap">
                             @if($service->is_active)
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                    Aktif
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500 border border-stone-200">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span> Nonaktif
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500 border border-stone-200 whitespace-nowrap">
+                                    Nonaktif
                                 </span>
                             @endif
                         </td>
 
                         <!-- Actions -->
-                        <td class="py-4 px-6 text-right">
-                            <div class="flex items-center justify-end gap-2">
+                        <td class="py-3 px-4 align-middle whitespace-nowrap">
+                            <div class="inline-flex items-center justify-start gap-1">
                                 <button type="button"
                                         onclick="openEditServiceModal({{ json_encode($service) }})"
-                                        class="p-2 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-600 hover:text-[#f97316] transition-colors"
+                                        class="p-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-600 hover:text-[#f97316] transition-colors cursor-pointer"
                                         title="Sunting Layanan">
                                     <i data-lucide="edit-3" class="w-4 h-4"></i>
                                 </button>
                                 
                                 <button type="button"
                                         onclick="openDeleteServiceModal({{ $service->id }}, '{{ addslashes($service->name) }}', {{ $service->bookings_count }})"
-                                        class="p-2 rounded-xl bg-stone-100 hover:bg-rose-50 text-stone-600 hover:text-rose-600 transition-colors"
+                                        class="p-1.5 rounded-xl bg-stone-100 hover:bg-rose-50 text-stone-600 hover:text-rose-600 transition-colors cursor-pointer"
                                         title="Hapus Layanan">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>

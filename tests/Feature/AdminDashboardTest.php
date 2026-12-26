@@ -89,7 +89,7 @@ class AdminDashboardTest extends TestCase
         $dashboard->assertSee('min-h-screen flex flex-col', false);
         $dashboard->assertSee('<footer class="mt-auto pt-8 shrink-0 print:hidden">', false);
         $dashboard->assertSee('grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1', false);
-        $dashboard->assertSee('p-2.5 rounded-xl bg-[#F7F6F2]', false);
+        $dashboard->assertSee('p-2.5 rounded-xl bg-stone-50', false);
         $dashboard->assertSee('whitespace-nowrap">V-01</span>', false);
         $dashboard->assertSee('whitespace-nowrap">STD-05</span>', false);
 

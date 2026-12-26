@@ -144,9 +144,8 @@
         </div>
         
         <!-- Filter and Search Header -->
-        <div class="p-4 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-            
-            <form method="GET" action="{{ route('admin.bookings.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
+        <div class="p-4 sm:p-5 border-b border-stone-100">
+            <form method="GET" action="{{ route('admin.bookings.index') }}" class="space-y-3">
                 @if(request('date_preset'))
                     <input type="hidden" name="date_preset" value="{{ request('date_preset') }}">
                 @endif
@@ -160,17 +159,40 @@
                     <input type="hidden" name="date_to" value="{{ request('date_to') }}">
                 @endif
 
-                <!-- Search -->
-                <div class="relative w-full sm:w-64">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Kode, pemilik, anabul..."
-                           class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
-                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+                <!-- Baris 1: Pencarian, Reset & Tambah Manual -->
+                <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+                    <div class="relative w-full lg:flex-1 lg:min-w-[220px]">
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Kode, pemilik, anabul..."
+                               class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+                    </div>
+
+                    <div class="flex items-center justify-between lg:justify-end gap-2.5 shrink-0">
+                        @if(request('search') || request('status') || request('payment_status') || request('service_type') || request('service_method') || request('session_time') || (request('sort') && request('sort') !== 'latest') || request('date_preset') || request('booking_date') || request('date_from') || request('date_to'))
+                        <a href="{{ route('admin.bookings.index') }}" class="px-2.5 py-1.5 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 whitespace-nowrap">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                        </a>
+                        @endif
+
+                        <span class="text-xs text-stone-400 font-medium whitespace-nowrap">
+                            Total <strong class="text-stone-700">{{ $bookings->total() }}</strong> reservasi
+                        </span>
+                    </div>
+
+                    @unless($isStaff)
+                    <button type="button"
+                            onclick="openCreateBookingModal()"
+                            class="w-full lg:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 lg:py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold transition-colors shadow-xs whitespace-nowrap cursor-pointer shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Tambah Reservasi Manual</span>
+                    </button>
+                    @endunless
                 </div>
 
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
-                    <!-- Status Filter -->
+                <!-- Baris 2: 6 Dropdown Filter Sejajar Simetris -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
                     <select name="status" onchange="this.form.submit()"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
                         <option value="">Semua Status</option>
                         <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Konfirmasi</option>
                         <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Dikonfirmasi</option>
@@ -181,76 +203,51 @@
                         <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
                     </select>
 
-                    <!-- Payment Status Filter -->
                     <select name="payment_status" onchange="this.form.submit()"
                             aria-label="Status pembayaran"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                        <option value="">Semua Status Bayar</option>
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                        <option value="">Status Bayar</option>
                         <option value="unpaid" {{ request('payment_status') === 'unpaid' ? 'selected' : '' }}>Belum Lunas</option>
                         <option value="pending_verification" {{ request('payment_status') === 'pending_verification' ? 'selected' : '' }}>Menunggu Verifikasi</option>
                         <option value="paid" {{ request('payment_status') === 'paid' ? 'selected' : '' }}>Lunas</option>
                         <option value="rejected" {{ request('payment_status') === 'rejected' ? 'selected' : '' }}>Ditolak</option>
                     </select>
 
-                    <!-- Service Type Filter -->
                     <select name="service_type" onchange="this.form.submit()"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
                         <option value="">Semua Layanan</option>
                         <option value="grooming" {{ request('service_type') === 'grooming' ? 'selected' : '' }}>Grooming Salon</option>
                         <option value="vet" {{ request('service_type') === 'vet' ? 'selected' : '' }}>Dokter Hewan</option>
                         <option value="hotel" {{ request('service_type') === 'hotel' ? 'selected' : '' }}>Pet Hotel</option>
                     </select>
 
-                    <!-- Service Method Filter -->
                     <select name="service_method" onchange="this.form.submit()"
                             aria-label="Metode layanan"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
                         <option value="">Semua Metode</option>
                         <option value="in_store" {{ request('service_method') === 'in_store' ? 'selected' : '' }}>Datang ke Toko</option>
                         <option value="pickup_delivery" {{ request('service_method') === 'pickup_delivery' ? 'selected' : '' }}>Antar-Jemput</option>
                     </select>
 
-                    <!-- Session Filter -->
                     <select name="session_time" onchange="this.form.submit()"
                             aria-label="Sesi reservasi"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
                         <option value="">Semua Sesi</option>
                         <option value="pagi" {{ request('session_time') === 'pagi' ? 'selected' : '' }}>Sesi Pagi</option>
                         <option value="siang" {{ request('session_time') === 'siang' ? 'selected' : '' }}>Sesi Siang</option>
                         <option value="sore" {{ request('session_time') === 'sore' ? 'selected' : '' }}>Sesi Sore</option>
                     </select>
 
-                    <!-- Sort Filter -->
                     <select name="sort" onchange="this.form.submit()"
                             aria-label="Urutkan reservasi"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
                         <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
                         <option value="schedule_asc" {{ request('sort') === 'schedule_asc' ? 'selected' : '' }}>Jadwal Terdekat</option>
                         <option value="total_desc" {{ request('sort') === 'total_desc' ? 'selected' : '' }}>Biaya Tertinggi</option>
                         <option value="total_asc" {{ request('sort') === 'total_asc' ? 'selected' : '' }}>Biaya Terendah</option>
                     </select>
                 </div>
-
-                @if(request('search') || request('status') || request('payment_status') || request('service_type') || request('service_method') || request('session_time') || (request('sort') && request('sort') !== 'latest') || request('date_preset') || request('booking_date') || request('date_from') || request('date_to'))
-                <a href="{{ route('admin.bookings.index') }}" class="px-3 py-1.5 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 self-start sm:self-center">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
-                </a>
-                @endif
             </form>
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between lg:justify-end gap-2.5 pt-2.5 border-t border-stone-100 lg:border-0 lg:pt-0">
-                <span class="text-xs text-stone-400 font-medium whitespace-nowrap">
-                    Total <strong class="text-stone-700">{{ $bookings->total() }}</strong> reservasi
-                </span>
-                @unless($isStaff)
-                <button type="button"
-                        onclick="openCreateBookingModal()"
-                        class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold transition-colors shadow-xs whitespace-nowrap cursor-pointer">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Tambah Reservasi Manual</span>
-                </button>
-                @endunless
-            </div>
         </div>
 
         <!-- Bookings Table -->
@@ -258,13 +255,13 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-stone-50/70 border-b border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                        <th class="py-3 px-3 whitespace-nowrap">ID & Jadwal</th>
-                        <th class="py-3 px-2.5 whitespace-nowrap">Pemilik & Anabul</th>
-                        <th class="py-3 px-2.5 min-w-[130px] whitespace-nowrap">Paket Layanan</th>
-                        <th class="py-3 px-2.5 whitespace-nowrap">Antar-Jemput</th>
-                        <th class="py-3 px-2.5 whitespace-nowrap">Biaya & Metode</th>
-                        <th class="py-3 px-2.5 whitespace-nowrap">Status & Bayar</th>
-                        <th class="py-3 px-3 text-right whitespace-nowrap">Detail & Aksi</th>
+                        <th class="py-3 px-3.5 whitespace-nowrap">ID &amp; Jadwal</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Pemilik &amp; Anabul</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Paket Layanan</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Antar-Jemput</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Biaya &amp; Metode</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Status &amp; Bayar</th>
+                        <th class="py-3 px-3.5 whitespace-nowrap">Detail & Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 text-xs text-stone-600">
@@ -272,20 +269,20 @@
                     <tr class="hover:bg-stone-50/50 transition-colors">
                         
                         <!-- Booking Code & Scheduled Date -->
-                        <td class="py-3 px-3 whitespace-nowrap">
+                        <td class="py-3 px-3.5 align-middle whitespace-nowrap">
                             @php
                                 $sessionLabel = preg_match('/^\d{2}:\d{2}$/', (string) $booking->session_time)
                                     ? $booking->session_time . ' WIB'
                                     : $booking->session_time;
                             @endphp
-                            <span class="font-extrabold text-[#131b2e] block text-sm whitespace-nowrap">#{{ $booking->booking_code }}</span>
-                            <span class="text-[11px] text-stone-500 font-bold flex items-center gap-1 mt-0.5 whitespace-nowrap">
+                            <span class="font-extrabold text-[#131b2e] block text-xs whitespace-nowrap">#{{ $booking->booking_code }}</span>
+                            <span class="text-[11px] text-stone-500 font-bold flex items-center justify-start gap-1 mt-0.5 whitespace-nowrap">
                                 <i data-lucide="calendar" class="w-3 h-3 text-[#f97316] shrink-0"></i>
                                 {{ \Carbon\Carbon::parse($booking->booking_date)->locale('id')->translatedFormat('d M Y') }}
                                 <span class="uppercase text-[10px] px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-600 font-semibold whitespace-nowrap">{{ $sessionLabel }}</span>
                             </span>
                             @if($booking->created_at)
-                                <span class="text-[10px] text-stone-400 flex items-center gap-1 mt-0.5 whitespace-nowrap">
+                                <span class="text-[10px] text-stone-400 flex items-center justify-start gap-1 mt-0.5 whitespace-nowrap">
                                     <i data-lucide="clock" class="w-2.5 h-2.5 shrink-0"></i>
                                     {{ $booking->created_at->timezone(config('app.timezone', 'Asia/Jakarta'))->locale('id')->translatedFormat('d M Y, H:i') }} WIB
                                 </span>
@@ -293,7 +290,7 @@
                         </td>
 
                         <!-- Customer & Pet -->
-                        <td class="py-3 px-2.5">
+                        <td class="py-3 px-2 align-middle max-w-[160px]">
                             @php
                                 $formattedPetWeight = null;
                                 if ($booking->pet_weight !== null && $booking->pet_weight !== '') {
@@ -318,9 +315,9 @@
                                 }
                                 $bookingWaText = rawurlencode('Halo kak ' . $booking->customer_name . ', konfirmasi reservasi #' . $booking->booking_code . ' untuk ' . $booking->pet_name . '.');
                             @endphp
-                            <div class="flex flex-col gap-1">
-                                <div class="font-semibold text-slate-800 leading-snug whitespace-nowrap">{{ $booking->customer_name }}</div>
-                                <div class="text-[11px] text-stone-500 leading-snug whitespace-nowrap">
+                            <div class="flex flex-col items-start gap-0.5 min-w-0">
+                                <div class="font-semibold text-slate-800 leading-snug truncate max-w-full" title="{{ $booking->customer_name }}">{{ $booking->customer_name }}</div>
+                                <div class="text-[11px] text-stone-500 leading-snug truncate max-w-full" title="{{ $booking->pet_name }}@if($petSummaryText !== '') • {{ $petSummaryText }}@endif">
                                     <span class="font-semibold text-stone-700">{{ $booking->pet_name }}</span>@if($petSummaryText !== '')<span> • {{ $petSummaryText }}</span>@endif
                                 </div>
                                 @if($cleanPhone !== '')
@@ -340,8 +337,8 @@
                         </td>
 
                         <!-- Service Package -->
-                        <td class="py-3 px-2.5 min-w-[130px] max-w-[175px]">
-                            <span class="font-bold text-[#131b2e] block">
+                        <td class="py-3 px-2 align-middle min-w-[130px] max-w-[155px]">
+                            <span class="font-bold text-[#131b2e] leading-snug block">
                                 {{ $booking->servicePackage ? $booking->servicePackage->name : 'Layanan MEOW' }}
                             </span>
                             @if($booking->servicePackage)
@@ -361,7 +358,7 @@
                         </td>
 
                         <!-- Delivery / Service Method -->
-                        <td class="py-3 px-2.5 whitespace-nowrap">
+                        <td class="py-3 px-2 align-middle whitespace-nowrap">
                             @if($booking->service_method === 'pickup_delivery')
                                 @php
                                     $bookingMapsUrl = $booking->pickup_maps_link;
@@ -370,29 +367,29 @@
                                     }
                                 @endphp
                                 <div class="flex flex-col items-start">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
                                         <i data-lucide="truck" class="w-3 h-3 shrink-0"></i> Antar-Jemput
                                     </span>
                                     @if($bookingMapsUrl)
                                         <a href="{{ $bookingMapsUrl }}"
                                            target="_blank"
                                            rel="noopener noreferrer"
-                                           class="text-xs text-orange-600 hover:underline inline-flex items-center gap-1 mt-1 font-semibold whitespace-nowrap">
-                                            <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
+                                           class="text-[11px] text-orange-600 hover:underline inline-flex items-center gap-1 mt-1 font-semibold whitespace-nowrap">
+                                            <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i>
                                             <span>Maps ↗</span>
                                         </a>
                                     @endif
                                 </div>
                             @else
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
                                     <i data-lucide="user" class="w-3 h-3 shrink-0"></i> Datang Sendiri
                                 </span>
                             @endif
                         </td>
 
                         <!-- Total Price & Method -->
-                        <td class="py-3 px-2.5 whitespace-nowrap">
-                            <span class="font-black text-[#131b2e] block text-sm whitespace-nowrap">
+                        <td class="py-3 px-2 align-middle whitespace-nowrap">
+                            <span class="font-black text-[#131b2e] block text-xs whitespace-nowrap">
                                 Rp {{ number_format($booking->final_amount ?: $booking->total_price, 0, ',', '.') }}
                             </span>
                             @if($booking->unique_code)
@@ -406,7 +403,7 @@
                         </td>
 
                         <!-- Status Badge (Reservasi & Pembayaran - Sinkron dengan Portal Pelanggan) -->
-                        <td class="py-3 px-2.5 whitespace-nowrap">
+                        <td class="py-3 px-2 align-middle whitespace-nowrap">
                             @php
                                 $bookingStatusStyles = [
                                     'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
@@ -434,14 +431,14 @@
                                     $payBadgeLabel = 'Belum Lunas';
                                 }
                             @endphp
-                            <div class="space-y-1">
+                            <div class="flex flex-col items-start gap-1">
                                 <!-- Status Reservasi -->
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border whitespace-nowrap {{ $bookingStatusClass }}">
                                     {{ $booking->status_label }}
                                 </span>
 
                                 <!-- Status Pembayaran -->
-                                <div class="flex items-center gap-1.5 flex-nowrap">
+                                <div class="flex items-center justify-start gap-1.5 flex-nowrap">
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap {{ $payBadgeClass }}">
                                         {{ $payBadgeLabel }}
                                     </span>
@@ -456,10 +453,10 @@
                         </td>
 
                         <!-- Action Button -->
-                        <td class="py-3 px-3 text-right whitespace-nowrap">
+                        <td class="py-3 px-3.5 align-middle whitespace-nowrap">
                             <button type="button"
                                     onclick="openBookingDetailModal({{ json_encode($booking) }})"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-700 hover:text-[#f97316] font-bold text-xs transition-colors whitespace-nowrap cursor-pointer">
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-700 hover:text-[#f97316] font-bold text-[11px] transition-colors whitespace-nowrap cursor-pointer">
                                 <i data-lucide="eye" class="w-3.5 h-3.5 shrink-0"></i>
                                 <span>Kelola Status</span>
                             </button>

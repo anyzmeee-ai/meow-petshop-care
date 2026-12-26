@@ -73,20 +73,39 @@
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
         
         <!-- Header Controls: Search, Filter Role & Add Button -->
-        <div class="p-4 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-            
-            <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
-                <!-- Search Input -->
-                <div class="relative w-full sm:w-64">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, email, username..."
-                           class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
-                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+        <div class="p-4 sm:p-5 border-b border-stone-100">
+            <form method="GET" action="{{ route('admin.users.index') }}" class="space-y-3">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+                    <div class="relative w-full lg:flex-1 lg:min-w-[200px]">
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, email, username..."
+                               class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="submit" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold rounded-xl transition-colors cursor-pointer whitespace-nowrap">
+                            Filter
+                        </button>
+
+                        @if(request('search') || request('role') || request('auth_provider') || (request('sort') && request('sort') !== 'latest'))
+                        <a href="{{ route('admin.users.index') }}" class="px-2.5 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 whitespace-nowrap">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Reset</span>
+                        </a>
+                        @endif
+                    </div>
+
+                    <button type="button" 
+                            onclick="openCreateModal()" 
+                            class="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:py-2 rounded-xl bg-gradient-to-r from-[#ea580c] to-[#f97316] hover:from-[#c2410c] hover:to-[#ea580c] text-white text-xs font-bold shadow-md shadow-orange-500/20 transition-all cursor-pointer shrink-0 whitespace-nowrap">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Tambah Akun Baru</span>
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
-                    <!-- Role Filter -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <select name="role" onchange="this.form.submit()"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316]">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316]">
                         <option value="">Semua Peran</option>
                         <option value="superadmin" {{ request('role') === 'superadmin' ? 'selected' : '' }}>Khusus Superadmin</option>
                         <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin Toko</option>
@@ -94,44 +113,21 @@
                         <option value="pelanggan" {{ request('role') === 'pelanggan' ? 'selected' : '' }}>Pelanggan</option>
                     </select>
 
-                    <!-- Auth Provider Filter -->
                     <select name="auth_provider" onchange="this.form.submit()" aria-label="Metode login"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316]">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316]">
                         <option value="">Semua Metode</option>
                         <option value="email" {{ request('auth_provider') === 'email' ? 'selected' : '' }}>Akun Email</option>
                         <option value="google" {{ request('auth_provider') === 'google' ? 'selected' : '' }}>Akun Google</option>
                     </select>
 
-                    <!-- Sort Filter -->
                     <select name="sort" onchange="this.form.submit()" aria-label="Urutkan akun"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] col-span-2 sm:col-span-1">
+                            class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] col-span-2 sm:col-span-1">
                         <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
                         <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Urutkan: Terlama</option>
                         <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>Nama A–Z</option>
                     </select>
                 </div>
-
-                <div class="flex items-center gap-2">
-                    <button type="submit" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold rounded-xl transition-colors cursor-pointer">
-                        Filter
-                    </button>
-
-                    @if(request('search') || request('role') || request('auth_provider') || (request('sort') && request('sort') !== 'latest'))
-                    <a href="{{ route('admin.users.index') }}" class="px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl transition-colors flex items-center gap-1">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                        <span>Reset</span>
-                    </a>
-                    @endif
-                </div>
             </form>
-
-            <!-- Action: Add User Modal Button -->
-            <button type="button" 
-                    onclick="openCreateModal()" 
-                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#ea580c] to-[#f97316] hover:from-[#c2410c] hover:to-[#ea580c] text-white text-xs font-bold shadow-md shadow-orange-500/20 transition-all cursor-pointer shrink-0">
-                <i data-lucide="user-plus" class="w-4 h-4"></i>
-                <span>Tambah Akun Baru</span>
-            </button>
         </div>
 
         <!-- Table Listing -->
@@ -143,20 +139,20 @@
                         <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Email & Kontak</th>
                         <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Hak Akses / Peran</th>
                         <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Terdaftar Pada</th>
-                        <th class="py-3 px-2.5 lg:px-3 text-right whitespace-nowrap">Aksi</th>
+                        <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
                     @forelse($users as $user)
                     <tr class="hover:bg-stone-50/60 transition-colors {{ auth()->check() && auth()->id() === $user->id ? 'bg-orange-50/30' : '' }}">
                         <!-- User Name & Avatar -->
-                        <td class="py-3 px-2.5 lg:px-3">
-                            <div class="flex items-center gap-2.5">
+                        <td class="py-3 px-2.5 lg:px-3 align-middle">
+                            <div class="flex items-center justify-start gap-2.5">
                                 <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-[11px] shrink-0 shadow-xs {{ $user->isSuperAdmin() ? 'bg-gradient-to-tr from-amber-500 to-orange-400 text-white' : ($user->role === 'admin' ? 'bg-gradient-to-tr from-blue-600 to-indigo-500 text-white' : ($user->role === 'staff' ? 'bg-gradient-to-tr from-emerald-600 to-teal-500 text-white' : 'bg-stone-200 text-stone-700')) }}">
                                     {{ strtoupper(substr($user->name, 0, 2)) }}
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5">
+                                    <div class="flex items-center justify-start gap-1.5">
                                         <p class="font-extrabold text-[#131b2e] max-w-[145px] truncate text-xs sm:text-sm" title="{{ $user->name }}">{{ $user->name }}</p>
                                         @if(auth()->check() && auth()->id() === $user->id)
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-100 text-orange-700 border border-orange-200 whitespace-nowrap shrink-0">Anda</span>
@@ -168,8 +164,8 @@
                         </td>
 
                         <!-- Email & Verification -->
-                        <td class="py-3 px-2.5 lg:px-3">
-                            <div class="flex items-center gap-1.5 min-w-0">
+                        <td class="py-3 px-2.5 lg:px-3 align-middle">
+                            <div class="flex items-center justify-start gap-1.5 min-w-0">
                                 <span class="font-medium text-stone-700 max-w-[220px] truncate" title="{{ $user->email }}">{{ $user->email }}</span>
                                 @if($user->email_verified_at)
                                     <span title="Email Terverifikasi" class="text-emerald-500 shrink-0"><i data-lucide="check-check" class="w-3.5 h-3.5 inline"></i></span>
@@ -210,8 +206,8 @@
                         </td>
 
                         <!-- Actions -->
-                        <td class="py-3 px-2.5 lg:px-3 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center justify-end gap-0.5 whitespace-nowrap">
+                        <td class="py-3 px-2.5 lg:px-3 align-middle whitespace-nowrap">
+                            <div class="inline-flex items-center justify-start gap-0.5 whitespace-nowrap">
                                 <!-- Edit Button -->
                                 <button type="button" 
                                         onclick="openEditModal({{ json_encode([

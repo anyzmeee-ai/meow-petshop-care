@@ -61,13 +61,13 @@
     </button>
 
     <!-- Backdrop (Mobile Modal Mode) -->
-    <div data-drp-backdrop class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs sm:hidden"></div>
+    <div data-drp-backdrop class="hidden fixed inset-0 z-[60] bg-stone-900/50 backdrop-blur-xs sm:hidden"></div>
 
     <!-- Calendar Popover / Mobile Sheet -->
     <div data-drp-popover
          role="dialog"
          aria-label="Pilih tanggal atau rentang tanggal"
-         class="hidden fixed inset-x-4 top-1/2 -translate-y-1/2 z-50 sm:inset-x-auto sm:top-full sm:left-0 sm:translate-y-0 sm:mt-2 sm:w-[304px] bg-white rounded-2xl border border-stone-200 shadow-2xl p-4 space-y-3">
+         class="hidden fixed inset-x-4 top-1/2 -translate-y-1/2 z-[70] sm:inset-x-auto sm:translate-y-0 sm:w-[304px] bg-white rounded-2xl border border-stone-200 shadow-2xl p-4 space-y-3">
         <!-- Header: Month Navigation -->
         <div class="flex items-center justify-between gap-2">
             <button type="button" data-drp-prev aria-label="Bulan sebelumnya"
@@ -256,16 +256,42 @@
 
         function positionDesktopPopover() {
             if (window.innerWidth < 640) {
+                popover.style.top = '';
                 popover.style.left = '';
                 popover.style.right = '';
                 return;
             }
-            popover.style.left = '0px';
+            const margin = 12;
+            const gap = 8;
+            const triggerRect = trigger.getBoundingClientRect();
+            const popRect = popover.getBoundingClientRect();
+            const popW = popRect.width || 304;
+            const popH = popRect.height || 360;
+
+            let left = triggerRect.left;
+            if (left + popW > window.innerWidth - margin) {
+                left = triggerRect.right - popW;
+            }
+            left = Math.max(margin, Math.min(left, window.innerWidth - popW - margin));
+
+            let top = triggerRect.bottom + gap;
+            if (top + popH > window.innerHeight - margin && triggerRect.top - gap - popH >= margin) {
+                top = triggerRect.top - popH - gap;
+            } else {
+                top = Math.max(margin, Math.min(top, window.innerHeight - popH - margin));
+            }
+
+            popover.style.left = `${Math.round(left)}px`;
+            popover.style.top = `${Math.round(top)}px`;
             popover.style.right = 'auto';
-            const rect = popover.getBoundingClientRect();
-            if (rect.right > window.innerWidth - 12) {
-                popover.style.left = 'auto';
-                popover.style.right = '0px';
+        }
+
+        function ensurePortaled() {
+            if (backdrop && backdrop.parentNode !== document.body) {
+                document.body.appendChild(backdrop);
+            }
+            if (popover.parentNode !== document.body) {
+                document.body.appendChild(popover);
             }
         }
 
@@ -273,6 +299,7 @@
             if (openPickerInstance && openPickerInstance !== api) {
                 openPickerInstance.close();
             }
+            ensurePortaled();
             tempStart = startInput.value || '';
             tempEnd = endInput.value || '';
             const base = parseIso(tempStart || tempEnd) || new Date();
@@ -308,7 +335,7 @@
             }
         }
 
-        const api = { root, close };
+        const api = { root, popover, close, reposition: positionDesktopPopover };
 
         trigger.addEventListener('click', (e) => {
             if (e.target.closest('[data-drp-clear-inline]')) return;
@@ -335,22 +362,24 @@
         });
 
         if (backdrop) backdrop.addEventListener('click', close);
-        root.querySelector('[data-drp-prev]').addEventListener('click', () => {
+        popover.querySelector('[data-drp-prev]').addEventListener('click', () => {
             viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
             renderCalendar();
+            positionDesktopPopover();
         });
-        root.querySelector('[data-drp-next]').addEventListener('click', () => {
+        popover.querySelector('[data-drp-next]').addEventListener('click', () => {
             viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
             renderCalendar();
+            positionDesktopPopover();
         });
-        root.querySelector('[data-drp-cancel]').addEventListener('click', close);
-        root.querySelector('[data-drp-apply]').addEventListener('click', () => {
+        popover.querySelector('[data-drp-cancel]').addEventListener('click', close);
+        popover.querySelector('[data-drp-apply]').addEventListener('click', () => {
             const finalStart = tempStart;
             const finalEnd = tempEnd || tempStart;
             commitAndSubmit(finalStart, finalEnd);
         });
 
-        root.querySelectorAll('[data-drp-preset]').forEach(btn => {
+        popover.querySelectorAll('[data-drp-preset]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const type = btn.dataset.drpPreset;
                 const now = new Date();
@@ -377,16 +406,30 @@
         updateTriggerUI();
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function initAllDateRangePickers() {
         document.querySelectorAll('[data-drp]').forEach(initDateRangePicker);
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAllDateRangePickers);
+    } else {
+        initAllDateRangePickers();
+    }
 
     document.addEventListener('click', (e) => {
         if (!e.target || !e.target.isConnected) return;
-        if (openPickerInstance && !openPickerInstance.root.contains(e.target)) {
+        if (openPickerInstance && !openPickerInstance.root.contains(e.target) && !openPickerInstance.popover.contains(e.target)) {
             openPickerInstance.close();
         }
     });
+
+    window.addEventListener('resize', () => {
+        if (openPickerInstance) openPickerInstance.reposition();
+    });
+
+    window.addEventListener('scroll', () => {
+        if (openPickerInstance) openPickerInstance.reposition();
+    }, true);
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && openPickerInstance) {

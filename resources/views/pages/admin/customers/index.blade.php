@@ -47,55 +47,57 @@
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
 
         <!-- Search & Filter Header -->
-        <div class="p-4 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-            <form method="GET" action="{{ route('admin.customers.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
-                <div class="relative w-full sm:w-80">
-                    <input type="text"
-                           name="search"
-                           value="{{ request('search') }}"
-                           placeholder="Cari nama, email/username, no. WA, atau anabul..."
-                           class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
-                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+        <div class="p-4 sm:p-5 border-b border-stone-100">
+            <form method="GET" action="{{ route('admin.customers.index') }}" class="space-y-3">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+                    <div class="relative w-full lg:flex-1 lg:min-w-[220px]">
+                        <input type="text"
+                               name="search"
+                               value="{{ request('search') }}"
+                               placeholder="Cari nama, email/username, no. WA, atau anabul..."
+                               class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
+                        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full lg:w-auto shrink-0">
+                        <select name="activity" onchange="this.form.submit()" aria-label="Aktivitas transaksi"
+                                class="w-full sm:w-auto min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            <option value="">Semua Aktivitas</option>
+                            <option value="active" {{ request('activity') === 'active' ? 'selected' : '' }}>Pernah Transaksi</option>
+                            <option value="orders" {{ request('activity') === 'orders' ? 'selected' : '' }}>Pernah Belanja</option>
+                            <option value="bookings" {{ request('activity') === 'bookings' ? 'selected' : '' }}>Pernah Reservasi</option>
+                            <option value="none" {{ request('activity') === 'none' ? 'selected' : '' }}>Belum Pernah</option>
+                        </select>
+
+                        <select name="sort" onchange="this.form.submit()" aria-label="Urutkan pelanggan"
+                                class="w-full sm:w-auto min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
+                            <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
+                            <option value="transactions_desc" {{ request('sort') === 'transactions_desc' ? 'selected' : '' }}>Transaksi Terbanyak</option>
+                            <option value="spend_desc" {{ request('sort') === 'spend_desc' ? 'selected' : '' }}>Belanja Tertinggi</option>
+                            <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>Nama A–Z</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="submit"
+                                class="px-4 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap">
+                            Cari
+                        </button>
+
+                        @if(request('search') || request('activity') || (request('sort') && request('sort') !== 'latest'))
+                            <a href="{{ route('admin.customers.index') }}"
+                               class="px-2.5 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 whitespace-nowrap">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                <span>Reset</span>
+                            </a>
+                        @endif
+                    </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
-                    <select name="activity" onchange="this.form.submit()" aria-label="Aktivitas transaksi"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                        <option value="">Semua Aktivitas</option>
-                        <option value="active" {{ request('activity') === 'active' ? 'selected' : '' }}>Pernah Transaksi</option>
-                        <option value="orders" {{ request('activity') === 'orders' ? 'selected' : '' }}>Pernah Belanja</option>
-                        <option value="bookings" {{ request('activity') === 'bookings' ? 'selected' : '' }}>Pernah Reservasi</option>
-                        <option value="none" {{ request('activity') === 'none' ? 'selected' : '' }}>Belum Pernah</option>
-                    </select>
-
-                    <select name="sort" onchange="this.form.submit()" aria-label="Urutkan pelanggan"
-                            class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                        <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
-                        <option value="transactions_desc" {{ request('sort') === 'transactions_desc' ? 'selected' : '' }}>Transaksi Terbanyak</option>
-                        <option value="spend_desc" {{ request('sort') === 'spend_desc' ? 'selected' : '' }}>Belanja Tertinggi</option>
-                        <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>Nama A–Z</option>
-                    </select>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <button type="submit"
-                            class="px-4 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap">
-                        Cari
-                    </button>
-
-                    @if(request('search') || request('activity') || (request('sort') && request('sort') !== 'latest'))
-                        <a href="{{ route('admin.customers.index') }}"
-                           class="px-3 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 whitespace-nowrap">
-                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                            <span>Reset</span>
-                        </a>
-                    @endif
+                <div class="text-xs text-stone-400 font-medium">
+                    Menampilkan <strong class="text-stone-700">{{ $customers->count() }}</strong> dari <strong class="text-stone-700">{{ $customers->total() }}</strong> pelanggan
                 </div>
             </form>
-
-            <div class="text-xs text-stone-400 font-medium self-end lg:self-center whitespace-nowrap">
-                Menampilkan <strong class="text-stone-700">{{ $customers->count() }}</strong> dari <strong class="text-stone-700">{{ $customers->total() }}</strong> pelanggan
-            </div>
         </div>
 
         <!-- Customers Table -->
@@ -107,7 +109,7 @@
                         <th class="py-3 px-2.5 whitespace-nowrap">Kontak WA</th>
                         <th class="py-3 px-2.5 min-w-[150px] whitespace-nowrap">Data Anabul</th>
                         <th class="py-3 px-2.5 whitespace-nowrap">Aktivitas</th>
-                        <th class="py-3 px-3.5 text-right whitespace-nowrap">Detail & Aksi</th>
+                        <th class="py-3 px-3.5 whitespace-nowrap">Detail & Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 text-xs text-stone-600">
@@ -123,8 +125,8 @@
                     <tr class="hover:bg-stone-50/50 transition-colors">
 
                         <!-- Pelanggan -->
-                        <td class="py-3 px-3.5">
-                            <div class="flex items-center gap-2.5 min-w-[170px] max-w-[230px]">
+                        <td class="py-3 px-3.5 align-middle">
+                            <div class="flex items-center justify-start gap-2.5 min-w-[170px] max-w-[230px]">
                                 @if($customer->avatar_url)
                                     <img src="{{ $customer->avatar_url }}"
                                          alt="{{ $customer->name }}"
@@ -139,7 +141,7 @@
                                     <div class="text-[11px] text-stone-500 leading-snug truncate">
                                         {{ $customer->email }}@if($customer->username) • {{ '@' . $customer->username }}@endif
                                     </div>
-                                    <div class="text-[10px] text-stone-400 flex items-center gap-1 mt-0.5 whitespace-nowrap">
+                                    <div class="text-[10px] text-stone-400 flex items-center justify-start gap-1 mt-0.5 whitespace-nowrap">
                                         <i data-lucide="calendar" class="w-3 h-3 shrink-0"></i>
                                         <span>Gabung: {{ $joinedAtLabel }}</span>
                                     </div>
@@ -148,7 +150,7 @@
                         </td>
 
                         <!-- Kontak WA -->
-                        <td class="py-3 px-2.5 whitespace-nowrap">
+                        <td class="py-3 px-2.5 align-middle whitespace-nowrap">
                             @if($waNumber !== '')
                                 <a href="https://wa.me/{{ $waNumber }}?text={{ $customerWaText }}"
                                    target="_blank"
@@ -165,9 +167,9 @@
                         </td>
 
                         <!-- Data Anabul -->
-                        <td class="py-3 px-2.5 min-w-[150px]">
+                        <td class="py-3 px-2.5 align-middle min-w-[150px]">
                             @if(count($uniquePets) > 0)
-                                <div class="flex flex-col gap-1">
+                                <div class="flex flex-col items-start gap-1">
                                     @foreach($uniquePets as $pet)
                                         <span class="inline-flex items-center gap-1.5 text-[11px] text-stone-600 leading-snug">
                                             <span class="w-1.5 h-1.5 rounded-full bg-[#f97316] shrink-0"></span>
@@ -181,7 +183,7 @@
                         </td>
 
                         <!-- Aktivitas -->
-                        <td class="py-3 px-2.5 whitespace-nowrap">
+                        <td class="py-3 px-2.5 align-middle whitespace-nowrap">
                             <div class="flex flex-col gap-1 items-start">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#ea580c] border border-orange-200 whitespace-nowrap">
                                     <i data-lucide="shopping-bag" class="w-3 h-3 shrink-0"></i>
@@ -195,7 +197,7 @@
                         </td>
 
                         <!-- Detail & Aksi (Read-Only Modal) -->
-                        <td class="py-3 px-3.5 text-right whitespace-nowrap">
+                        <td class="py-3 px-3.5 align-middle whitespace-nowrap">
                             <button type="button"
                                     onclick="openCustomerDetailModal({{ $customer->id }})"
                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-700 hover:text-[#f97316] font-bold text-xs transition-colors whitespace-nowrap cursor-pointer">
