@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Kelola Kamar Hotel')
-@section('page_title', 'Kamar Hotel')
-@section('page_subtitle', 'Kelola daftar kamar VIP & Standard, status perawatan, serta pantau hunian hari ini.')
+@section('title', 'Kelola Kandang Penitipan')
+@section('page_title', 'Kandang Penitipan')
+@section('page_subtitle', 'Kelola daftar kandang VIP & Standard, status perawatan, serta pantau hunian hari ini.')
 
 @section('content')
 <div class="space-y-6">
@@ -25,7 +25,7 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2">
             <div class="min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Total Kamar</span>
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Total Kandang</span>
                 <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalRooms }}</span>
                 <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">{{ $activeCount }} aktif siap pakai</span>
             </div>
@@ -36,7 +36,7 @@
 
         <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2">
             <div class="min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Kamar VIP</span>
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Kandang VIP</span>
                 <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $vipCount }}</span>
                 <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Ruang privat ber-AC</span>
             </div>
@@ -47,7 +47,7 @@
 
         <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2">
             <div class="min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Kamar Standard</span>
+                <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Kandang Standard</span>
                 <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $standardCount }}</span>
                 <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Ruang nyaman harian</span>
             </div>
@@ -60,7 +60,7 @@
             <div class="min-w-0">
                 <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Terisi Hari Ini</span>
                 <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $occupiedTodayCount }}</span>
-                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Booking terpasang kamar</span>
+                <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Booking terpasang kandang</span>
             </div>
             <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200/60">
                 <i data-lucide="paw-print" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -75,7 +75,7 @@
             <form method="GET" action="{{ route('admin.hotel-rooms.index') }}" class="space-y-3">
                 <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
                     <div class="relative w-full lg:flex-1 lg:min-w-[200px]">
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode atau label kamar..."
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode atau label kandang..."
                                class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
                         <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
                     </div>
@@ -89,7 +89,7 @@
                     <button type="button" onclick="openCreateRoomModal()"
                             class="w-full lg:w-auto px-4 py-2.5 lg:py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold shadow-md shadow-[#f97316]/20 transition-all inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer whitespace-nowrap">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>Tambah Kamar</span>
+                        <span>Tambah Kandang</span>
                     </button>
                 </div>
 
@@ -124,7 +124,7 @@
                     <tr class="bg-stone-50/70 border-b border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
                         <th class="py-3 px-4 whitespace-nowrap">Kode &amp; Label</th>
                         <th class="py-3 px-3 whitespace-nowrap">Tipe</th>
-                        <th class="py-3 px-3 whitespace-nowrap">Status Kamar</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Status Kandang</th>
                         <th class="py-3 px-3 whitespace-nowrap">Hunian Hari Ini</th>
                         <th class="py-3 px-3 whitespace-nowrap">Catatan</th>
                         <th class="py-3 px-3 whitespace-nowrap">Riwayat</th>
@@ -182,13 +182,13 @@
                                     <button type="button"
                                             onclick='openEditRoomModal(@json($room))'
                                             class="p-1.5 rounded-xl text-stone-500 hover:text-stone-900 hover:bg-stone-100 cursor-pointer"
-                                            title="Edit Kamar">
+                                            title="Edit Kandang">
                                         <i data-lucide="pencil" class="w-4 h-4"></i>
                                     </button>
                                     <button type="button"
                                             onclick='openDeleteRoomModal(@json($room->id), @json($room->code))'
                                             class="p-1.5 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
-                                            title="Hapus Kamar">
+                                            title="Hapus Kandang">
                                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                                     </button>
                                 </div>
@@ -196,7 +196,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-10 text-center text-stone-400">Belum ada data kamar hotel.</td>
+                            <td colspan="7" class="py-10 text-center text-stone-400">Belum ada data kandang penitipan.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -215,7 +215,7 @@
 <div id="createRoomModal" class="fixed inset-0 z-50 hidden bg-[#131b2e]/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-stone-200 overflow-hidden">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between bg-stone-50/50">
-            <h3 class="font-extrabold text-base text-[#131b2e]">Tambah Kamar Hotel</h3>
+            <h3 class="font-extrabold text-base text-[#131b2e]">Tambah Kandang Penitipan</h3>
             <button type="button" onclick="closeCreateRoomModal()" class="text-stone-400 hover:text-stone-600 p-1 cursor-pointer">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
@@ -225,12 +225,12 @@
             @csrf
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-stone-700 mb-1">Kode Kamar *</label>
+                    <label class="block font-bold text-stone-700 mb-1">Kode Kandang *</label>
                     <input type="text" name="code" required placeholder="V-06"
                            class="w-full px-3.5 py-2 rounded-xl border border-stone-200 focus:ring-2 focus:ring-[#f97316] outline-none uppercase">
                 </div>
                 <div>
-                    <label class="block font-bold text-stone-700 mb-1">Label Kamar *</label>
+                    <label class="block font-bold text-stone-700 mb-1">Label Kandang *</label>
                     <input type="text" name="label" required placeholder="VIP-06"
                            class="w-full px-3.5 py-2 rounded-xl border border-stone-200 focus:ring-2 focus:ring-[#f97316] outline-none">
                 </div>
@@ -261,7 +261,7 @@
 
             <div class="pt-2 flex items-center justify-end gap-2">
                 <button type="button" onclick="closeCreateRoomModal()" class="px-4 py-2 rounded-xl border border-stone-200 font-bold text-stone-600 cursor-pointer">Batal</button>
-                <button type="submit" class="px-5 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold cursor-pointer">Simpan Kamar</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold cursor-pointer">Simpan Kandang</button>
             </div>
         </form>
     </div>
@@ -271,7 +271,7 @@
 <div id="editRoomModal" class="fixed inset-0 z-50 hidden bg-[#131b2e]/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-stone-200 overflow-hidden">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between bg-stone-50/50">
-            <h3 class="font-extrabold text-base text-[#131b2e]">Sunting Kamar Hotel</h3>
+            <h3 class="font-extrabold text-base text-[#131b2e]">Sunting Kandang Penitipan</h3>
             <button type="button" onclick="closeEditRoomModal()" class="text-stone-400 hover:text-stone-600 p-1 cursor-pointer">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
@@ -282,12 +282,12 @@
             @method('PUT')
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-stone-700 mb-1">Kode Kamar *</label>
+                    <label class="block font-bold text-stone-700 mb-1">Kode Kandang *</label>
                     <input type="text" name="code" id="edit_room_code" required
                            class="w-full px-3.5 py-2 rounded-xl border border-stone-200 focus:ring-2 focus:ring-[#f97316] outline-none uppercase">
                 </div>
                 <div>
-                    <label class="block font-bold text-stone-700 mb-1">Label Kamar *</label>
+                    <label class="block font-bold text-stone-700 mb-1">Label Kandang *</label>
                     <input type="text" name="label" id="edit_room_label" required
                            class="w-full px-3.5 py-2 rounded-xl border border-stone-200 focus:ring-2 focus:ring-[#f97316] outline-none">
                 </div>
@@ -330,8 +330,8 @@
         <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
             <i data-lucide="alert-triangle" class="w-6 h-6"></i>
         </div>
-        <h3 class="font-extrabold text-base text-[#131b2e] mb-1">Hapus Kamar <span id="delete_room_code"></span>?</h3>
-        <p class="text-xs text-stone-500 mb-5">Jika kamar memiliki riwayat booking, statusnya akan otomatis diubah menjadi <strong>Perawatan</strong>.</p>
+        <h3 class="font-extrabold text-base text-[#131b2e] mb-1">Hapus Kandang <span id="delete_room_code"></span>?</h3>
+        <p class="text-xs text-stone-500 mb-5">Jika kandang memiliki riwayat booking, statusnya akan otomatis diubah menjadi <strong>Perawatan</strong>.</p>
         <form id="deleteRoomForm" method="POST" class="flex items-center justify-center gap-2.5 text-xs">
             @csrf
             @method('DELETE')

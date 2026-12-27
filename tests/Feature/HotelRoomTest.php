@@ -34,7 +34,7 @@ class HotelRoomTest extends TestCase
         $this->actingAs($staff)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertDontSee('<span>Kamar Hotel</span>', false);
+            ->assertDontSee('<span>Kandang Penitipan</span>', false);
 
         $this->actingAs($staff)->get(route('admin.hotel-rooms.index'))->assertForbidden();
         $this->actingAs($staff)->post(route('admin.hotel-rooms.store'), [])->assertForbidden();
@@ -147,7 +147,7 @@ class HotelRoomTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('MochiRoom')
-            ->assertSee('/ 10 Kamar')
+            ->assertSee('/ 10 Kandang')
             ->assertSee('Rawat');
 
         // Deleting V-02 (has booking) switches to maintenance; deleting V-06 (unused) removes it

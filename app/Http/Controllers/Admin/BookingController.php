@@ -438,7 +438,7 @@ class BookingController extends Controller
     {
         $room = HotelRoom::find($roomId);
         if (! $room || $room->status !== 'active') {
-            return 'Kamar yang dipilih sedang dalam perawatan dan tidak dapat ditetapkan.';
+            return 'Kandang yang dipilih sedang dalam perawatan dan tidak dapat ditetapkan.';
         }
 
         $conflictQuery = Booking::query()
@@ -460,7 +460,7 @@ class BookingController extends Controller
             });
 
         if ($conflict !== null) {
-            return "Kamar {$room->code} sudah terpakai oleh reservasi #{$conflict->booking_code} ({$conflict->pet_name}) pada rentang tanggal yang sama.";
+            return "Kandang {$room->code} sudah terpakai oleh reservasi #{$conflict->booking_code} ({$conflict->pet_name}) pada rentang tanggal yang sama.";
         }
 
         return null;

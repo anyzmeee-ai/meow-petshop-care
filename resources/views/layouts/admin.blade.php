@@ -384,7 +384,7 @@
                     <a href="{{ route('admin.hotel-rooms.index') }}" 
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('admin.hotel-rooms*') ? 'bg-[#f97316] text-white font-bold shadow-md shadow-orange-500/20' : 'text-stone-300 hover:bg-stone-800/60 hover:text-white' }}">
                         <i data-lucide="hotel" class="w-5 h-5"></i>
-                        <span>Kamar Hotel</span>
+                        <span>Kandang Penitipan</span>
                     </a>
 
                     @if (!auth()->check() || auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin')

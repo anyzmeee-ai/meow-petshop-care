@@ -107,7 +107,7 @@
                     <i data-lucide="hotel" class="w-4 h-4 text-stone-500 shrink-0"></i>
                     <span>Okupansi Hotel Ber-AC</span>
                 </h4>
-                <span class="text-xs font-bold text-[#131b2e] bg-stone-100 px-2.5 py-0.5 rounded-full border border-stone-200/70 whitespace-nowrap shrink-0">{{ $occupiedRooms }} / {{ $totalRooms }} Kamar</span>
+                <span class="text-xs font-bold text-[#131b2e] bg-stone-100 px-2.5 py-0.5 rounded-full border border-stone-200/70 whitespace-nowrap shrink-0">{{ $occupiedRooms }} / {{ $totalRooms }} Kandang</span>
             </div>
 
             <!-- Progress Bar -->
@@ -117,7 +117,7 @@
                 </div>
                 <div class="flex items-center justify-between text-[11px] text-stone-500 font-medium">
                     <span>{{ $occupancyPct }}% Terisi</span>
-                    <span class="text-[#131b2e] font-semibold">{{ $vacantRooms }} Kamar Kosong</span>
+                    <span class="text-[#131b2e] font-semibold">{{ $vacantRooms }} Kandang Kosong</span>
                 </div>
             </div>
 

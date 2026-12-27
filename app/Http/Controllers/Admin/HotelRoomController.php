@@ -99,9 +99,9 @@ class HotelRoomController extends Controller
             'status' => 'required|in:active,maintenance',
             'notes' => 'nullable|string|max:255',
         ], [
-            'code.required' => 'Kode kamar wajib diisi (contoh: V-06 atau STD-06).',
-            'code.unique' => 'Kode kamar ini sudah digunakan.',
-            'label.required' => 'Nama/label kamar wajib diisi.',
+            'code.required' => 'Kode kandang wajib diisi (contoh: V-06 atau STD-06).',
+            'code.unique' => 'Kode kandang ini sudah digunakan.',
+            'label.required' => 'Nama/label kandang wajib diisi.',
         ]);
 
         $room = HotelRoom::create([
@@ -113,7 +113,7 @@ class HotelRoomController extends Controller
         ]);
 
         return redirect()->route('admin.hotel-rooms.index')
-            ->with('status', "Kamar {$room->code} ({$room->label}) berhasil ditambahkan!");
+            ->with('status', "Kandang {$room->code} ({$room->label}) berhasil ditambahkan!");
     }
 
     /**
@@ -132,9 +132,9 @@ class HotelRoomController extends Controller
             'status' => 'required|in:active,maintenance',
             'notes' => 'nullable|string|max:255',
         ], [
-            'code.required' => 'Kode kamar wajib diisi.',
-            'code.unique' => 'Kode kamar ini sudah digunakan.',
-            'label.required' => 'Nama/label kamar wajib diisi.',
+            'code.required' => 'Kode kandang wajib diisi.',
+            'code.unique' => 'Kode kandang ini sudah digunakan.',
+            'label.required' => 'Nama/label kandang wajib diisi.',
         ]);
 
         $hotelRoom->update([
@@ -146,7 +146,7 @@ class HotelRoomController extends Controller
         ]);
 
         return redirect()->route('admin.hotel-rooms.index')
-            ->with('status', "Kamar {$hotelRoom->code} berhasil diperbarui!");
+            ->with('status', "Kandang {$hotelRoom->code} berhasil diperbarui!");
     }
 
     /**
@@ -160,12 +160,12 @@ class HotelRoomController extends Controller
             $hotelRoom->update(['status' => 'maintenance']);
 
             return redirect()->route('admin.hotel-rooms.index')
-                ->with('status', "Kamar {$code} memiliki riwayat booking, sehingga diubah ke status Perawatan (Maintenance).");
+                ->with('status', "Kandang {$code} memiliki riwayat booking, sehingga diubah ke status Perawatan (Maintenance).");
         }
 
         $hotelRoom->delete();
 
         return redirect()->route('admin.hotel-rooms.index')
-            ->with('status', "Kamar {$code} berhasil dihapus!");
+            ->with('status', "Kandang {$code} berhasil dihapus!");
     }
 }

@@ -352,7 +352,7 @@
                             @if($booking->hotelRoom)
                                 <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
                                     <i data-lucide="hotel" class="w-3 h-3 shrink-0"></i>
-                                    Kamar {{ $booking->hotelRoom->code }}
+                                    Kandang {{ $booking->hotelRoom->code }}
                                 </span>
                             @endif
                         </td>
@@ -693,11 +693,11 @@
 
                 <div id="b_hotel_room_wrapper" class="hidden">
                     <label for="b_select_hotel_room" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-                        Tetapkan Kamar Hotel (Opsional)
+                        Tetapkan Kandang Penitipan (Opsional)
                     </label>
                     <select name="hotel_room_id" id="b_select_hotel_room"
                             class="w-full px-4 py-2.5 rounded-xl border border-amber-200 bg-amber-50/40 text-xs font-semibold text-[#131b2e] focus:ring-2 focus:ring-[#f97316] focus:outline-none">
-                        <option value="">— Belum ditentukan / Lepas kamar —</option>
+                        <option value="">— Belum ditentukan / Lepas kandang —</option>
                         @foreach ($hotelRooms ?? [] as $room)
                             <option value="{{ $room->id }}">{{ $room->code }} — {{ $room->label }} ({{ strtoupper($room->tier) }})</option>
                         @endforeach
@@ -1161,7 +1161,7 @@
                             <p class="text-[10px] text-stone-500 mt-1">Kosongkan untuk default 1 malam.</p>
                         </div>
                         <div>
-                            <label for="mb_hotel_room_id" class="block font-bold text-stone-700 mb-1">Pilih Kamar Hotel</label>
+                            <label for="mb_hotel_room_id" class="block font-bold text-stone-700 mb-1">Pilih Kandang Penitipan</label>
                             <select id="mb_hotel_room_id" name="hotel_room_id"
                                     class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316]">
                                 <option value="">-- Belum Ditetapkan --</option>

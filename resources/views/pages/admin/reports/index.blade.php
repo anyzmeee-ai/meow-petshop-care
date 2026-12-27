@@ -223,7 +223,7 @@
                 <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-1">
                     <span class="text-[11px] font-bold text-stone-500 uppercase">Pet Hotel Inap</span>
                     <p class="text-lg font-black text-[#131b2e]">Rp {{ number_format($boardingRevenue, 0, ',', '.') }}</p>
-                    <span class="text-[10px] text-stone-400 block">Kamar AC & VIP</span>
+                    <span class="text-[10px] text-stone-400 block">Kandang AC & VIP</span>
                 </div>
             </div>
 

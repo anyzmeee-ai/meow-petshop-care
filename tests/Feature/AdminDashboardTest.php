@@ -437,7 +437,7 @@ class AdminDashboardTest extends TestCase
         config(['store.hotel_rooms' => []]);
         $zeroCapDashboard = $this->actingAs($this->adminUser)->get(route('admin.dashboard'));
         $zeroCapDashboard->assertOk();
-        $zeroCapDashboard->assertSee('0 / 0 Kamar', false);
+        $zeroCapDashboard->assertSee('0 / 0 Kandang', false);
         $zeroCapDashboard->assertSee('0% Terisi', false);
         config(['store.hotel_rooms' => $defaultRooms]);
         foreach ($savedDbRooms as $roomData) {
@@ -450,9 +450,9 @@ class AdminDashboardTest extends TestCase
         $emptyDashboard->assertSee('drh. Ratih Pangestika', false);
         $emptyDashboard->assertSee('RP', false);
         $emptyDashboard->assertSee('0 Pasien Terjadwal Hari Ini', false);
-        $emptyDashboard->assertSee('0 / 10 Kamar', false);
+        $emptyDashboard->assertSee('0 / 10 Kandang', false);
         $emptyDashboard->assertSee('0% Terisi', false);
-        $emptyDashboard->assertSee('10 Kamar Kosong', false);
+        $emptyDashboard->assertSee('10 Kandang Kosong', false);
         $emptyDashboard->assertSee('Dari transaksi produk &amp; layanan lunas', false);
         $emptyDashboard->assertDontSee('drh. Maya Sartika', false);
         $emptyDashboard->assertDontSee('7 / 10 Kamar', false);
@@ -632,9 +632,9 @@ class AdminDashboardTest extends TestCase
         $dashboard = $this->actingAs($this->adminUser)->get(route('admin.dashboard'));
         $dashboard->assertOk();
         $dashboard->assertSee('Rp 301.734', false);
-        $dashboard->assertSee('2 / 10 Kamar', false);
+        $dashboard->assertSee('2 / 10 Kandang', false);
         $dashboard->assertSee('20% Terisi', false);
-        $dashboard->assertSee('8 Kamar Kosong', false);
+        $dashboard->assertSee('8 Kandang Kosong', false);
         $dashboard->assertSee('1 Pasien Terjadwal Hari Ini', false);
         $dashboard->assertSee('title="VIP-01 (LunaVIP)"', false);
         $dashboard->assertSee('title="Standard-01 (MochiJemput)"', false);

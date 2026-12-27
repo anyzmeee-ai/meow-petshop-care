@@ -297,7 +297,7 @@
                     </div>
                     <div class="mt-4 sm:mt-7 pt-1 sm:pt-2">
                         <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-bold text-[#f97316] group-hover:gap-2.5 transition-all">
-                            <span>Reservasi Kamar</span>
+                            <span>Reservasi Kandang</span>
                             <i data-lucide="arrow-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform"></i>
                         </span>
                     </div>

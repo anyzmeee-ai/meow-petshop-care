@@ -98,8 +98,8 @@
                 </div>
 
                 <div class="sm:col-span-2 p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 text-sky-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <span>Daftar & kapasitas kamar hotel kini dikelola secara terstruktur di menu <strong>Master Data → Kamar Hotel</strong>.</span>
-                    <a href="{{ route('admin.hotel-rooms.index') }}" class="font-bold text-[#D95D28] hover:underline whitespace-nowrap shrink-0">Kelola Kamar →</a>
+                    <span>Daftar & kapasitas kandang penitipan kini dikelola secara terstruktur di menu <strong>Master Data → Kandang Penitipan</strong>.</span>
+                    <a href="{{ route('admin.hotel-rooms.index') }}" class="font-bold text-[#D95D28] hover:underline whitespace-nowrap shrink-0">Kelola Kandang →</a>
                 </div>
 
                 <div>

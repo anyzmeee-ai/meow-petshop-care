@@ -137,7 +137,7 @@
                                         <i data-lucide="home" class="w-5 h-5"></i>
                                     </div>
                                     <span class="font-bold text-[#131b2e] text-sm">Boarding (Penitipan)</span>
-                                    <span class="text-[11px] text-stone-500 mt-0.5">Kamar ber-AC sejuk & video update harian</span>
+                                    <span class="text-[11px] text-stone-500 mt-0.5">Kandang ber-AC sejuk & video update harian</span>
                                 </label>
 
                                 <label class="service-radio relative flex flex-col p-3 sm:p-4 rounded-2xl border border-slate-200 bg-white hover:border-orange-300 cursor-pointer transition hover-lift group" onclick="selectService('combo')">
@@ -231,14 +231,14 @@
                             <div id="hotel-packages-container" class="space-y-3 hidden">
                                 <p class="text-xs font-bold uppercase tracking-wider text-[#9d4300] flex items-center gap-1.5">
                                     <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                                    <span>Pilihan Kamar Hotel Penitipan Ber-AC:</span>
+                                    <span>Pilihan Kandang Penitipan Ber-AC:</span>
                                 </p>
 
                                 <!-- Informasi Ketersediaan Kandang / Kamar Hotel Dinamis -->
                                 <div id="hotel-room-availability-banner" class="hidden rounded-2xl border px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex items-center gap-2 min-w-0">
                                         <i data-lucide="bed-double" class="w-4 h-4 shrink-0"></i>
-                                        <span id="hotel-room-availability-text" class="font-bold">Memuat ketersediaan kamar...</span>
+                                        <span id="hotel-room-availability-text" class="font-bold">Memuat ketersediaan kandang...</span>
                                     </div>
                                     <span id="hotel-room-availability-detail" class="text-[11px] font-semibold"></span>
                                 </div>
@@ -1109,22 +1109,22 @@
 
         if (stats.total === 0) {
             banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
-            textEl.textContent = 'Ketersediaan kamar akan dikonfirmasi oleh admin via WhatsApp.';
+            textEl.textContent = 'Ketersediaan kandang akan dikonfirmasi oleh admin via WhatsApp.';
             detailEl.textContent = '';
             return;
         }
 
         if (stats.available === 0) {
             banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
-            textEl.textContent = `Kamar penuh untuk ${rangeLabel} (0 dari ${stats.total} tersedia).`;
+            textEl.textContent = `Kandang penuh untuk ${rangeLabel} (0 dari ${stats.total} tersedia).`;
             detailEl.textContent = 'Silakan pilih tanggal lain';
         } else if (stats.available <= 2) {
             banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
-            textEl.textContent = `Segera pesan! Sisa ${stats.available} dari ${stats.total} kamar (${rangeLabel})`;
+            textEl.textContent = `Segera pesan! Sisa ${stats.available} dari ${stats.total} kandang (${rangeLabel})`;
             detailEl.textContent = `VIP: ${stats.vipAvailable}/${stats.vipTotal} • Standard: ${stats.stdAvailable}/${stats.stdTotal}`;
         } else {
             banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-            textEl.textContent = `Kamar Tersedia (${rangeLabel}): ${stats.available} dari ${stats.total} kamar kosong`;
+            textEl.textContent = `Kandang Tersedia (${rangeLabel}): ${stats.available} dari ${stats.total} kandang kosong`;
             detailEl.textContent = `VIP: ${stats.vipAvailable}/${stats.vipTotal} • Standard: ${stats.stdAvailable}/${stats.stdTotal}`;
         }
     }
@@ -1941,7 +1941,7 @@
         if (isStayService && Number(HOTEL_ROOM_INVENTORY.total || 0) > 0) {
             const roomStats = computeAvailableHotelRooms(bookingDate, checkoutDate);
             if (roomStats.available <= 0) {
-                showFormError('Mohon maaf, seluruh kamar penitipan pada rentang tanggal tersebut sudah penuh. Silakan pilih tanggal lain.');
+                showFormError('Mohon maaf, seluruh kandang penitipan pada rentang tanggal tersebut sudah penuh. Silakan pilih tanggal lain.');
                 return;
             }
         }
