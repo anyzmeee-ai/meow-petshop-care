@@ -9,6 +9,11 @@
         <clipPath id="cat-head-clip">
             <path d="M 50 152 C 47 120, 54 84, 75 65 C 96 47, 164 47, 185 65 C 206 84, 213 120, 210 152 Z" />
         </clipPath>
+
+        <!-- Keep left pupil neatly inside white sclera circle during mouse tracking -->
+        <clipPath id="cat-left-eye-clip">
+            <circle cx="95" cy="107" r="14.5" />
+        </clipPath>
     </defs>
 
     <!-- Cat Head, Ears, Whiskers & Face (Clipped Flush on Ledge) -->
@@ -70,16 +75,26 @@
                   stroke-linejoin="round"
                   stroke-linecap="round" />
 
-            <!-- Eyes (Natural Blink) -->
+            <!-- Eyes (Natural Blink + Desktop Mouse Tracking) -->
             <g class="anim-mascot-eye">
-                <!-- Left Eye (White Ring + Dark Pupil + Catchlight on Black Fur) -->
+                <!-- Left Eye (White Ring + Trackable Dark Pupil + Catchlight on Black Fur) -->
                 <circle cx="95" cy="107" r="14.5" fill="#ffffff" />
-                <circle cx="99" cy="108.5" r="10" fill="#0a0a0a" />
-                <circle cx="101.8" cy="104.5" r="2.9" fill="#ffffff" />
+                <g clip-path="url(#cat-left-eye-clip)">
+                    <g id="mascot-pupil-left">
+                        <circle cx="99" cy="108.5" r="10" fill="#0a0a0a" />
+                        <g id="mascot-glint-left">
+                            <circle cx="101.8" cy="104.5" r="2.9" fill="#ffffff" />
+                        </g>
+                    </g>
+                </g>
 
-                <!-- Right Eye (Glossy Dark Eye + Catchlight on White Fur) -->
-                <circle cx="165" cy="107" r="10.5" fill="#0a0a0a" />
-                <circle cx="161.8" cy="103.2" r="3.1" fill="#ffffff" />
+                <!-- Right Eye (Trackable Glossy Dark Eye + Catchlight on White Fur) -->
+                <g id="mascot-pupil-right">
+                    <circle cx="165" cy="107" r="10.5" fill="#0a0a0a" />
+                    <g id="mascot-glint-right">
+                        <circle cx="161.8" cy="103.2" r="3.1" fill="#ffffff" />
+                    </g>
+                </g>
             </g>
 
             <!-- Cute Rounded Triangle Black Nose -->
@@ -119,3 +134,127 @@
         <line x1="213" y1="143" x2="213" y2="136.5" stroke="#0a0a0a" stroke-width="3.3" stroke-linecap="round" />
     </g>
 </svg>
+
+<script>
+(function () {
+    function initMascotEyeTracking() {
+        const wrapper = document.getElementById('mascot-wrapper');
+        const leftPupil = document.getElementById('mascot-pupil-left');
+        const rightPupil = document.getElementById('mascot-pupil-right');
+        const leftGlint = document.getElementById('mascot-glint-left');
+        const rightGlint = document.getElementById('mascot-glint-right');
+
+        if (!wrapper || !leftPupil || !rightPupil) return;
+
+        const desktopPointerQuery = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        const current = { lx: 0, ly: 0, rx: 0, ry: 0, gx: 0, gy: 0 };
+        const target = { lx: 0, ly: 0, rx: 0, ry: 0, gx: 0, gy: 0 };
+        let rafId = null;
+
+        function isTrackingEnabled() {
+            return desktopPointerQuery.matches && !reducedMotionQuery.matches;
+        }
+
+        function applyTransforms() {
+            leftPupil.setAttribute('transform', `translate(${current.lx.toFixed(2)}, ${current.ly.toFixed(2)})`);
+            rightPupil.setAttribute('transform', `translate(${current.rx.toFixed(2)}, ${current.ry.toFixed(2)})`);
+            if (leftGlint) {
+                leftGlint.setAttribute('transform', `translate(${current.gx.toFixed(2)}, ${current.gy.toFixed(2)})`);
+            }
+            if (rightGlint) {
+                rightGlint.setAttribute('transform', `translate(${current.gx.toFixed(2)}, ${current.gy.toFixed(2)})`);
+            }
+        }
+
+        function tick() {
+            const ease = 0.16;
+            let moving = false;
+
+            ['lx', 'ly', 'rx', 'ry', 'gx', 'gy'].forEach((key) => {
+                const diff = target[key] - current[key];
+                if (Math.abs(diff) > 0.02) {
+                    current[key] += diff * ease;
+                    moving = true;
+                } else {
+                    current[key] = target[key];
+                }
+            });
+
+            applyTransforms();
+
+            if (moving) {
+                rafId = window.requestAnimationFrame(tick);
+            } else {
+                rafId = null;
+            }
+        }
+
+        function scheduleTick() {
+            if (rafId === null) {
+                rafId = window.requestAnimationFrame(tick);
+            }
+        }
+
+        function resetEyes() {
+            target.lx = 0;
+            target.ly = 0;
+            target.rx = 0;
+            target.ry = 0;
+            target.gx = 0;
+            target.gy = 0;
+            scheduleTick();
+        }
+
+        window.addEventListener('mousemove', function (e) {
+            if (!isTrackingEnabled() || wrapper.classList.contains('covering-eyes')) {
+                resetEyes();
+                return;
+            }
+
+            const rect = wrapper.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+
+            // Eye-line center in viewport coordinates (SVG eye line is at y=107 of 154)
+            const eyeCenterX = rect.left + rect.width * 0.5;
+            const eyeCenterY = rect.top + rect.height * (107 / 154);
+
+            const vx = e.clientX - eyeCenterX;
+            const vy = e.clientY - eyeCenterY;
+            const dist = Math.hypot(vx, vy);
+            const strength = Math.min(1, dist / 220);
+
+            const ux = dist > 0.001 ? (vx / dist) * strength : 0;
+            const uy = dist > 0.001 ? (vy / dist) * strength : 0;
+
+            // Left pupil rests at (99, 108.5) inside white socket centered at (95, 107)
+            target.lx = (ux * 4.4) - 4;
+            target.ly = (uy * 4.4) - 1.5;
+
+            // Right eye glides smoothly on the white fur
+            target.rx = ux * 5.2;
+            target.ry = uy * 4.2;
+
+            // Subtle catchlight parallax for lively glossy look
+            target.gx = ux * 0.6;
+            target.gy = uy * 0.5;
+
+            scheduleTick();
+        }, { passive: true });
+
+        document.documentElement.addEventListener('mouseleave', resetEyes);
+        window.addEventListener('blur', resetEyes);
+
+        desktopPointerQuery.addEventListener('change', function () {
+            if (!isTrackingEnabled()) resetEyes();
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initMascotEyeTracking);
+    } else {
+        initMascotEyeTracking();
+    }
+})();
+</script>
