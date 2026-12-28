@@ -27,8 +27,8 @@
            ========================================================= */
         .mascot-wrapper {
             position: relative;
-            width: 210px;
-            height: 184px;
+            width: 224px;
+            height: 134px;
             user-select: none;
             cursor: pointer;
             transition: transform 0.3s ease;
@@ -39,18 +39,18 @@
 
         @media (max-width: 1023px) {
             .mascot-wrapper {
-                width: 118px;
-                height: 104px;
+                width: 132px;
+                height: 79px;
             }
         }
 
-        /* Mascot Head Breathing / Idle Float */
+        /* Mascot Head Gentle Peeking Bob (Flush on Ledge via ClipPath) */
         @keyframes mascotFloat {
             0%, 100% {
                 transform: translateY(0);
             }
             50% {
-                transform: translateY(-4px);
+                transform: translateY(-2.5px);
             }
         }
 
@@ -60,13 +60,13 @@
                 transform: rotate(0deg);
             }
             89% {
-                transform: rotate(-6deg);
+                transform: rotate(-5deg);
             }
             93% {
-                transform: rotate(3deg);
+                transform: rotate(2.5deg);
             }
             96% {
-                transform: rotate(-2deg);
+                transform: rotate(-1.5deg);
             }
         }
 
@@ -75,13 +75,13 @@
                 transform: rotate(0deg);
             }
             88% {
-                transform: rotate(6deg);
+                transform: rotate(5deg);
             }
             92% {
-                transform: rotate(-3deg);
+                transform: rotate(-2.5deg);
             }
             95% {
-                transform: rotate(2deg);
+                transform: rotate(1.5deg);
             }
         }
 
@@ -95,41 +95,24 @@
             }
         }
 
-        /* Mascot Energy Sparks Pulse */
-        @keyframes mascotSparksPulse {
-            0%, 100% {
-                opacity: 0.8;
-                transform: scale(0.96);
-            }
-            50% {
-                opacity: 1;
-                transform: scale(1.08);
-            }
-        }
-
         .anim-mascot-head {
             animation: mascotFloat 3.8s ease-in-out infinite;
-            transform-origin: center bottom;
+            transform-origin: 130px 144px;
         }
 
         .anim-mascot-ear-left {
-            transform-origin: 55px 65px;
+            transform-origin: 76px 68px;
             animation: mascotLeftEarTwitch 6.5s ease-in-out infinite;
         }
 
         .anim-mascot-ear-right {
-            transform-origin: 185px 65px;
+            transform-origin: 184px 68px;
             animation: mascotRightEarTwitch 6.5s ease-in-out infinite 0.4s;
         }
 
         .anim-mascot-eye {
-            transform-origin: center;
+            transform-origin: 130px 107px;
             animation: mascotBlink 4.2s ease-in-out infinite;
-        }
-
-        .anim-mascot-sparks {
-            transform-origin: center;
-            animation: mascotSparksPulse 2.6s ease-in-out infinite;
         }
 
         /* Paws Base & Transitions */
@@ -143,16 +126,20 @@
         /* =========================================================
            COVERING EYES STATE (Triggered on Password Unhide)
            ========================================================= */
+        .mascot-wrapper.covering-eyes .anim-mascot-head {
+            animation: none;
+        }
+
         .mascot-wrapper.covering-eyes #mascot-paw-left {
-            /* Moves from resting edge directly over the left eye (cx=82, cy=110) */
-            transform: translate(4px, -72px) rotate(6deg) scale(1.22);
-            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+            /* Moves from resting edge directly over the left eye (cx=95, cy=107) */
+            transform: translate(40px, -27px) rotate(14deg) scale(0.96);
+            filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.35));
         }
 
         .mascot-wrapper.covering-eyes #mascot-paw-right {
-            /* Moves from resting edge directly over the right eye (cx=158, cy=110) */
-            transform: translate(-4px, -72px) rotate(-6deg) scale(1.22);
-            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+            /* Moves from resting edge directly over the right eye (cx=165, cy=107) */
+            transform: translate(-40px, -27px) rotate(-14deg) scale(0.96);
+            filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.35));
         }
 
         /* Eyes smoothly hide under paws when covered */
@@ -160,15 +147,6 @@
             opacity: 0;
             transition: opacity 0.15s ease-in-out;
             animation: none;
-        }
-
-        .mascot-squint-eyes {
-            display: none;
-        }
-
-        /* Cheeks blush remains completely static and never shifts */
-        .mascot-blush {
-            transform: none !important;
         }
     </style>
 </head>
@@ -204,133 +182,7 @@
                 <!-- Animated MEOW Mascot Brand -->
                 <div class="flex flex-col items-center select-none cursor-pointer group" onclick="toggleMascotPeeking()" title="Klik maskot untuk melihat aksinya!">
                     <div id="mascot-wrapper" class="mascot-wrapper">
-                        <svg viewBox="0 0 240 210" style="width: 100%; height: 100%; overflow: visible;" xmlns="http://www.w3.org/2000/svg">
-                            
-                            <!-- Soft Bright Excitement Sparks (Visible on Orange) -->
-                            <g class="anim-mascot-sparks" stroke="#fef08a" stroke-width="4.2" stroke-linecap="round">
-                                <!-- Left Sparks -->
-                                <line x1="32" y1="46" x2="18" y2="38" />
-                                <line x1="46" y1="28" x2="34" y2="14" />
-                                <!-- Right Sparks -->
-                                <line x1="194" y1="28" x2="206" y2="14" />
-                                <line x1="208" y1="46" x2="222" y2="38" />
-                            </g>
-
-                            <!-- Mascot Head Group (Breathing & Blinking) -->
-                            <g class="anim-mascot-head">
-                                
-                                <!-- Left Ear (White with Coral Pink Inner) -->
-                                <g class="anim-mascot-ear-left">
-                                    <path d="M 45 78 C 34 54 32 32 38 22 C 48 24 68 42 80 58 Z" 
-                                          fill="#ffffff" 
-                                          stroke="#231815" 
-                                          stroke-width="2.8" 
-                                          stroke-linejoin="round" />
-                                    <path d="M 47 70 C 40 50 39 36 43 28 C 50 30 63 43 72 55 Z" 
-                                          fill="#ffa8b8" />
-                                </g>
-
-                                <!-- Right Ear (Dark Chocolate with Coral Pink Inner) -->
-                                <g class="anim-mascot-ear-right">
-                                    <path d="M 195 78 C 206 54 208 32 202 22 C 192 24 172 42 160 58 Z" 
-                                          fill="#36211d" 
-                                          stroke="#231815" 
-                                          stroke-width="2.8" 
-                                          stroke-linejoin="round" />
-                                    <path d="M 193 70 C 200 50 201 36 197 28 C 190 30 177 43 168 55 Z" 
-                                          fill="#ffa8b8" />
-                                </g>
-
-                                <!-- White Chubby Cat Head Base -->
-                                <path d="M 82 55 C 98 48 142 48 158 55 C 190 62 216 88 216 122 C 216 156 186 174 120 174 C 54 174 24 156 24 122 C 24 88 50 62 82 55 Z" 
-                                      fill="#ffffff" 
-                                      stroke="#231815" 
-                                      stroke-width="2.8" 
-                                      stroke-linejoin="round" />
-
-                                <!-- Dark Chocolate Face Patch on Right Forehead & Ear Base -->
-                                <path d="M 126 50 C 145 50 158 55 160 58 C 190 62 216 88 216 122 C 216 145 198 165 168 172 C 138 172 130 138 146 104 C 154 88 138 66 126 50 Z" 
-                                      fill="#36211d" />
-
-                                <!-- Rosy Cheeks Blush -->
-                                <ellipse cx="60" cy="128" rx="11" ry="7" fill="#ffb4c2" opacity="0.75" class="mascot-blush" />
-                                <ellipse cx="180" cy="128" rx="11" ry="7" fill="#ffb4c2" opacity="0.75" class="mascot-blush" />
-
-                                <!-- Whiskers Left (3 Dark Strokes) -->
-                                <g stroke="#231815" stroke-width="2.5" stroke-linecap="round">
-                                    <line x1="48" y1="118" x2="20" y2="116" />
-                                    <line x1="48" y1="126" x2="22" y2="132" />
-                                    <line x1="50" y1="134" x2="26" y2="144" />
-                                </g>
-
-                                <!-- Whiskers Right (3 Dark Strokes) -->
-                                <g stroke="#231815" stroke-width="2.5" stroke-linecap="round">
-                                    <line x1="192" y1="118" x2="220" y2="116" />
-                                    <line x1="192" y1="126" x2="218" y2="132" />
-                                    <line x1="190" y1="134" x2="214" y2="144" />
-                                </g>
-
-                                <!-- NORMAL OPEN EYES (With Natural Blink) -->
-                                <g class="anim-mascot-eye">
-                                    <!-- Left Eye -->
-                                    <circle cx="82" cy="110" r="9" fill="#231815" />
-                                    <circle cx="79.5" cy="107" r="3.2" fill="#ffffff" />
-
-                                    <!-- Right Eye (With White Outline for Crisp Contrast on Dark Fur) -->
-                                    <circle cx="158" cy="110" r="11" fill="#ffffff" />
-                                    <circle cx="158" cy="110" r="9" fill="#231815" />
-                                    <circle cx="155.5" cy="107" r="3.2" fill="#ffffff" />
-                                </g>
-
-                                <!-- Cute Dark Nose -->
-                                <path d="M 115 116 C 117 114 123 114 125 116 C 126 120 121 124 120 124 C 119 124 114 120 115 116 Z" 
-                                      fill="#231815" />
-
-                                <!-- Cat ':3' Smile Mouth -->
-                                <g stroke="#231815" stroke-width="2.5" stroke-linecap="round" fill="none">
-                                    <path d="M 120 124 C 120 130 113 130 108 126" />
-                                    <path d="M 120 124 C 120 130 127 130 132 126" />
-                                </g>
-
-                            </g> <!-- End Mascot Head Group -->
-
-                            <!-- Horizontal Ledge Bar for resting paws -->
-                            <line x1="16" y1="202" x2="224" y2="202" stroke="#231815" stroke-width="4.5" stroke-linecap="round" />
-
-                            <!-- Mascot Paws -->
-                            <!-- Left Paw -->
-                            <g id="mascot-paw-left" class="mascot-paw">
-                                <path d="M 62 200 C 58 178 67 162 78 162 C 89 162 98 178 94 200 C 94 206 62 206 62 200 Z" 
-                                      fill="#ffffff" 
-                                      stroke="#231815" 
-                                      stroke-width="2.6" 
-                                      stroke-linejoin="round" />
-                                <!-- Pink Heart/Bean Pad -->
-                                <path d="M 71 188 C 69 181 77 178 85 188 C 85 195 71 195 71 188 Z" 
-                                      fill="#ffa8b8" />
-                                <!-- 3 Pink Toe Beans -->
-                                <ellipse cx="69" cy="173" rx="2.8" ry="3.8" fill="#ffa8b8" transform="rotate(-12 69 173)" />
-                                <ellipse cx="78" cy="169" rx="2.8" ry="3.8" fill="#ffa8b8" />
-                                <ellipse cx="87" cy="173" rx="2.8" ry="3.8" fill="#ffa8b8" transform="rotate(12 87 173)" />
-                            </g>
-
-                            <!-- Right Paw -->
-                            <g id="mascot-paw-right" class="mascot-paw">
-                                <path d="M 146 200 C 142 178 151 162 162 162 C 173 162 182 178 178 200 C 178 206 146 206 146 200 Z" 
-                                      fill="#ffffff" 
-                                      stroke="#231815" 
-                                      stroke-width="2.6" 
-                                      stroke-linejoin="round" />
-                                <!-- Pink Heart/Bean Pad -->
-                                <path d="M 155 188 C 153 181 161 178 169 188 C 169 195 155 195 155 188 Z" 
-                                      fill="#ffa8b8" />
-                                <!-- 3 Pink Toe Beans -->
-                                <ellipse cx="153" cy="173" rx="2.8" ry="3.8" fill="#ffa8b8" transform="rotate(-12 153 173)" />
-                                <ellipse cx="162" cy="169" rx="2.8" ry="3.8" fill="#ffa8b8" />
-                                <ellipse cx="171" cy="173" rx="2.8" ry="3.8" fill="#ffa8b8" transform="rotate(12 171 173)" />
-                            </g>
-
-                        </svg>
+                        @include('pages.auth._mascot')
                     </div>
 
                     <!-- MEOW Brand Text Underneath Ledge -->
@@ -579,13 +431,6 @@
                         if (window.createLucideIcons) window.createLucideIcons();
                     }
                     updateMascotCoveringState();
-                });
-            }
-
-            // Click Mascot Easter Egg
-            if (mascotWrapper) {
-                mascotWrapper.addEventListener('click', function () {
-                    mascotWrapper.classList.toggle('covering-eyes');
                 });
             }
 
