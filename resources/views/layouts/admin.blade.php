@@ -785,6 +785,181 @@
         }
     </script>
 
+    <!-- Global Admin Confirmation & Alert Dialog -->
+    <div id="adminDialogModal"
+         class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="admin-dialog-title"
+         aria-describedby="admin-dialog-message">
+        <div id="admin-dialog-backdrop"
+             class="fixed inset-0 bg-[#131b2e]/60 backdrop-blur-xs"></div>
+        <div id="admin-dialog-panel"
+             class="relative z-10 w-full max-w-sm bg-white rounded-3xl border border-stone-200 shadow-2xl p-6 text-center space-y-4">
+            <div id="admin-dialog-icon-wrap"
+                 class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center shrink-0"></div>
+            <div class="space-y-1.5">
+                <h3 id="admin-dialog-title" class="text-base font-extrabold text-[#131b2e] leading-snug"></h3>
+                <p id="admin-dialog-message" class="text-xs text-stone-500 leading-relaxed whitespace-pre-line"></p>
+            </div>
+            <div class="flex items-center justify-center gap-2.5 pt-1">
+                <button type="button"
+                        id="admin-dialog-cancel-btn"
+                        class="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-colors cursor-pointer">
+                    Batal
+                </button>
+                <button type="button"
+                        id="admin-dialog-confirm-btn"
+                        class="flex-1 px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-xs transition-colors cursor-pointer">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const VARIANT_CONFIG = {
+                danger: {
+                    iconBg: 'bg-rose-50 text-rose-600 border border-rose-200/70',
+                    btn: 'bg-rose-600 hover:bg-rose-700',
+                    svg: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+                },
+                success: {
+                    iconBg: 'bg-emerald-50 text-emerald-600 border border-emerald-200/70',
+                    btn: 'bg-emerald-600 hover:bg-emerald-700',
+                    svg: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+                },
+                warning: {
+                    iconBg: 'bg-amber-50 text-amber-600 border border-amber-200/70',
+                    btn: 'bg-amber-600 hover:bg-amber-700',
+                    svg: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
+                },
+                primary: {
+                    iconBg: 'bg-orange-50 text-[#f97316] border border-orange-200/70',
+                    btn: 'bg-[#f97316] hover:bg-[#ea580c]',
+                    svg: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+                },
+            };
+
+            const modal = document.getElementById('adminDialogModal');
+            const backdrop = document.getElementById('admin-dialog-backdrop');
+            const panel = document.getElementById('admin-dialog-panel');
+            const iconWrap = document.getElementById('admin-dialog-icon-wrap');
+            const titleEl = document.getElementById('admin-dialog-title');
+            const messageEl = document.getElementById('admin-dialog-message');
+            const cancelBtn = document.getElementById('admin-dialog-cancel-btn');
+            const confirmBtn = document.getElementById('admin-dialog-confirm-btn');
+
+            let activeResolve = null;
+            let closeTimer = null;
+            let lastFocusedEl = null;
+
+            function finishDialog(result) {
+                if (!modal || modal.classList.contains('hidden')) return;
+                const resolver = activeResolve;
+                activeResolve = null;
+
+                backdrop.classList.remove('modal-backdrop-in');
+                panel.classList.remove('modal-panel-in');
+                backdrop.classList.add('modal-backdrop-out');
+                panel.classList.add('modal-panel-out');
+
+                clearTimeout(closeTimer);
+                closeTimer = setTimeout(function () {
+                    modal.classList.add('hidden');
+                    backdrop.classList.remove('modal-backdrop-out');
+                    panel.classList.remove('modal-panel-out');
+                    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+                        lastFocusedEl.focus();
+                    }
+                    lastFocusedEl = null;
+                    if (typeof resolver === 'function') resolver(result);
+                }, 140);
+            }
+
+            function openDialog(opts, isAlert) {
+                if (!modal) {
+                    return Promise.resolve(isAlert ? undefined : true);
+                }
+                if (activeResolve) {
+                    activeResolve(isAlert ? undefined : false);
+                    activeResolve = null;
+                }
+                clearTimeout(closeTimer);
+                lastFocusedEl = document.activeElement;
+
+                const variant = VARIANT_CONFIG[opts.variant] || VARIANT_CONFIG.primary;
+                iconWrap.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center shrink-0 ' + variant.iconBg;
+                iconWrap.innerHTML = variant.svg;
+
+                titleEl.textContent = opts.title || (isAlert ? 'Informasi' : 'Konfirmasi Tindakan');
+                messageEl.textContent = opts.message || '';
+
+                cancelBtn.textContent = opts.cancelText || 'Batal';
+                cancelBtn.classList.toggle('hidden', isAlert);
+
+                confirmBtn.textContent = opts.confirmText || opts.okText || (isAlert ? 'Mengerti' : 'Ya, Lanjutkan');
+                confirmBtn.className = (isAlert ? 'w-full' : 'flex-1') + ' px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-xs transition-colors cursor-pointer ' + variant.btn;
+
+                backdrop.classList.remove('modal-backdrop-out');
+                panel.classList.remove('modal-panel-out');
+                modal.classList.remove('hidden');
+                void panel.offsetWidth;
+                backdrop.classList.add('modal-backdrop-in');
+                panel.classList.add('modal-panel-in');
+
+                setTimeout(function () {
+                    if (!isAlert && opts.variant === 'danger') {
+                        cancelBtn.focus();
+                    } else {
+                        confirmBtn.focus();
+                    }
+                }, 20);
+
+                return new Promise(function (resolve) {
+                    activeResolve = resolve;
+                });
+            }
+
+            window.adminConfirm = function (options) {
+                return openDialog(options || {}, false);
+            };
+
+            window.adminAlert = function (options) {
+                return openDialog(options || {}, true);
+            };
+
+            window.adminConfirmForm = function (event, form, options) {
+                if (event && typeof event.preventDefault === 'function') {
+                    event.preventDefault();
+                }
+                window.adminConfirm(options).then(function (confirmed) {
+                    if (confirmed && form && typeof form.submit === 'function') {
+                        form.submit();
+                    }
+                });
+                return false;
+            };
+
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', function () { finishDialog(false); });
+            }
+            if (confirmBtn) {
+                confirmBtn.addEventListener('click', function () { finishDialog(true); });
+            }
+            if (backdrop) {
+                backdrop.addEventListener('click', function () { finishDialog(false); });
+            }
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                    event.stopPropagation();
+                    finishDialog(false);
+                }
+            });
+        })();
+    </script>
+
     @stack('scripts')
 </body>
 </html>

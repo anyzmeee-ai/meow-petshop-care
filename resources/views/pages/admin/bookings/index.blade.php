@@ -635,10 +635,10 @@
 
                 <div id="b_action_buttons_container" class="flex flex-wrap items-center gap-2.5">
                     <!-- Approve Payment Form -->
-                    <form id="verifyPaymentForm" method="POST">
+                    <form id="verifyPaymentForm" method="POST"
+                          onsubmit="return window.adminConfirmForm(event, this, { title: 'Setujui Pembayaran?', message: 'Status pembayaran reservasi ini akan ditandai LUNAS dan status reservasi menjadi Dikonfirmasi.', confirmText: 'Ya, Tandai Lunas', variant: 'success' })">
                         @csrf
                         <button type="submit"
-                                onclick="return confirm('Apakah Anda yakin ingin menyetujui pembayaran reservasi ini? Status pembayaran akan ditandai LUNAS dan status reservasi menjadi Dikonfirmasi.')"
                                 class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer">
                             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                             <span>Setujui Pembayaran (Lunas)</span>
@@ -655,7 +655,8 @@
                 </div>
 
                 <!-- Hidden Reject Payment Form -->
-                <form id="rejectPaymentForm" method="POST" class="hidden pt-3 border-t border-stone-200 space-y-2.5">
+                <form id="rejectPaymentForm" method="POST" class="hidden pt-3 border-t border-stone-200 space-y-2.5"
+                      onsubmit="return window.adminConfirmForm(event, this, { title: 'Tolak Pembayaran?', message: 'Bukti pembayaran akan ditolak dan alasan penolakan akan dikirimkan ke riwayat pelanggan.', confirmText: 'Ya, Tolak', variant: 'danger' })">
                     @csrf
                     <label class="block text-xs font-bold text-rose-900">
                         Alasan Penolakan Pembayaran (akan dikirimkan ke riwayat pelanggan):
@@ -664,7 +665,6 @@
                               class="w-full p-2.5 rounded-xl border border-rose-200 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
                     <div class="flex items-center gap-2">
                         <button type="submit"
-                                onclick="return confirm('Yakin ingin menolak pembayaran ini?')"
                                 class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition-colors cursor-pointer">
                             Kirim Penolakan
                         </button>
@@ -987,12 +987,21 @@
         if (bFinalNotice) bFinalNotice.classList.toggle('hidden', !isBookingFinal);
         if (bConfirmWarning) bConfirmWarning.classList.add('hidden');
         if (bStatusForm) {
-            bStatusForm.onsubmit = function () {
+            bStatusForm.onsubmit = function (e) {
                 if (isBookingFinal) return false;
                 const nextStatus = bStatusSelect ? bStatusSelect.value : '';
                 if (nextStatus !== b.status && ['completed', 'cancelled'].includes(nextStatus)) {
+                    e.preventDefault();
                     const label = nextStatus === 'completed' ? 'Selesai' : 'Dibatalkan';
-                    return confirm('Ubah status reservasi #' + b.booking_code + ' menjadi "' + label + '"?\n\nStatus ini bersifat final dan tidak dapat diubah kembali.');
+                    window.adminConfirm({
+                        title: 'Ubah Status Reservasi?',
+                        message: 'Ubah status reservasi #' + b.booking_code + ' menjadi "' + label + '"?\n\nStatus ini bersifat final dan tidak dapat diubah kembali.',
+                        confirmText: 'Ya, ' + label,
+                        variant: nextStatus === 'cancelled' ? 'danger' : 'warning',
+                    }).then(function (confirmed) {
+                        if (confirmed) bStatusForm.submit();
+                    });
+                    return false;
                 }
                 return true;
             };

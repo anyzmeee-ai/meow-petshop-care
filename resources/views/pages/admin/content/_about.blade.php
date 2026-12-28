@@ -279,7 +279,12 @@
             if (!list || !template) return;
 
             if (list.querySelectorAll('.team-member-card').length >= 12) {
-                alert('Maksimal 12 anggota tim.');
+                window.adminAlert({
+                    title: 'Batas Anggota Tercapai',
+                    message: 'Maksimal 12 anggota tim yang dapat ditambahkan.',
+                    okText: 'Mengerti',
+                    variant: 'warning',
+                });
                 return;
             }
 
@@ -306,7 +311,12 @@
             if (!list || !card) return;
 
             if (list.querySelectorAll('.team-member-card').length <= 1) {
-                alert('Minimal harus ada 1 anggota tim.');
+                window.adminAlert({
+                    title: 'Tidak Dapat Menghapus',
+                    message: 'Minimal harus ada 1 anggota tim yang tersisa.',
+                    okText: 'Mengerti',
+                    variant: 'warning',
+                });
                 return;
             }
 

@@ -478,7 +478,12 @@
 
     function openDeleteServiceModal(id, name, bookingCount) {
         if (bookingCount > 0) {
-            alert('Paket layanan ini sudah memiliki ' + bookingCount + ' riwayat reservasi pelanggan dan tidak dapat dihapus untuk menjaga integritas data.');
+            window.adminAlert({
+                title: 'Layanan Tidak Bisa Dihapus',
+                message: 'Paket layanan ini sudah memiliki ' + bookingCount + ' riwayat reservasi pelanggan dan tidak dapat dihapus untuk menjaga integritas data.',
+                okText: 'Mengerti',
+                variant: 'warning',
+            });
             return;
         }
 

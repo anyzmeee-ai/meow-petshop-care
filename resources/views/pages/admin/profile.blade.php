@@ -146,11 +146,11 @@
                     </label>
 
                     @if ($user->avatar)
-                        <form action="{{ route('admin.settings.avatar.delete') }}" method="POST">
+                        <form action="{{ route('admin.settings.avatar.delete') }}" method="POST"
+                              onsubmit="return window.adminConfirmForm(event, this, { title: 'Hapus Foto Profil?', message: 'Foto profil Anda akan dihapus dan kembali ke avatar inisial.', confirmText: 'Ya, Hapus Foto', variant: 'danger' })">
                             @csrf
                             @method('DELETE')
                             <button type="submit" 
-                                    onclick="return confirm('Hapus foto profil dan kembali ke avatar inisial?')"
                                     class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-semibold text-xs text-red-600 hover:bg-red-50/80 transition-colors cursor-pointer">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 <span>Hapus Foto Profil</span>
