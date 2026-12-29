@@ -2,7 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Booking;
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Post;
+use App\Models\Product;
+use App\Models\ServicePackage;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -156,6 +162,271 @@ class AdminBlogAndReportTest extends TestCase
             'end_date' => now()->toDateString(),
         ]));
         $customResponse->assertStatus(200);
+    }
+
+    /**
+     * Test upgraded financial report separates vet revenue, reconciles fees/payment methods, fixes statuses, and exports CSV.
+     */
+    public function test_reports_breakdowns_status_labels_and_csv_export(): void
+    {
+        OrderItem::query()->delete();
+        Order::query()->delete();
+        Booking::query()->delete();
+
+        $customer = User::where('role', 'pelanggan')->first() ?? User::factory()->create(['role' => 'pelanggan']);
+
+        $vetPackage = ServicePackage::where('service_type', 'vet')->first() ?? ServicePackage::create([
+            'name' => 'Vaksinasi Laporan Test',
+            'slug' => 'vaksinasi-laporan-test',
+            'service_type' => 'vet',
+            'description' => 'Vaksin lengkap',
+            'price' => 125000,
+            'duration_label' => 'Per Kunjungan',
+            'is_active' => true,
+        ]);
+
+        Order::create([
+            'order_code' => 'ORD-RPT-001',
+            'user_id' => $customer->id,
+            'customer_name' => '=Budi Laporan',
+            'customer_phone' => '081200001234',
+            'delivery_method' => 'delivery',
+            'shipping_cost' => 15000,
+            'total_amount' => 115000,
+            'unique_code' => 234,
+            'final_amount' => 115234,
+            'payment_method' => 'qris',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+        ]);
+
+        Booking::create([
+            'booking_code' => 'BKG-RPT-VET',
+            'user_id' => $customer->id,
+            'service_package_id' => $vetPackage->id,
+            'customer_name' => 'Siti Dokter',
+            'customer_phone' => '081200005678',
+            'pet_name' => 'MiloVet',
+            'pet_type' => 'kucing',
+            'pet_weight' => 4.2,
+            'booking_date' => now()->toDateString(),
+            'session_time' => 'pagi',
+            'duration_days' => 1,
+            'service_method' => 'pickup_delivery',
+            'delivery_fee' => 20000,
+            'total_price' => 145000,
+            'unique_code' => 111,
+            'final_amount' => 145111,
+            'payment_method' => 'bank_transfer',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+        ]);
+
+        Booking::create([
+            'booking_code' => 'BKG-RPT-CXL',
+            'user_id' => $customer->id,
+            'service_package_id' => $vetPackage->id,
+            'customer_name' => 'Rudi Batal',
+            'customer_phone' => '081200009999',
+            'pet_name' => 'OyenBatal',
+            'pet_type' => 'kucing',
+            'pet_weight' => 3.5,
+            'booking_date' => now()->toDateString(),
+            'session_time' => 'siang',
+            'duration_days' => 1,
+            'service_method' => 'in_store',
+            'delivery_fee' => 0,
+            'total_price' => 125000,
+            'unique_code' => 0,
+            'final_amount' => 125000,
+            'payment_method' => 'cod',
+            'payment_status' => 'unpaid',
+            'status' => 'cancelled',
+        ]);
+
+        Booking::create([
+            'booking_code' => 'BKG-RPT-PKP',
+            'user_id' => $customer->id,
+            'service_package_id' => $vetPackage->id,
+            'customer_name' => 'Dina Jemput',
+            'customer_phone' => '081200007777',
+            'pet_name' => 'LunaJemput',
+            'pet_type' => 'kucing',
+            'pet_weight' => 3.9,
+            'booking_date' => now()->toDateString(),
+            'session_time' => 'sore',
+            'duration_days' => 1,
+            'service_method' => 'pickup_delivery',
+            'delivery_fee' => 20000,
+            'total_price' => 145000,
+            'unique_code' => 0,
+            'final_amount' => 145000,
+            'payment_method' => 'cod',
+            'payment_status' => 'unpaid',
+            'status' => 'picked_up',
+        ]);
+
+        $response = $this->get(route('admin.reports.index', ['period' => 'this_month']));
+        $response->assertOk()
+            ->assertSee('Dokter Hewan', false)
+            ->assertSee('Rekap Metode Pembayaran', false)
+            ->assertSee('Rincian Omzet Bersih vs Biaya Tambahan', false)
+            ->assertSee('Ekspor CSV', false)
+            ->assertSee('Anabul Dijemput', false)
+            ->assertSee('Dibatalkan', false)
+            ->assertSee('BKG-RPT-VET', false)
+            ->assertSee('Rp 145.111', false)
+            ->assertSee('Rp 115.234', false)
+            ->assertSee('Rp 225.000', false)
+            ->assertSee('Rp 15.000', false)
+            ->assertSee('Rp 20.000', false)
+            ->assertSee('Rp 345', false)
+            ->assertSee('Rp 125.000', false);
+
+        // CSV Export includes matching records and sanitizes formula-prefixed values
+        $csvResponse = $this->get(route('admin.reports.export', ['period' => 'this_month']));
+        $csvResponse->assertOk();
+        $this->assertStringContainsString('text/csv', (string) $csvResponse->headers->get('content-type'));
+        $csvContent = $csvResponse->streamedContent();
+        $this->assertStringContainsString('ORD-RPT-001', $csvContent);
+        $this->assertStringContainsString("'=Budi Laporan", $csvContent);
+        $this->assertStringContainsString('BKG-RPT-VET', $csvContent);
+        $this->assertStringContainsString('Dokter Hewan', $csvContent);
+        $this->assertStringContainsString('Anabul Dijemput', $csvContent);
+
+        // Customer cannot export reports
+        $this->actingAs($customer)
+            ->get(route('admin.reports.export'))
+            ->assertRedirect(route('home'));
+    }
+
+    /**
+     * Test daily, weekly, monthly, per-product, and per-service report tabs and CSV exports with neutral typography.
+     */
+    public function test_reports_support_daily_weekly_monthly_per_product_and_per_service_tabs(): void
+    {
+        OrderItem::query()->delete();
+        Order::query()->delete();
+        Booking::query()->delete();
+
+        $customer = User::where('role', 'pelanggan')->first() ?? User::factory()->create(['role' => 'pelanggan']);
+        $category = Category::first() ?? Category::create(['name' => 'Makanan Kucing', 'slug' => 'makanan-kucing-rpt']);
+        $product = Product::first() ?? Product::create([
+            'category_id' => $category->id,
+            'name' => 'Whiskas Tuna 1kg',
+            'slug' => 'whiskas-tuna-1kg-rpt',
+            'description' => 'Makanan kucing dewasa',
+            'price' => 55000,
+            'stock' => 20,
+            'is_active' => true,
+        ]);
+        $grooming = ServicePackage::where('service_type', 'grooming')->first() ?? ServicePackage::create([
+            'name' => 'Grooming Komplit Rpt',
+            'slug' => 'grooming-komplit-rpt',
+            'service_type' => 'grooming',
+            'description' => 'Mandi & sisir',
+            'price' => 80000,
+            'duration_label' => 'Per Sesi',
+            'is_active' => true,
+        ]);
+
+        $order = Order::create([
+            'order_code' => 'ORD-TAB-01',
+            'user_id' => $customer->id,
+            'customer_name' => 'Ayu Tab',
+            'customer_phone' => '081234000001',
+            'delivery_method' => 'pickup',
+            'shipping_cost' => 0,
+            'total_amount' => 110000,
+            'unique_code' => 0,
+            'final_amount' => 110000,
+            'payment_method' => 'qris',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'quantity' => 2,
+            'unit_price' => 55000,
+            'subtotal' => 110000,
+        ]);
+
+        Booking::create([
+            'booking_code' => 'BKG-TAB-01',
+            'user_id' => $customer->id,
+            'service_package_id' => $grooming->id,
+            'customer_name' => 'Ayu Tab',
+            'customer_phone' => '081234000001',
+            'pet_name' => 'MochiTab',
+            'pet_type' => 'kucing',
+            'pet_weight' => 4.0,
+            'booking_date' => now()->toDateString(),
+            'session_time' => 'pagi',
+            'duration_days' => 1,
+            'service_method' => 'in_store',
+            'delivery_fee' => 0,
+            'total_price' => 80000,
+            'unique_code' => 0,
+            'final_amount' => 80000,
+            'payment_method' => 'cod',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+        ]);
+
+        // Summary tab must not render colorful category pill badges
+        $this->get(route('admin.reports.index'))
+            ->assertOk()
+            ->assertDontSee('rounded-full text-[10px] font-bold bg-sky-50 text-sky-700', false)
+            ->assertDontSee('rounded-full text-[10px] font-bold bg-orange-50 text-[#f97316]', false)
+            ->assertDontSee('rounded-full text-[10px] font-bold bg-amber-50 text-amber-700', false);
+
+        // 1. Harian
+        $this->get(route('admin.reports.index', ['report' => 'daily']))
+            ->assertOk()
+            ->assertSee('Laporan Penjualan Harian', false)
+            ->assertSee('Rp 190.000', false);
+
+        // 2. Mingguan
+        $this->get(route('admin.reports.index', ['report' => 'weekly']))
+            ->assertOk()
+            ->assertSee('Laporan Penjualan Mingguan', false)
+            ->assertSee('Rp 190.000', false);
+
+        // 3. Bulanan
+        $this->get(route('admin.reports.index', ['report' => 'monthly']))
+            ->assertOk()
+            ->assertSee('Laporan Penjualan Bulanan', false)
+            ->assertSee('Rp 190.000', false);
+
+        // 4. Per Produk
+        $this->get(route('admin.reports.index', ['report' => 'product']))
+            ->assertOk()
+            ->assertSee('Laporan Penjualan per Produk', false)
+            ->assertSee($product->name)
+            ->assertSee('2 pcs', false)
+            ->assertSee('Rp 110.000', false);
+
+        // 5. Per Layanan
+        $this->get(route('admin.reports.index', ['report' => 'service']))
+            ->assertOk()
+            ->assertSee('Laporan Penjualan per Layanan', false)
+            ->assertSee($grooming->name)
+            ->assertSee('1 kali', false)
+            ->assertSee('Rp 80.000', false);
+
+        // Tab-aware CSV exports
+        $dailyCsv = $this->get(route('admin.reports.export', ['report' => 'daily']))->assertOk()->streamedContent();
+        $this->assertStringContainsString('Tanggal', $dailyCsv);
+        $this->assertStringContainsString('190000', $dailyCsv);
+
+        $productCsv = $this->get(route('admin.reports.export', ['report' => 'product']))->assertOk()->streamedContent();
+        $this->assertStringContainsString($product->name, $productCsv);
+        $this->assertStringContainsString('110000', $productCsv);
+
+        $serviceCsv = $this->get(route('admin.reports.export', ['report' => 'service']))->assertOk()->streamedContent();
+        $this->assertStringContainsString($grooming->name, $serviceCsv);
+        $this->assertStringContainsString('80000', $serviceCsv);
     }
 
     /**

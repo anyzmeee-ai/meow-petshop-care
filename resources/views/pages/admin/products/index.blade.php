@@ -172,38 +172,26 @@
                                 </div>
                             </div>
                         </td>
-                        <td class="py-3 px-2.5 whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 whitespace-nowrap">
-                                {{ $product->category->name ?? 'Tanpa Kategori' }}
-                            </span>
+                        <td class="py-3 px-2.5 align-middle whitespace-nowrap text-xs font-semibold text-stone-700">
+                            {{ $product->category->name ?? 'Tanpa Kategori' }}
                         </td>
-                        <td class="py-3 px-2.5 font-black text-[#131b2e] text-xs sm:text-sm whitespace-nowrap">
+                        <td class="py-3 px-2.5 align-middle font-black text-[#131b2e] text-xs sm:text-sm whitespace-nowrap tabular-nums">
                             {{ $product->formatted_price }}
                         </td>
-                        <td class="py-3 px-2.5 whitespace-nowrap">
+                        <td class="py-3 px-2.5 align-middle whitespace-nowrap tabular-nums">
                             @if($product->stock >= 5)
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                                    {{ $product->stock }} pcs
-                                </span>
+                                <span class="text-xs font-semibold text-stone-700">{{ $product->stock }} pcs</span>
                             @elseif($product->stock > 0)
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70">
-                                    Sisa {{ $product->stock }}
-                                </span>
+                                <span class="text-xs font-semibold text-amber-700">Sisa {{ $product->stock }}</span>
                             @else
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200/70">
-                                    Habis (0)
-                                </span>
+                                <span class="text-xs font-semibold text-rose-600">Habis (0)</span>
                             @endif
                         </td>
-                        <td class="py-3 px-2.5 whitespace-nowrap">
+                        <td class="py-3 px-2.5 align-middle whitespace-nowrap">
                             @if($product->is_active)
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                    Aktif
-                                </span>
+                                <span class="text-xs font-semibold text-emerald-700">Aktif</span>
                             @else
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-stone-200 text-stone-700 border border-stone-300">
-                                    Nonaktif
-                                </span>
+                                <span class="text-xs font-semibold text-stone-500">Nonaktif</span>
                             @endif
                         </td>
                         <td class="py-3 px-3 sm:px-4 align-middle whitespace-nowrap">

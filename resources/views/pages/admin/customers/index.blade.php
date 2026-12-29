@@ -184,12 +184,12 @@
 
                         <!-- Aktivitas -->
                         <td class="py-3 px-2.5 align-middle whitespace-nowrap">
-                            <div class="flex flex-col gap-1 items-start">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#ea580c] border border-orange-200 whitespace-nowrap">
+                            <div class="flex flex-col gap-1 items-start w-40">
+                                <span class="inline-flex items-center gap-1.5 w-full px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#ea580c] border border-orange-200 whitespace-nowrap tabular-nums">
                                     <i data-lucide="shopping-bag" class="w-3 h-3 shrink-0"></i>
                                     <span>{{ $customer->orders_count }} Pesanan Produk</span>
                                 </span>
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 w-full px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap tabular-nums">
                                     <i data-lucide="calendar-check" class="w-3 h-3 shrink-0"></i>
                                     <span>{{ $customer->bookings_count }} Reservasi Layanan</span>
                                 </span>

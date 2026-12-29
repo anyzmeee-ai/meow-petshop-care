@@ -1,51 +1,59 @@
 # MEOW Pet Shop n Care
 
-Aplikasi web e-commerce dan manajemen layanan petshop terintegrasi untuk **MEOW Pet Shop n Care** (Purwokerto, Jawa Tengah). Platform ini melayani penjualan produk hewan peliharaan, reservasi layanan (*grooming*, dokter hewan, dan *pet hotel*), portal pelanggan, serta panel operasional untuk admin dan staf.
+Aplikasi web e-commerce dan manajemen layanan petshop terintegrasi untuk **MEOW Pet Shop n Care** (Purwokerto, Jawa Tengah). Platform ini melayani penjualan produk hewan peliharaan, reservasi layanan (*grooming*, dokter hewan, dan penitipan *pet hotel*), portal pelanggan, serta panel operasional untuk admin dan staf.
 
 ---
 
 ## Fitur Utama
 
 ### 1. Halaman Publik & Belanja
-- **Beranda, Tentang Kami & Lokasi:** Slider banner dinamis, profil toko, jadwal praktik dokter hewan, serta peta lokasi Google Maps yang dapat dikelola dari panel admin.
+- **Beranda, Tentang Kami & Lokasi:** Slider banner dinamis, profil toko, daftar tim dokter hewan & jadwal praktik, peta lokasi Google Maps yang responsif, serta footer dengan akordeon di tampilan mobile — seluruhnya dapat dikelola dari panel admin.
 - **Katalog Produk (`/shop` & `/catalog`):**
   - Filter berdasarkan jenis hewan (`Semua`, `Kucing`, `Anjing`), kategori, merek, rentang harga, dan pencarian cepat.
-  - Pengurutan (`Terpopuler`, `Terbaru`, `Harga Terendah`, `Harga Tertinggi`), *active filter chips*, pagination dengan *query string*, dan *slide-over drawer* di layar mobile.
+  - Pengurutan (`Terpopuler`, `Terbaru`, `Harga Terendah`, `Harga Tertinggi`), *active filter chips*, pagination bernomor dengan *query string*, dan *slide-over drawer* di layar mobile.
   - Label **Rekomendasi Dokter** untuk produk klinis serta penanganan status **Stok Habis**.
-  - Keranjang belanja AJAX dengan notifikasi *toast* dan badge jumlah item dinamis di navbar.
+- **Keranjang Belanja (`/cart`):**
+  - Tambah/ubah jumlah item berbasis AJAX dengan notifikasi *toast* dan badge jumlah item dinamis di navbar.
+  - **Pilih/checklist produk** yang ingin di-checkout sehingga subtotal dan proses checkout hanya menghitung item terpilih.
 - **Checkout & Pembayaran (`/checkout`):**
-  - Pilihan **Kurir Antar Toko** (tarif flat lokal & pemilih titik lokasi peta **Leaflet.js + OpenStreetMap** yang menghasilkan tautan Google Maps) atau **Ambil di Toko** (gratis).
+  - Pilihan **Kurir Antar Toko** (tarif flat lokal & pemilih titik lokasi peta **Leaflet.js + OpenStreetMap** dengan *auto-fill* alamat yang menghasilkan tautan Google Maps) atau **Ambil di Toko** (gratis).
   - Metode pembayaran **QRIS Toko**, **Transfer Bank Manual**, dan **COD / Bayar di Kasir** lengkap dengan halaman invoice dan unggah bukti pembayaran.
-  - Pemrosesan pesanan menggunakan `DB::transaction()` dan `lockForUpdate()` untuk mencegah *overselling* stok.
+  - Pop-up konfirmasi sebelum membuat pesanan, peringatan saat hendak meninggalkan halaman checkout, serta pemrosesan stok dengan `DB::transaction()` dan `lockForUpdate()` untuk mencegah *overselling*.
 - **Reservasi Layanan (`/booking`):**
-  - Pilihan **Grooming Salon**, **Dokter Hewan**, **Boarding (Pet Hotel)**, dan **Paket Kombo** dengan paket dan perhitungan biaya otomatis (termasuk jumlah malam menginap).
-  - Pemilih slot jam (*time-slot pills*) dengan pengecekan bentrok di server.
-  - Opsi **Antar-Jemput Anabul** dilengkapi pencarian alamat dan pin peta interaktif Leaflet.js.
+  - Pilihan **Grooming Salon**, **Dokter Hewan**, **Boarding (Pet Hotel)**, dan **Paket Kombo** dengan perhitungan biaya otomatis (termasuk jumlah malam menginap).
+  - Pemilih slot jam operasional (`09:00` – `18:30 WIB`) yang otomatis memblokir slot terlewat untuk hari ini, mengecek bentrok slot di server, serta menghitung ketersediaan **kandang penitipan** (`VIP` & `Standard`).
+  - Fitur **auto-save draf formulir** di browser agar isian tidak hilang saat berpindah halaman, lengkap dengan konfirmasi sebelum pengiriman.
+  - Opsi **Antar-Jemput Anabul** dengan pencarian alamat, pin peta interaktif Leaflet.js, dan *auto-fill* alamat.
 - **Blog Edukasi (`/blog`):** Artikel tips nutrisi, kesehatan, dan perawatan anabul.
-- **Autentikasi:** Login, registrasi akun baru, serta masuk/daftar menggunakan **Google OAuth** (`laravel/socialite`).
+- **Autentikasi (`/login` & `/register`):** Login, registrasi akun baru, masuk/daftar menggunakan **Google OAuth** (`laravel/socialite`), serta maskot kucing MEOW interaktif (mata mengikuti kursor di desktop & menutup mata saat kata sandi ditampilkan).
 
 ### 2. Portal Pelanggan (`/account/orders`)
-- **Profil & Keamanan Akun:** Ubah biodata, foto profil (maks. 2 MB), dan kata sandi (min. 8 karakter).
-- **Pesanan Produk Saya:** Filter tab status, *progress stepper* berwarna, rincian ongkir/kode unik, unggah bukti bayar, konfirmasi **Pesanan Diterima**, dan tombol **Beli Lagi**.
-- **Pesanan Layanan Saya:** Filter tab status, modal detail bukti reservasi, badge status pembayaran, tautan Google Maps penjemputan, dan pintasan WhatsApp **Hubungi CS**.
+- **Navigasi & Profil Akun:** Submenu ramah mobile (Profil, Keamanan, Pesanan Produk, Pesanan Layanan, Wishlist), ubah biodata, foto profil (maks. 2 MB), dan kata sandi (min. 8 karakter).
+- **Pesanan Produk Saya:** Daftar pesanan ringkas yang dapat diklik untuk membuka detail & lacak status menyamping (indikator hijau saat selesai), filter tab status, rincian ongkir/kode unik, unggah bukti bayar, konfirmasi **Pesanan Diterima**, dan tombol **Beli Lagi**.
+- **Pesanan Layanan Saya:** Daftar reservasi ringkas dengan detail jadwal & jam sesi (`session_slot_label`), modal detail bukti reservasi, tautan Google Maps penjemputan, dan pintasan WhatsApp **Hubungi CS**.
 
 ### 3. Panel Admin & Operasional (`/admin`)
-- **Dashboard Utama:** Ringkasan booking hari ini, pesanan masuk, peringatan stok menipis, dokter hewan jaga, **okupansi kamar hotel dinamis**, grafik pendapatan 7 hari terakhir, dan aktivitas terbaru (metrik omzet disembunyikan untuk role `staff`).
-- **Transaksi Produk (`/admin/orders`):** Filter lengkap (status pesanan, status pembayaran, metode kirim/bayar, rentang tanggal, urutan, dan jumlah baris), pintasan **Maps ↗** & WhatsApp pelanggan, verifikasi/tolak bukti bayar, serta **Tambah Pesanan Manual** (*walk-in*/WA) khusus `admin` & `superadmin`.
-- **Transaksi Layanan (`/admin/bookings`):** *Quick filter* jadwal (`Hari Ini`, `Besok`, `Minggu Ini`, atau tanggal spesifik), penugasan kamar hotel spesifik dengan deteksi bentrok/perawatan, status pembayaran & bukti transfer, serta **Tambah Reservasi Manual** (*walk-in*/WA) khusus `admin` & `superadmin`.
+- **Dashboard Utama:** 4 kartu metrik ringkas, **okupansi kandang penitipan dinamis**, peringatan produk butuh restock, dokter hewan jaga, **grafik pendapatan 7 hari terakhir** dengan sumbu Y terpisah & tooltip rincian produk/layanan, serta daftar aktivitas terbaru (metrik omzet disembunyikan untuk role `staff`).
+- **Transaksi Produk (`/admin/orders`) & Transaksi Layanan (`/admin/bookings`):**
+  - Struktur tabel seragam (`ID & Waktu`, `Pelanggan`, `Rincian Pesanan`, `Antar / Ambil`, `Total & Bayar`, `Status`, `Detail & Aksi`) dengan tampilan status bersih tanpa pill berlebih.
+  - Komponen **pemilih tanggal/rentang tunggal** (*date-range picker*) yang mendukung pilih 1 tanggal atau rentang tanggal + preset cepat, filter lengkap (status, status bayar, pengiriman/layanan, metode, sesi, urutan, baris per halaman), serta pintasan **Maps ↗** & WhatsApp pelanggan.
+  - Menampilkan jam sesi spesifik layanan (dengan fallback rentang jam operasional untuk reservasi manual), waktu pembuatan reservasi di modal **Kelola Status**, penugasan **kandang penitipan** spesifik dengan deteksi bentrok/perawatan, verifikasi/tolak bukti bayar, serta **Tambah Pesanan / Reservasi Manual** (*walk-in*/WA) khusus `admin` & `superadmin`.
+  - Fitur **Hapus Transaksi** (hanya untuk transaksi berstatus `cancelled` atau `pending` yang belum lunas) khusus `superadmin`.
 - **Master Data:**
-  - **Katalog Produk (`/admin/products`)** — CRUD produk, kategori, harga, dan stok.
-  - **Kelola Layanan (`/admin/services`)** — CRUD paket *grooming*, *dokter hewan*, dan *pet hotel*.
-  - **Kamar Hotel (`/admin/hotel-rooms`)** — CRUD kamar VIP/Standard serta status `active` / `maintenance`.
-  - **Pelanggan & Anabul (`/admin/customers`)** — Direktori *read-only* pelanggan, kontak WA, data anabul unik dari riwayat reservasi, dan modal riwayat transaksi.
+  - **Katalog Produk (`/admin/products`)** — CRUD produk, kategori, harga, dan stok lengkap dengan filter kategori, kondisi stok, jenis hewan, status, urutan, dan jumlah per halaman.
+  - **Kelola Layanan (`/admin/services`)** — CRUD paket *grooming*, *dokter hewan*, dan *pet hotel* beserta filter kategori, status, dan urutan.
+  - **Kandang Penitipan (`/admin/hotel-rooms`)** — CRUD kandang `VIP` / `Standard`, status `active` / `maintenance`, filter tipe/status/ketersediaan, dan pantauan hunian hari ini.
+  - **Pelanggan & Anabul (`/admin/customers`)** — Direktori *read-only* pelanggan, kontak WA, data anabul unik dari riwayat reservasi, ringkasan aktivitas belanja/reservasi, dan modal riwayat transaksi.
 - **Konten Website:**
-  - **Kelola Blog (`/admin/blogs`)** — CRUD artikel edukasi dan status terbit.
-  - **Kelola Halaman (`/admin/website-content`)** — Edit banner Beranda, konten Tentang Kami (kecuali banner CTA), dan halaman Lokasi (termasuk konversi otomatis tautan Google Maps ke embed).
-- **Laporan & Omzet (`/admin/reports`):** Rekap transaksi dan omzet produk serta layanan.
+  - **Kelola Blog (`/admin/blogs`)** — CRUD artikel edukasi, filter kategori/status/urutan, dan toggle status terbit/draf.
+  - **Kelola Halaman (`/admin/website-content`)** — Edit banner Beranda, konten Tentang Kami (termasuk tambah/hapus daftar **Tim Dokter Hewan**), dan halaman Lokasi (termasuk konversi otomatis tautan Google Maps ke embed).
+- **Laporan Keuangan (`/admin/reports`):**
+  - 6 tab laporan: **Ringkasan**, **Harian**, **Mingguan**, **Bulanan**, **Per Produk**, dan **Per Layanan**.
+  - Dilengkapi grafik perbandingan periode & proporsi sumber/metode pembayaran, filter rentang tanggal/sumber/pembayaran, **Ekspor CSV** (UTF-8 BOM sesuai tab aktif), serta **Cetak / Ekspor PDF** yang mendukung layout A4 *Portrait* & *Landscape*.
 - **Pengaturan & Sistem:**
   - **Kelola Akun (`/admin/users`)** — CRUD akun dan hak akses (khusus `superadmin`).
   - **Pengaturan (`/admin/settings`)** — Tab **Akun Saya** untuk semua staf internal, serta tab dinamis **Profil & Toko**, **Pembayaran**, dan **Pengiriman & Layanan** berbasis database (khusus `superadmin`).
-  - **Notifikasi Lonceng & Mode Gelap:** Badge notifikasi operasional dinamis di topbar dan toggle tema terang/gelap tersimpan di `localStorage`.
+  - **Modal Konfirmasi Global, Notifikasi Lonceng & Mode Gelap:** Semua konfirmasi dan peringatan aksi admin memakai modal kustom terpadu (menggantikan dialog bawaan browser), badge notifikasi operasional dinamis di topbar, dan toggle tema terang/gelap tersimpan di `localStorage`.
 
 ---
 
@@ -53,15 +61,16 @@ Aplikasi web e-commerce dan manajemen layanan petshop terintegrasi untuk **MEOW 
 
 | Fitur / Modul | Super Admin (`superadmin`) | Admin (`admin`) | Staff (`staff`) | Pelanggan (`pelanggan`) |
 |---|:---:|:---:|:---:|:---:|
-| Katalog, Checkout, Reservasi & Portal Pelanggan | Ya | Ya | Ya | Ya |
+| Katalog, Keranjang, Checkout, Reservasi & Portal Pelanggan | Ya | Ya | Ya | Ya |
 | Dashboard Utama (`/admin`) | Penuh | Penuh | Operasional saja (tanpa omzet) | Ditolak |
 | Lihat & Update Status Transaksi Produk | Ya | Ya | Ya | Ditolak |
 | Tambah Pesanan Manual & Verifikasi Bayar Produk | Ya | Ya | Ditolak (`403`) | Ditolak |
-| Lihat & Kelola Status Transaksi Layanan | Ya | Ya | Ya | Ditolak |
+| Lihat, Kelola Status & Verifikasi Bayar Layanan | Ya | Ya | Ya | Ditolak |
 | Tambah Reservasi Manual | Ya | Ya | Ditolak (`403`) | Ditolak |
-| Master Data (`Produk`, `Layanan`, `Kamar Hotel`, `Pelanggan & Anabul`) | Ya | Ya | Ditolak (`403`) | Ditolak |
+| Hapus Transaksi (`cancelled` atau `pending` + `unpaid`) | Ya | Ditolak (`403`) | Ditolak (`403`) | Ditolak |
+| Master Data (`Produk`, `Layanan`, `Kandang Penitipan`, `Pelanggan & Anabul`) | Ya | Ya | Ditolak (`403`) | Ditolak |
 | Konten Website (`Kelola Blog`, `Kelola Halaman`) | Ya | Ya | Ditolak (`403`) | Ditolak |
-| Laporan & Omzet | Ya | Ya | Ditolak (`403`) | Ditolak |
+| Laporan Keuangan & Ekspor CSV (`/admin/reports`) | Ya | Ya | Ditolak (`403`) | Ditolak |
 | Pengaturan Akun Saya (`/admin/settings`) | Ya | Ya | Ya | Ditolak |
 | Pengaturan Toko Dinamis (`/admin/settings/store/*`) | Ya | Ditolak (`403`) | Ditolak (`403`) | Ditolak |
 | Kelola Akun Pengguna (`/admin/users`) | Ya | Ditolak (`403`) | Ditolak (`403`) | Ditolak |
@@ -94,15 +103,18 @@ app/
 ├── Models/                    # Booking, Category, HotelRoom, Order, OrderItem,
 │                              # Post, Product, ServicePackage, Setting, User
 └── Support/
+    ├── helpers.php            # Helper store_setting() dengan fallback config/store.php
     └── WebsiteContent.php     # Helper konten dinamis Beranda, Tentang, Lokasi & embed Maps
 config/
 └── store.php                  # Fallback konfigurasi toko (single source of truth)
 database/
 ├── migrations/                # Skema tabel lengkap termasuk settings & hotel_rooms
-└── seeders/DatabaseSeeder.php # Data awal pengguna, 18 produk, 10 paket layanan, blog & contoh transaksi
+└── seeders/DatabaseSeeder.php # Data awal pengguna, 5 kategori, 18 produk, 10 paket layanan,
+                               # 10 kandang penitipan, 4 artikel blog & contoh transaksi
 resources/views/
-├── layouts/                   # Layout publik & admin (sidebar, topbar, dark mode)
-└── pages/                     # public/, auth/, account/, admin/
+├── components/admin/          # Komponen reusable admin (date-range-picker)
+├── layouts/                   # Layout publik & admin (sidebar, topbar, dark mode, modal dialog global)
+└── pages/                     # public/ (termasuk account/, bookings/, orders/), auth/ (+ _mascot), admin/
 routes/web.php                 # Seluruh definisi route publik, auth, pelanggan & admin
 ```
 

@@ -61,6 +61,7 @@ class Booking extends Model
         'payment_status_label',
         'status_label',
         'formatted_final_amount',
+        'session_slot_label',
     ];
 
     /**
@@ -147,5 +148,31 @@ class Booking extends Model
         $weight = (float) ($this->pet_weight ?? 3.5);
 
         return rtrim(rtrim(number_format($weight, 2, ',', '.'), '0'), ',').' kg';
+    }
+
+    /**
+     * Label jadwal sesi beserta jam spesifik dari catatan booking atau rentang jam default.
+     */
+    public function getSessionSlotLabelAttribute(): string
+    {
+        $sessionRaw = trim((string) ($this->session_time ?? ''));
+        if (preg_match('/^\d{2}:\d{2}$/', $sessionRaw)) {
+            return $sessionRaw.' WIB';
+        }
+
+        $notes = (string) ($this->special_notes ?? '');
+        if (preg_match('/Slot Jam:\s*([^|]+)/i', $notes, $matches)) {
+            $slot = trim($matches[1]);
+            if ($slot !== '') {
+                return $slot;
+            }
+        }
+
+        return match (strtolower($sessionRaw)) {
+            'pagi' => 'Pagi (09:00-12:00 WIB)',
+            'siang' => 'Siang (13:00-15:00 WIB)',
+            'sore' => 'Sore (15:00-19:00 WIB)',
+            default => $sessionRaw !== '' ? ucfirst($sessionRaw) : '-',
+        };
     }
 }

@@ -185,9 +185,7 @@
                     </div>
                     <div class="pt-2.5 flex items-center justify-between text-[#6A6C70]">
                         <span>Verifikasi Email</span>
-                        <span class="font-bold text-emerald-600 flex items-center gap-1">
-                            <i data-lucide="check" class="w-3.5 h-3.5"></i> Terverifikasi
-                        </span>
+                        <span class="font-bold text-emerald-600">Terverifikasi</span>
                     </div>
                 </div>
             </div>

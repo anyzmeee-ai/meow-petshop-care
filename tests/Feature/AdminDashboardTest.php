@@ -387,13 +387,13 @@ class AdminDashboardTest extends TestCase
         $ordersPage->assertSee('https://www.google.com/maps?q=-7.4250,109.2400', false);
         $ordersPage->assertSee('Maps ↗', false);
 
-        // 3. Verify Transaksi Layanan quick date filters & Maps ↗
+        // 3. Verify Transaksi Layanan date picker & Maps ↗ (Filter Jadwal quick bar removed)
         $allBookingsPage = $this->actingAs($this->adminUser)->get(route('admin.bookings.index'));
         $allBookingsPage->assertOk();
-        $allBookingsPage->assertSee('Semua Jadwal', false);
+        $allBookingsPage->assertDontSee('Filter Jadwal:', false);
+        $allBookingsPage->assertDontSee('Semua Jadwal', false);
+        $allBookingsPage->assertSee('Pilih tanggal / rentang', false);
         $allBookingsPage->assertSee('Hari Ini', false);
-        $allBookingsPage->assertSee('Besok', false);
-        $allBookingsPage->assertSee('Minggu Ini', false);
         $allBookingsPage->assertSee('name="booking_date"', false);
         $allBookingsPage->assertSee('https://www.google.com/maps?q=-7.4243,109.2391', false);
         $allBookingsPage->assertSee('Maps ↗', false);

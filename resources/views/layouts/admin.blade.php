@@ -221,7 +221,7 @@
         @media print {
             @page {
                 size: auto;
-                margin: 15mm 15mm 15mm 15mm;
+                margin: 10mm 12mm;
             }
 
             html, body {
@@ -235,8 +235,42 @@
                 print-color-adjust: exact !important;
             }
 
+            html.admin-dark-theme,
+            html.admin-dark-theme body,
+            body.admin-dark-theme,
+            html.admin-dark-theme .bg-white,
+            body.admin-dark-theme .bg-white,
+            html.admin-dark-theme .bg-\[\#FCFAF6\],
+            body.admin-dark-theme .bg-\[\#FCFAF6\] {
+                background-color: #ffffff !important;
+                color: #111827 !important;
+                border-color: #e7e5e4 !important;
+            }
+
+            html.admin-dark-theme .bg-stone-50,
+            html.admin-dark-theme .bg-stone-100,
+            html.admin-dark-theme thead,
+            body.admin-dark-theme .bg-stone-50,
+            body.admin-dark-theme .bg-stone-100,
+            body.admin-dark-theme thead {
+                background-color: #f5f5f4 !important;
+                border-color: #e7e5e4 !important;
+            }
+
+            html.admin-dark-theme .text-\[\#131b2e\],
+            html.admin-dark-theme .text-slate-800,
+            html.admin-dark-theme .text-stone-800,
+            html.admin-dark-theme .text-stone-900,
+            body.admin-dark-theme .text-\[\#131b2e\],
+            body.admin-dark-theme .text-slate-800,
+            body.admin-dark-theme .text-stone-800,
+            body.admin-dark-theme .text-stone-900 {
+                color: #111827 !important;
+            }
+
             #admin-sidebar,
             #sidebar-backdrop,
+            #adminDialogModal,
             header,
             footer,
             .print\:hidden {

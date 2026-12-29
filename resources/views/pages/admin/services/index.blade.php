@@ -143,8 +143,7 @@
                         <!-- Name & Duration -->
                         <td class="py-3 px-4 align-middle min-w-[165px] max-w-[210px]">
                             <div class="flex items-center justify-start gap-2.5">
-                                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0
-                                    {{ $service->service_type === 'grooming' ? 'bg-blue-50 text-blue-600' : ($service->service_type === 'vet' ? 'bg-emerald-50 text-emerald-600' : 'bg-purple-50 text-purple-600') }}">
+                                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-orange-50 text-[#f97316]">
                                     @if($service->service_type === 'grooming')
                                         <i data-lucide="scissors" class="w-4 h-4"></i>
                                     @elseif($service->service_type === 'vet')
@@ -160,20 +159,14 @@
                             </div>
                         </td>
 
-                        <!-- Service Type Badge -->
-                        <td class="py-3 px-3 align-middle whitespace-nowrap">
+                        <!-- Service Type -->
+                        <td class="py-3 px-3 align-middle whitespace-nowrap text-xs font-semibold text-stone-700">
                             @if($service->service_type === 'grooming')
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
-                                    Grooming Salon
-                                </span>
+                                Grooming Salon
                             @elseif($service->service_type === 'vet')
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-                                    Dokter Hewan &amp; Vaksinasi
-                                </span>
+                                Dokter Hewan &amp; Vaksinasi
                             @else
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">
-                                    Pet Hotel / Penitipan
-                                </span>
+                                Pet Hotel / Penitipan
                             @endif
                         </td>
 
@@ -188,22 +181,16 @@
                         </td>
 
                         <!-- Total Booking count -->
-                        <td class="py-3 px-3 align-middle whitespace-nowrap">
-                            <span class="px-2 py-0.5 rounded-lg bg-stone-100 text-[11px] font-semibold text-stone-600 whitespace-nowrap">
-                                {{ $service->bookings_count }}x
-                            </span>
+                        <td class="py-3 px-3 align-middle whitespace-nowrap text-xs font-semibold text-stone-700 tabular-nums">
+                            {{ $service->bookings_count }}x
                         </td>
 
                         <!-- Status Aktif -->
                         <td class="py-3 px-3 align-middle whitespace-nowrap">
                             @if($service->is_active)
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-                                    Aktif
-                                </span>
+                                <span class="text-xs font-semibold text-emerald-700 whitespace-nowrap">Aktif</span>
                             @else
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500 border border-stone-200 whitespace-nowrap">
-                                    Nonaktif
-                                </span>
+                                <span class="text-xs font-semibold text-stone-500 whitespace-nowrap">Nonaktif</span>
                             @endif
                         </td>
 

@@ -84,65 +84,6 @@
     <!-- Main Table Container -->
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
 
-        <!-- Quick Schedule Date Filter Pills -->
-        <div class="px-4 sm:px-6 py-3 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs font-semibold bg-stone-50/40">
-            <div class="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <span class="hidden sm:flex text-stone-400 text-[11px] uppercase tracking-wider shrink-0 mr-1 items-center gap-1 whitespace-nowrap">
-                    <i data-lucide="calendar-range" class="w-3 h-3"></i> Filter Jadwal:
-                </span>
-                <a href="{{ route('admin.bookings.index', request()->except('date_preset', 'booking_date', 'date_from', 'date_to', 'page')) }}"
-                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap {{ !request('date_preset') && !request('booking_date') && !request('date_from') && !request('date_to') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
-                    Semua Jadwal
-                </a>
-                <a href="{{ route('admin.bookings.index', array_merge(request()->except('date_preset', 'booking_date', 'date_from', 'date_to', 'page'), ['date_preset' => 'today'])) }}"
-                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap flex items-center gap-1.5 {{ request('date_preset') === 'today' && !request('booking_date') && !request('date_from') && !request('date_to') ? 'bg-[#f97316] text-white font-bold shadow-xs' : 'bg-orange-50 text-orange-800 hover:bg-orange-100 border border-orange-200' }}">
-                    <span>Hari Ini</span>
-                    @if(($todayScheduleCount ?? 0) > 0)
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-black {{ request('date_preset') === 'today' && !request('booking_date') && !request('date_from') && !request('date_to') ? 'bg-white text-[#f97316]' : 'bg-[#f97316] text-white' }}">{{ $todayScheduleCount }}</span>
-                    @endif
-                </a>
-                <a href="{{ route('admin.bookings.index', array_merge(request()->except('date_preset', 'booking_date', 'date_from', 'date_to', 'page'), ['date_preset' => 'tomorrow'])) }}"
-                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap {{ request('date_preset') === 'tomorrow' && !request('booking_date') && !request('date_from') && !request('date_to') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
-                    Besok
-                </a>
-                <a href="{{ route('admin.bookings.index', array_merge(request()->except('date_preset', 'booking_date', 'date_from', 'date_to', 'page'), ['date_preset' => 'this_week'])) }}"
-                   class="px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap {{ request('date_preset') === 'this_week' && !request('booking_date') && !request('date_from') && !request('date_to') ? 'bg-[#131b2e] text-white font-bold shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
-                    Minggu Ini
-                </a>
-            </div>
-
-            <form method="GET" action="{{ route('admin.bookings.index') }}" class="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                @if(request('search'))
-                    <input type="hidden" name="search" value="{{ request('search') }}">
-                @endif
-                @if(request('status'))
-                    <input type="hidden" name="status" value="{{ request('status') }}">
-                @endif
-                @if(request('service_type'))
-                    <input type="hidden" name="service_type" value="{{ request('service_type') }}">
-                @endif
-                @if(request('payment_status'))
-                    <input type="hidden" name="payment_status" value="{{ request('payment_status') }}">
-                @endif
-                @if(request('service_method'))
-                    <input type="hidden" name="service_method" value="{{ request('service_method') }}">
-                @endif
-                @if(request('session_time'))
-                    <input type="hidden" name="session_time" value="{{ request('session_time') }}">
-                @endif
-                @if(request('sort'))
-                    <input type="hidden" name="sort" value="{{ request('sort') }}">
-                @endif
-                <x-admin.date-range-picker
-                    start-name="date_from"
-                    end-name="date_to"
-                    :start-value="request('date_from', request('booking_date', ''))"
-                    :end-value="request('date_to', request('booking_date', ''))"
-                    placeholder="Pilih tanggal / rentang"
-                />
-            </form>
-        </div>
-        
         <!-- Filter and Search Header -->
         <div class="p-4 sm:p-5 border-b border-stone-100">
             <form method="GET" action="{{ route('admin.bookings.index') }}" class="space-y-3">
@@ -152,32 +93,28 @@
                 @if(request('booking_date'))
                     <input type="hidden" name="booking_date" value="{{ request('booking_date') }}">
                 @endif
-                @if(request('date_from'))
-                    <input type="hidden" name="date_from" value="{{ request('date_from') }}">
-                @endif
-                @if(request('date_to'))
-                    <input type="hidden" name="date_to" value="{{ request('date_to') }}">
-                @endif
 
-                <!-- Baris 1: Pencarian, Reset & Tambah Manual -->
+                <!-- Baris 1: Pencarian, Pilih Tanggal, Reset & Tambah Manual -->
                 <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
-                    <div class="relative w-full lg:flex-1 lg:min-w-[220px]">
+                    <div class="relative w-full lg:flex-1 lg:min-w-[200px]">
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Kode, pemilik, anabul..."
                                class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white transition-all">
                         <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
                     </div>
 
-                    <div class="flex items-center justify-between lg:justify-end gap-2.5 shrink-0">
-                        @if(request('search') || request('status') || request('payment_status') || request('service_type') || request('service_method') || request('session_time') || (request('sort') && request('sort') !== 'latest') || request('date_preset') || request('booking_date') || request('date_from') || request('date_to'))
-                        <a href="{{ route('admin.bookings.index') }}" class="px-2.5 py-1.5 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 whitespace-nowrap">
-                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
-                        </a>
-                        @endif
+                    <x-admin.date-range-picker
+                        start-name="date_from"
+                        end-name="date_to"
+                        :start-value="request('date_from', request('booking_date', ''))"
+                        :end-value="request('date_to', request('booking_date', ''))"
+                        placeholder="Pilih tanggal / rentang"
+                    />
 
-                        <span class="text-xs text-stone-400 font-medium whitespace-nowrap">
-                            Total <strong class="text-stone-700">{{ $bookings->total() }}</strong> reservasi
-                        </span>
-                    </div>
+                    @if(request('search') || request('status') || request('payment_status') || request('service_type') || request('service_method') || request('session_time') || (request('sort') && request('sort') !== 'latest') || request('date_preset') || request('booking_date') || request('date_from') || request('date_to'))
+                    <a href="{{ route('admin.bookings.index') }}" class="px-2.5 py-2 text-xs font-semibold text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 self-start lg:self-center whitespace-nowrap shrink-0">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                    </a>
+                    @endif
 
                     @unless($isStaff)
                     <button type="button"
@@ -247,6 +184,11 @@
                         <option value="total_asc" {{ request('sort') === 'total_asc' ? 'selected' : '' }}>Biaya Terendah</option>
                     </select>
                 </div>
+
+                <!-- Baris 3: Total Reservasi -->
+                <div class="flex items-center justify-between text-xs text-stone-400 font-medium">
+                    <span>Total <strong class="text-stone-700">{{ $bookings->total() }}</strong> reservasi</span>
+                </div>
             </form>
         </div>
 
@@ -255,12 +197,12 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-stone-50/70 border-b border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                        <th class="py-3 px-3.5 whitespace-nowrap">ID &amp; Jadwal</th>
-                        <th class="py-3 px-2 whitespace-nowrap">Pemilik &amp; Anabul</th>
-                        <th class="py-3 px-2 whitespace-nowrap">Paket Layanan</th>
-                        <th class="py-3 px-2 whitespace-nowrap">Antar-Jemput</th>
-                        <th class="py-3 px-2 whitespace-nowrap">Biaya &amp; Metode</th>
-                        <th class="py-3 px-2 whitespace-nowrap">Status &amp; Bayar</th>
+                        <th class="py-3 px-3.5 whitespace-nowrap">ID &amp; Waktu</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Pelanggan</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Rincian Pesanan</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Antar / Ambil</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Total &amp; Bayar</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Status</th>
                         <th class="py-3 px-3.5 whitespace-nowrap">Detail & Aksi</th>
                     </tr>
                 </thead>
@@ -270,23 +212,12 @@
                         
                         <!-- Booking Code & Scheduled Date -->
                         <td class="py-3 px-3.5 align-middle whitespace-nowrap">
-                            @php
-                                $sessionLabel = preg_match('/^\d{2}:\d{2}$/', (string) $booking->session_time)
-                                    ? $booking->session_time . ' WIB'
-                                    : $booking->session_time;
-                            @endphp
                             <span class="font-extrabold text-[#131b2e] block text-xs whitespace-nowrap">#{{ $booking->booking_code }}</span>
                             <span class="text-[11px] text-stone-500 font-bold flex items-center justify-start gap-1 mt-0.5 whitespace-nowrap">
                                 <i data-lucide="calendar" class="w-3 h-3 text-[#f97316] shrink-0"></i>
                                 {{ \Carbon\Carbon::parse($booking->booking_date)->locale('id')->translatedFormat('d M Y') }}
-                                <span class="uppercase text-[10px] px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-600 font-semibold whitespace-nowrap">{{ $sessionLabel }}</span>
+                                <span class="text-[10px] text-stone-500 font-semibold whitespace-nowrap">• {{ $booking->session_slot_label }}</span>
                             </span>
-                            @if($booking->created_at)
-                                <span class="text-[10px] text-stone-400 flex items-center justify-start gap-1 mt-0.5 whitespace-nowrap">
-                                    <i data-lucide="clock" class="w-2.5 h-2.5 shrink-0"></i>
-                                    {{ $booking->created_at->timezone(config('app.timezone', 'Asia/Jakarta'))->locale('id')->translatedFormat('d M Y, H:i') }} WIB
-                                </span>
-                            @endif
                         </td>
 
                         <!-- Customer & Pet -->
@@ -350,8 +281,8 @@
                                 </span>
                             @endif
                             @if($booking->hotelRoom)
-                                <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
-                                    <i data-lucide="hotel" class="w-3 h-3 shrink-0"></i>
+                                <span class="inline-flex items-center gap-1 mt-0.5 text-[11px] font-semibold text-stone-600 whitespace-nowrap">
+                                    <i data-lucide="hotel" class="w-3 h-3 text-stone-400 shrink-0"></i>
                                     Kandang {{ $booking->hotelRoom->code }}
                                 </span>
                             @endif
@@ -367,22 +298,22 @@
                                     }
                                 @endphp
                                 <div class="flex flex-col items-start">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
-                                        <i data-lucide="truck" class="w-3 h-3 shrink-0"></i> Antar-Jemput
+                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-stone-700 whitespace-nowrap">
+                                        <i data-lucide="truck" class="w-3.5 h-3.5 text-stone-500 shrink-0"></i> Antar-Jemput
                                     </span>
                                     @if($bookingMapsUrl)
                                         <a href="{{ $bookingMapsUrl }}"
                                            target="_blank"
                                            rel="noopener noreferrer"
-                                           class="text-[11px] text-orange-600 hover:underline inline-flex items-center gap-1 mt-1 font-semibold whitespace-nowrap">
+                                           class="text-[11px] text-orange-600 hover:underline inline-flex items-center gap-1 mt-0.5 font-semibold whitespace-nowrap">
                                             <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i>
                                             <span>Maps ↗</span>
                                         </a>
                                     @endif
                                 </div>
                             @else
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
-                                    <i data-lucide="user" class="w-3 h-3 shrink-0"></i> Datang Sendiri
+                                <span class="inline-flex items-center gap-1 text-xs font-semibold text-stone-700 whitespace-nowrap">
+                                    <i data-lucide="user" class="w-3.5 h-3.5 text-stone-500 shrink-0"></i> Datang Sendiri
                                 </span>
                             @endif
                         </td>
@@ -392,70 +323,70 @@
                             <span class="font-black text-[#131b2e] block text-xs whitespace-nowrap">
                                 Rp {{ number_format($booking->final_amount ?: $booking->total_price, 0, ',', '.') }}
                             </span>
-                            @if($booking->unique_code)
-                                <span class="text-[10px] text-[#f97316] font-semibold block whitespace-nowrap">
-                                    Kode unik: +{{ $booking->unique_code }}
-                                </span>
-                            @endif
-                            <span class="text-[10px] text-stone-500 font-medium block whitespace-nowrap">
+                            <span class="text-[10px] text-stone-500 font-medium block mt-0.5 whitespace-nowrap">
                                 {{ $booking->payment_method_label }}
                             </span>
                         </td>
 
-                        <!-- Status Badge (Reservasi & Pembayaran - Sinkron dengan Portal Pelanggan) -->
+                        <!-- Status Reservasi (tampilkan status bayar hanya jika perlu tindakan) -->
                         <td class="py-3 px-2 align-middle whitespace-nowrap">
                             @php
                                 $bookingStatusStyles = [
-                                    'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
-                                    'confirmed' => 'bg-sky-50 text-sky-700 border-sky-200',
-                                    'picked_up' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                                    'in_progress' => 'bg-purple-50 text-purple-700 border-purple-200',
-                                    'delivering' => 'bg-blue-50 text-blue-700 border-blue-200',
-                                    'completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                    'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                    'pending' => 'text-amber-700',
+                                    'confirmed' => 'text-sky-700',
+                                    'picked_up' => 'text-indigo-700',
+                                    'in_progress' => 'text-indigo-700',
+                                    'delivering' => 'text-sky-700',
+                                    'completed' => 'text-emerald-700',
+                                    'cancelled' => 'text-rose-600',
                                 ];
                                 $bookingStatusClass = $bookingStatusStyles[$booking->status] ?? $bookingStatusStyles['pending'];
 
                                 $bookingPayState = $booking->payment_status ?? 'unpaid';
-                                if ($bookingPayState === 'paid' || ($booking->status === 'completed' && $bookingPayState !== 'rejected')) {
-                                    $payBadgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-                                    $payBadgeLabel = 'Lunas';
-                                } elseif ($bookingPayState === 'pending_verification') {
-                                    $payBadgeClass = 'bg-sky-50 text-sky-700 border border-sky-200';
-                                    $payBadgeLabel = 'Menunggu Verifikasi';
-                                } elseif ($bookingPayState === 'rejected') {
-                                    $payBadgeClass = 'bg-rose-50 text-rose-700 border border-rose-200';
-                                    $payBadgeLabel = 'Ditolak';
-                                } else {
-                                    $payBadgeClass = 'bg-amber-50 text-amber-700 border border-amber-200';
-                                    $payBadgeLabel = 'Belum Lunas';
-                                }
+                                $showPayAlert = in_array($bookingPayState, ['pending_verification', 'rejected'], true);
+                                $showProofBadge = $booking->payment_proof
+                                    && ! in_array($booking->status, ['completed', 'cancelled'], true)
+                                    && $bookingPayState !== 'paid';
                             @endphp
-                            <div class="flex flex-col items-start gap-1">
+                            <div class="flex flex-col items-start gap-0.5">
                                 <!-- Status Reservasi -->
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border whitespace-nowrap {{ $bookingStatusClass }}">
+                                <span class="text-xs font-semibold whitespace-nowrap {{ $bookingStatusClass }}">
                                     {{ $booking->status_label }}
                                 </span>
 
-                                <!-- Status Pembayaran -->
-                                <div class="flex items-center justify-start gap-1.5 flex-nowrap">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap {{ $payBadgeClass }}">
-                                        {{ $payBadgeLabel }}
-                                    </span>
+                                <!-- Status Pembayaran (Only when action is needed) -->
+                                @if($showPayAlert || $showProofBadge)
+                                    <div class="flex items-center justify-start gap-2 flex-nowrap">
+                                        @if($bookingPayState === 'pending_verification')
+                                            <span class="text-[11px] font-semibold text-amber-700 whitespace-nowrap">
+                                                Menunggu Verifikasi
+                                            </span>
+                                        @elseif($bookingPayState === 'rejected')
+                                            <span class="text-[11px] font-semibold text-rose-600 whitespace-nowrap">
+                                                Ditolak
+                                            </span>
+                                        @endif
 
-                                    @if($booking->payment_proof)
-                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap" title="Ada foto bukti transfer">
-                                            <i data-lucide="image" class="w-3 h-3 shrink-0"></i> Bukti
-                                        </span>
-                                    @endif
-                                </div>
+                                        @if($showProofBadge)
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 whitespace-nowrap" title="Ada foto bukti transfer">
+                                                <i data-lucide="image" class="w-3 h-3 shrink-0"></i> Bukti
+                                            </span>
+                                        @endif
+                                    </div>
+                                @endif
                             </div>
                         </td>
 
                         <!-- Action Button -->
                         <td class="py-3 px-3.5 align-middle whitespace-nowrap">
+                            @php
+                                $createdAtWib = $booking->created_at
+                                    ? $booking->created_at->timezone(config('app.timezone', 'Asia/Jakarta'))->locale('id')->translatedFormat('d M Y, H:i') . ' WIB'
+                                    : '';
+                            @endphp
                             <button type="button"
-                                    onclick="openBookingDetailModal({{ json_encode($booking) }})"
+                                    data-created-at="{{ $createdAtWib }}"
+                                    onclick="openBookingDetailModal({{ json_encode($booking) }}, this.dataset.createdAt)"
                                     class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-50 text-stone-700 hover:text-[#f97316] font-bold text-[11px] transition-colors whitespace-nowrap cursor-pointer">
                                 <i data-lucide="eye" class="w-3.5 h-3.5 shrink-0"></i>
                                 <span>Kelola Status</span>
@@ -517,7 +448,13 @@
                 <div>
                     <span class="text-stone-400 font-bold uppercase tracking-wider text-[10px] block">Jadwal Sesi</span>
                     <span class="font-extrabold text-[#131b2e] text-sm block mt-0.5" id="b_schedule">-</span>
-                    <span class="text-[#f97316] font-bold text-[11px]" id="b_session_slot">-</span>
+                    <span class="text-[#f97316] font-bold text-[11px] block" id="b_session_slot">-</span>
+                    <div id="b_created_at_wrapper" class="hidden mt-1">
+                        <span class="inline-flex items-center gap-1 text-[11px] text-stone-400 font-medium">
+                            <i data-lucide="clock" class="w-3 h-3 shrink-0"></i>
+                            <span>Dipesan: <span id="b_created_at">-</span></span>
+                        </span>
+                    </div>
                 </div>
             </div>
 
@@ -817,7 +754,7 @@
         return String(weight).trim();
     }
 
-    function openBookingDetailModal(b) {
+    function openBookingDetailModal(b, createdAtText = '') {
         document.getElementById('updateBookingStatusForm').action = '/admin/bookings/' + b.id + '/status';
         document.getElementById('verifyPaymentForm').action = '/admin/bookings/' + b.id + '/verify-payment';
         document.getElementById('rejectPaymentForm').action = '/admin/bookings/' + b.id + '/reject-payment';
@@ -833,8 +770,21 @@
             ? new Date(String(b.booking_date).substring(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
             : '-';
         document.getElementById('b_schedule').innerText = formattedDate;
-        const slotRaw = String(b.session_time || 'pagi');
-        document.getElementById('b_session_slot').innerText = /^\d{2}:\d{2}$/.test(slotRaw) ? ('Sesi: ' + slotRaw + ' WIB') : ('Sesi: ' + slotRaw.toUpperCase());
+        const slotFallback = String(b.session_time || 'pagi');
+        document.getElementById('b_session_slot').innerText = 'Sesi: ' + (b.session_slot_label || (/^\d{2}:\d{2}$/.test(slotFallback) ? slotFallback + ' WIB' : slotFallback.toUpperCase()));
+
+        const createdAtWrapper = document.getElementById('b_created_at_wrapper');
+        const createdAtEl = document.getElementById('b_created_at');
+        if (createdAtWrapper && createdAtEl) {
+            const label = String(createdAtText || '').trim();
+            if (label) {
+                createdAtEl.innerText = label;
+                createdAtWrapper.classList.remove('hidden');
+            } else {
+                createdAtEl.innerText = '-';
+                createdAtWrapper.classList.add('hidden');
+            }
+        }
 
         let pkgName = b.service_package ? b.service_package.name : 'Paket Layanan';
         if (b.duration_days > 1) {
@@ -1152,9 +1102,9 @@
                         <label for="mb_session_time" class="block font-bold text-stone-700 mb-1">Sesi Kedatangan <span class="text-rose-500">*</span></label>
                         <select id="mb_session_time" name="session_time"
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-[#131b2e] font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                            <option value="pagi" {{ (old('_manual_booking') ? old('session_time', 'pagi') : 'pagi') === 'pagi' ? 'selected' : '' }}>Pagi</option>
-                            <option value="siang" {{ (old('_manual_booking') ? old('session_time') : '') === 'siang' ? 'selected' : '' }}>Siang</option>
-                            <option value="sore" {{ (old('_manual_booking') ? old('session_time') : '') === 'sore' ? 'selected' : '' }}>Sore</option>
+                            <option value="pagi" {{ (old('_manual_booking') ? old('session_time', 'pagi') : 'pagi') === 'pagi' ? 'selected' : '' }}>Pagi (09:00-12:00 WIB)</option>
+                            <option value="siang" {{ (old('_manual_booking') ? old('session_time') : '') === 'siang' ? 'selected' : '' }}>Siang (13:00-15:00 WIB)</option>
+                            <option value="sore" {{ (old('_manual_booking') ? old('session_time') : '') === 'sore' ? 'selected' : '' }}>Sore (15:00-19:00 WIB)</option>
                         </select>
                     </div>
                 </div>

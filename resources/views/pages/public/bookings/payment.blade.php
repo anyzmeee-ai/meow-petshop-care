@@ -258,7 +258,7 @@
                         </div>
                         <div class="flex justify-between py-1">
                             <span class="text-stone-500">Jadwal & Sesi:</span>
-                            <span class="font-bold text-stone-800">{{ \Carbon\Carbon::parse($booking->booking_date)->format('d M Y') }} • Sesi {{ ucfirst($booking->session_time) }}</span>
+                            <span class="font-bold text-stone-800">{{ \Carbon\Carbon::parse($booking->booking_date)->format('d M Y') }} • {{ $booking->session_slot_label }}</span>
                         </div>
                         <div class="flex justify-between py-1">
                             <span class="text-stone-500">Metode Layanan:</span>

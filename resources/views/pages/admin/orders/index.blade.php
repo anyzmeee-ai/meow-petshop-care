@@ -181,7 +181,7 @@
 
                     <select name="delivery_method" onchange="this.form.submit()"
                             class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:bg-white">
-                        <option value="">Semua Pengiriman</option>
+                        <option value="">Pengiriman</option>
                         <option value="pickup" {{ request('delivery_method') === 'pickup' ? 'selected' : '' }}>Ambil di Toko</option>
                         <option value="delivery" {{ request('delivery_method') === 'delivery' ? 'selected' : '' }}>Kurir Antar</option>
                     </select>
@@ -224,12 +224,12 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-stone-50/70 border-b border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                        <th class="py-3 px-3.5 whitespace-nowrap">ID Pesanan &amp; Waktu</th>
+                        <th class="py-3 px-3.5 whitespace-nowrap">ID &amp; Waktu</th>
                         <th class="py-3 px-2 whitespace-nowrap">Pelanggan</th>
-                        <th class="py-3 px-2 whitespace-nowrap">Metode Kirim</th>
-                        <th class="py-3 px-2 whitespace-nowrap">Rincian Item</th>
-                        <th class="py-3 px-2 whitespace-nowrap">Total &amp; Metode</th>
-                        <th class="py-3 px-2 whitespace-nowrap">Status &amp; Bayar</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Rincian Pesanan</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Antar / Ambil</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Total &amp; Bayar</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Status</th>
                         <th class="py-3 px-3.5 whitespace-nowrap">Detail & Aksi</th>
                     </tr>
                 </thead>
@@ -274,30 +274,6 @@
                             @endif
                         </td>
 
-                        <!-- Delivery Method -->
-                        <td class="py-3 px-2 align-middle whitespace-nowrap">
-                            @if($order->delivery_method === 'delivery')
-                                <div class="flex flex-col items-start">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
-                                        <i data-lucide="truck" class="w-3 h-3 shrink-0"></i> Kurir Antar
-                                    </span>
-                                    @if($order->shipping_maps_link)
-                                        <a href="{{ $order->shipping_maps_link }}"
-                                           target="_blank"
-                                           rel="noopener noreferrer"
-                                           class="text-[11px] text-orange-600 hover:underline inline-flex items-center gap-1 mt-1 font-semibold whitespace-nowrap">
-                                            <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i>
-                                            <span>Maps ↗</span>
-                                        </a>
-                                    @endif
-                                </div>
-                            @else
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
-                                    <i data-lucide="store" class="w-3 h-3 shrink-0"></i> Ambil di Toko
-                                </span>
-                            @endif
-                        </td>
-
                         <!-- Order Items Preview -->
                         <td class="py-3 px-2 align-middle max-w-[165px]">
                             @php
@@ -321,6 +297,30 @@
                             @endif
                         </td>
 
+                        <!-- Delivery Method -->
+                        <td class="py-3 px-2 align-middle whitespace-nowrap">
+                            @if($order->delivery_method === 'delivery')
+                                <div class="flex flex-col items-start">
+                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-stone-700 whitespace-nowrap">
+                                        <i data-lucide="truck" class="w-3.5 h-3.5 text-stone-500 shrink-0"></i> Kurir Antar
+                                    </span>
+                                    @if($order->shipping_maps_link)
+                                        <a href="{{ $order->shipping_maps_link }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="text-[11px] text-orange-600 hover:underline inline-flex items-center gap-1 mt-0.5 font-semibold whitespace-nowrap">
+                                            <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i>
+                                            <span>Maps ↗</span>
+                                        </a>
+                                    @endif
+                                </div>
+                            @else
+                                <span class="inline-flex items-center gap-1 text-xs font-semibold text-stone-700 whitespace-nowrap">
+                                    <i data-lucide="store" class="w-3.5 h-3.5 text-stone-500 shrink-0"></i> Ambil di Toko
+                                </span>
+                            @endif
+                        </td>
+
                         <!-- Total Amount & Payment Method -->
                         <td class="py-3 px-2 align-middle whitespace-nowrap">
                             <span class="font-black text-[#131b2e] block text-xs whitespace-nowrap">
@@ -331,48 +331,40 @@
                             </span>
                         </td>
 
-                        <!-- Status & Payment Badges -->
+                        <!-- Status (tampilkan status bayar hanya jika perlu tindakan) -->
                         <td class="py-3 px-2 align-middle whitespace-nowrap">
-                            <div class="flex flex-col items-start gap-1">
+                            <div class="flex flex-col items-start gap-0.5">
                                 <!-- Order Process Status -->
                                 @if($order->status === 'completed')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                    <span class="text-xs font-semibold text-emerald-700 whitespace-nowrap">
                                         Selesai
                                     </span>
                                 @elseif($order->status === 'processing')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+                                    <span class="text-xs font-semibold text-sky-700 whitespace-nowrap">
                                         Sedang Diproses
                                     </span>
                                 @elseif($order->status === 'shipping')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                                    <span class="text-xs font-semibold text-indigo-700 whitespace-nowrap">
                                         Dalam Pengiriman
                                     </span>
                                 @elseif($order->status === 'pending')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                    <span class="text-xs font-semibold text-amber-700 whitespace-nowrap">
                                         {{ $order->payment_method === 'cod' ? 'Pesanan Masuk (COD)' : 'Menunggu Konfirmasi' }}
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
+                                    <span class="text-xs font-semibold text-rose-600 whitespace-nowrap">
                                         Dibatalkan
                                     </span>
                                 @endif
 
-                                <!-- Payment Status Badge -->
+                                <!-- Payment Alert (Only when action is needed) -->
                                 @if($order->payment_status === 'pending_verification')
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">
+                                    <span class="text-[11px] font-semibold text-amber-700 whitespace-nowrap">
                                         Menunggu Verifikasi
                                     </span>
-                                @elseif($order->payment_status === 'paid')
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap">
-                                        Lunas
-                                    </span>
                                 @elseif($order->payment_status === 'rejected')
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 whitespace-nowrap">
-                                        <i data-lucide="x" class="w-2.5 h-2.5 shrink-0"></i> Ditolak
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
-                                        Belum Lunas
+                                    <span class="text-[11px] font-semibold text-rose-600 whitespace-nowrap">
+                                        Ditolak
                                     </span>
                                 @endif
                             </div>

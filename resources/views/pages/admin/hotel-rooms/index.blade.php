@@ -23,46 +23,46 @@
 
     <!-- 4 Quick Stat Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
             <div class="min-w-0">
                 <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Total Kandang</span>
                 <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $totalRooms }}</span>
                 <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">{{ $activeCount }} aktif siap pakai</span>
             </div>
-            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60">
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
                 <i data-lucide="hotel" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
             <div class="min-w-0">
                 <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Kandang VIP</span>
                 <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $vipCount }}</span>
                 <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Ruang privat ber-AC</span>
             </div>
-            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200/60">
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
                 <i data-lucide="crown" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
             <div class="min-w-0">
                 <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Kandang Standard</span>
                 <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $standardCount }}</span>
                 <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Ruang nyaman harian</span>
             </div>
-            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200/60">
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
                 <i data-lucide="home" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-stone-200/90 shadow-xs flex items-start sm:items-center justify-between gap-2 group hover:shadow-md transition-all">
             <div class="min-w-0">
                 <span class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase tracking-wider leading-tight block">Terisi Hari Ini</span>
                 <span class="text-xl sm:text-2xl font-black text-[#131b2e] mt-1 block">{{ $occupiedTodayCount }}</span>
                 <span class="text-[10px] sm:text-[11px] text-stone-500 font-medium leading-snug block">Booking terpasang kandang</span>
             </div>
-            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200/60">
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:bg-orange-50 group-hover:text-[#f97316] group-hover:border-orange-200 transition-colors">
                 <i data-lucide="paw-print" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
         </div>
@@ -143,20 +143,16 @@
                             </td>
                             <td class="py-3 px-3 align-middle whitespace-nowrap">
                                 @if ($room->tier === 'vip')
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">VIP</span>
+                                    <span class="text-xs font-bold text-amber-700">VIP</span>
                                 @else
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Standard</span>
+                                    <span class="text-xs font-semibold text-stone-700">Standard</span>
                                 @endif
                             </td>
                             <td class="py-3 px-3 align-middle whitespace-nowrap">
                                 @if ($room->status === 'active')
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        Aktif
-                                    </span>
+                                    <span class="text-xs font-semibold text-emerald-700">Aktif</span>
                                 @else
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                                        Perawatan
-                                    </span>
+                                    <span class="text-xs font-semibold text-amber-700">Perawatan</span>
                                 @endif
                             </td>
                             <td class="py-3 px-3 align-middle whitespace-nowrap">

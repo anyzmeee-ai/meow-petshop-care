@@ -993,11 +993,11 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
             ->get()
             ->map(function (Order $order) use ($appTz, $isStaff): array {
                 $statusMeta = match ($order->status) {
-                    'completed' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
-                    'processing' => ['label' => 'Sedang Diproses', 'class' => 'bg-blue-50 text-blue-700 border-blue-200'],
-                    'shipping' => ['label' => 'Dalam Pengiriman', 'class' => 'bg-indigo-50 text-indigo-700 border-indigo-200'],
-                    'cancelled' => ['label' => 'Dibatalkan', 'class' => 'bg-rose-50 text-rose-700 border-rose-200'],
-                    default => ['label' => 'Menunggu Konfirmasi', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
+                    'completed' => ['label' => 'Selesai', 'class' => 'text-emerald-700'],
+                    'processing' => ['label' => 'Sedang Diproses', 'class' => 'text-sky-700'],
+                    'shipping' => ['label' => 'Dalam Pengiriman', 'class' => 'text-indigo-700'],
+                    'cancelled' => ['label' => 'Dibatalkan', 'class' => 'text-rose-600'],
+                    default => ['label' => 'Menunggu Konfirmasi', 'class' => 'text-amber-700'],
                 };
 
                 return [
@@ -1023,13 +1023,11 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
             ->get()
             ->map(function (Booking $booking) use ($appTz): array {
                 $statusClass = match ($booking->status) {
-                    'completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                    'confirmed' => 'bg-sky-50 text-sky-700 border-sky-200',
-                    'picked_up' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                    'in_progress' => 'bg-purple-50 text-purple-700 border-purple-200',
-                    'delivering' => 'bg-blue-50 text-blue-700 border-blue-200',
-                    'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
-                    default => 'bg-amber-50 text-amber-700 border-amber-200',
+                    'completed' => 'text-emerald-700',
+                    'confirmed', 'delivering' => 'text-sky-700',
+                    'picked_up', 'in_progress' => 'text-indigo-700',
+                    'cancelled' => 'text-rose-600',
+                    default => 'text-amber-700',
                 };
 
                 return [
@@ -1122,6 +1120,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
 
         // Laporan & Rekap Omzet
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export', [AdminReportController::class, 'export'])->name('reports.export');
 
         // Konten Website: CRUD Kelola Blog
         Route::get('/blogs', [AdminBlogController::class, 'index'])->name('blogs.index');

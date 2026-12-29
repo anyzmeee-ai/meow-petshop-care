@@ -840,7 +840,7 @@
                             }
                             $bookingFinalCost = (int) ($booking->final_amount ?: $booking->total_price);
                             $bookingNotesText = trim((string) ($booking->special_notes ?? ''));
-                            $sessionLabelText = 'Sesi ' . ucfirst($booking->session_time) . ' (' . ($booking->session_time === 'pagi' ? '09:00 - 12:00' : ($booking->session_time === 'siang' ? '13:00 - 16:00' : '16:00 - 19:00')) . ')';
+                            $sessionLabelText = 'Sesi ' . $booking->session_slot_label;
                             $bookingDateFormatted = \Carbon\Carbon::parse($booking->booking_date)->locale('id')->translatedFormat('l, d F Y');
                             $checkoutDateFormatted = $booking->check_out_date ? \Carbon\Carbon::parse($booking->check_out_date)->locale('id')->translatedFormat('l, d F Y') : null;
                             $serviceBaseCost = max(0, (int) $booking->total_price - (int) $booking->delivery_fee);
@@ -892,7 +892,7 @@
                                         <p class="text-[11px] sm:text-xs text-stone-500 mt-0.5 leading-snug">
                                             <i data-lucide="calendar" class="w-3 h-3 inline mr-1 text-[#f97316]"></i>{{ $bookingDateFormatted }}
                                             <span class="text-stone-300 mx-1">•</span>
-                                            <span>Sesi {{ ucfirst($booking->session_time) }}</span>
+                                            <span>{{ $booking->session_slot_label }}</span>
                                         </p>
                                     </div>
                                     <span class="shrink-0 inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold whitespace-nowrap {{ $meta['bg'] }} {{ $meta['text'] }} border {{ $meta['border'] }}">

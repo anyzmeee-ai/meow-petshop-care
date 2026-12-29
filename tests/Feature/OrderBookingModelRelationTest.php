@@ -58,4 +58,26 @@ class OrderBookingModelRelationTest extends TestCase
         $this->assertEquals($user->id, $booking->user->id);
         $this->assertEquals('transfer', $order->payment_method);
     }
+
+    public function test_booking_session_slot_label_extracts_specific_time_and_fallbacks(): void
+    {
+        $booking = new Booking([
+            'session_time' => 'sore',
+            'special_notes' => 'Ras: Persia | Slot Jam: Sore 15:30 WIB | Kucing pemalu',
+        ]);
+        $this->assertSame('Sore 15:30 WIB', $booking->session_slot_label);
+
+        $nightSlotBooking = new Booking([
+            'session_time' => 'sore',
+            'special_notes' => 'Slot Jam: Malam 18:30 WIB',
+        ]);
+        $this->assertSame('Malam 18:30 WIB', $nightSlotBooking->session_slot_label);
+
+        $directTimeBooking = new Booking(['session_time' => '09:00']);
+        $this->assertSame('09:00 WIB', $directTimeBooking->session_slot_label);
+
+        $this->assertSame('Pagi (09:00-12:00 WIB)', (new Booking(['session_time' => 'pagi']))->session_slot_label);
+        $this->assertSame('Siang (13:00-15:00 WIB)', (new Booking(['session_time' => 'siang']))->session_slot_label);
+        $this->assertSame('Sore (15:00-19:00 WIB)', (new Booking(['session_time' => 'sore']))->session_slot_label);
+    }
 }

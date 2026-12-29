@@ -180,8 +180,8 @@
                         </td>
 
                         <!-- Col 2: Kategori -->
-                        <td class="px-5 py-4 whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-50 text-[#f97316] border border-orange-200/60">
+                        <td class="px-5 py-4 whitespace-nowrap align-middle">
+                            <span class="text-xs font-semibold text-stone-700">
                                 {{ $post->category }}
                             </span>
                         </td>
@@ -197,14 +197,13 @@
                         </td>
 
                         <!-- Col 4: Status (Toggleable) -->
-                        <td class="px-5 py-4 whitespace-nowrap">
+                        <td class="px-5 py-4 whitespace-nowrap align-middle">
                             <form method="POST" action="{{ route('admin.blogs.update-status', $post) }}">
                                 @csrf
                                 @method('PATCH')
                                 <button type="submit" 
                                         title="Klik untuk ubah status terbit/draf"
-                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer {{ $post->is_published ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' : 'bg-stone-100 text-stone-600 border border-stone-200 hover:bg-stone-200' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $post->is_published ? 'bg-emerald-500' : 'bg-stone-400' }}"></span>
+                                        class="inline-flex items-center gap-1.5 text-xs font-semibold transition-colors hover:underline cursor-pointer {{ $post->is_published ? 'text-emerald-700 hover:text-emerald-800' : 'text-stone-500 hover:text-stone-700' }}">
                                     <span>{{ $post->is_published ? 'Terbit' : 'Draf' }}</span>
                                     <i data-lucide="refresh-cw" class="w-3 h-3 text-stone-400"></i>
                                 </button>

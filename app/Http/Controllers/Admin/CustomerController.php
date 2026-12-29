@@ -29,7 +29,7 @@ class CustomerController extends Controller
                     ->latest(),
                 'bookings' => fn ($q) => $q
                     ->with('servicePackage:id,name')
-                    ->select('id', 'booking_code', 'user_id', 'service_package_id', 'customer_phone', 'pet_name', 'pet_type', 'pet_weight', 'booking_date', 'session_time', 'status', 'payment_status', 'total_price', 'final_amount', 'created_at')
+                    ->select('id', 'booking_code', 'user_id', 'service_package_id', 'customer_phone', 'pet_name', 'pet_type', 'pet_weight', 'special_notes', 'booking_date', 'session_time', 'status', 'payment_status', 'total_price', 'final_amount', 'created_at')
                     ->latest(),
             ]);
 
@@ -116,8 +116,6 @@ class CustomerController extends Controller
                     'url' => route('admin.orders.index', ['search' => $order->order_code]),
                 ])->values()->all(),
                 'recent_bookings' => $customer->bookings->take(5)->map(function (Booking $booking) use ($appTz): array {
-                    $slot = (string) ($booking->session_time ?? '');
-                    $slotLabel = preg_match('/^\d{2}:\d{2}$/', $slot) ? $slot.' WIB' : ucfirst($slot);
                     $scheduleDate = $booking->booking_date
                         ? Carbon::parse($booking->booking_date)->locale('id')->translatedFormat('d M Y')
                         : '-';
@@ -126,7 +124,7 @@ class CustomerController extends Controller
                         'code' => '#'.$booking->booking_code,
                         'pet_name' => $booking->pet_name ?: 'Anabul',
                         'package_name' => $booking->servicePackage?->name ?? 'Layanan MEOW',
-                        'schedule' => trim($scheduleDate.' • '.$slotLabel, ' •'),
+                        'schedule' => trim($scheduleDate.' • '.$booking->session_slot_label, ' •'),
                         'created_at' => $booking->created_at
                             ? $booking->created_at->timezone($appTz)->locale('id')->translatedFormat('d M Y, H:i').' WIB'
                             : '-',
