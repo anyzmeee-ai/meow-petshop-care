@@ -186,7 +186,6 @@ Seeder tidak menyimpan password secara *hardcode* di kode sumber. Di environment
 | `admin` | `admin@meowpetshop.com` | `admin` | `SEED_ADMIN_PASSWORD` |
 | `staff` | `staff@meowpetshop.com` | `staff` | `SEED_STAFF_PASSWORD` |
 | `pelanggan` | `pelanggan@meowpetshop.com` | `pelanggan` | `SEED_CUSTOMER_PASSWORD` |
-| `pelanggan` | `budi@gmail.com` | `budisantoso` | `SEED_CUSTOMER_PASSWORD` |
 
 ---
 
